@@ -59,11 +59,16 @@ Giả thuyết được viết **trước khi phân tích**. Cột cuối nói r
 |---|---|---|---|---|
 | **Q1** | PM2.5 thay đổi thế nào theo mùa, ngày trong tuần, giờ trong ngày? | Mùa đông (11–2) cao nhất; có đỉnh vào giờ cao điểm sáng/tối; ngày thường cao hơn cuối tuần | Trung vị tháng 12–1 không cao hơn tháng 6–8; CI của chênh lệch ngày thường − cuối tuần chứa 0 | Bắt buộc |
 | **Q2** | Thời tiết giải thích được bao nhiêu biến động của PM2.5? | Giờ gió yếu, không mưa, lớp biên thấp có PM2.5 cao hơn rõ rệt | Chênh lệch giữa nhóm thời tiết "xấu nhất" và "tốt nhất" (cùng mùa) có CI chứa 0 | Bắt buộc |
-| **Q3** | Đốt sinh khối có gắn với các đợt ô nhiễm không? Tách 2 vùng: **miền núi phía Bắc (tháng 2–4)** và **đồng bằng sông Hồng (tháng 6, 10)** | PM2.5 tăng sau khi số điểm cháy **phía đầu gió** tăng, trễ vài giờ đến vài ngày | Không có độ trễ nào cho tương quan dương vượt khoảng tin cậy của chuỗi đã xáo trộn theo khối | Nên có |
+| **Q3** ✏️ | Đốt sinh khối có gắn với các đợt ô nhiễm không? Tách 2 vùng: **miền núi phía Bắc (tháng 2–4)** và **đồng bằng sông Hồng (tháng 10–12)**; tháng 6 của đồng bằng chỉ là phân tích phụ (xem ghi chú dưới bảng) | PM2.5 tăng sau khi số điểm cháy **phía đầu gió** tăng, trễ vài giờ đến vài ngày | Không có độ trễ nào cho tương quan dương vượt khoảng tin cậy của chuỗi đã xáo trộn theo khối | Nên có |
 | **Q4** ✏️ | Khi hoạt động con người giảm (**Tết và các kỳ nghỉ lễ**), PM2.5 giảm bao nhiêu **sau khi điều chỉnh thời tiết**? | (a) Có giảm; (b) mức giảm sau điều chỉnh **nhỏ hơn** mức so sánh thô; (c) **có quan hệ liều lượng**: Tết (9 ngày) > nghỉ lễ 5 ngày > nghỉ lễ 1 ngày ≈ cuối tuần | (a) CI của mức giảm đã điều chỉnh chứa 0; (c) thứ tự Tết > lễ > cuối tuần không giữ | Bắt buộc |
 | **Q5** | "Dấu vân tay" nguồn thải: NO₂ và CO có đồng biến với PM2.5 không? Tỷ lệ PM2.5/PM10 theo mùa? Bụi thô (PM10 − PM2.5) tập trung ở đâu, lúc nào? | Giờ cao điểm: NO₂ và PM2.5 cùng tăng (giao thông). Ngày có cháy: PM2.5 tăng mà NO₂ không tăng. Bụi thô cao ở nội thành | Tương quan NO₂–PM2.5 giờ cao điểm không khác giờ khác | Nên có |
 | **Q6** | Bao nhiêu ngày vượt ngưỡng WHO 2021 và QCVN 05:2023? | Đa số ngày vượt AQG 15 µg/m³; vượt nhiều nhất trong mùa đông | Dưới 50 % số ngày hợp lệ vượt AQG | Bắt buộc |
 | **Q7** | Nội thành khác ngoại thành thế nào khi **cùng thời tiết**? | Chênh lệch nội thành − ngoại thành dương, lớn nhất vào giờ cao điểm và ngày thường | CI của chênh lệch ghép cặp chứa 0; hoặc không khác giữa giờ cao điểm và giờ khác | Nên có |
+
+✏️ **Q3 đã sửa mùa của vùng đồng bằng (2026-11-27, trước EDA, chỉ dựa trên số điểm cháy, chưa xem PM2.5):** giả thuyết cũ "tháng 6, 10" (đốt rơm sau hai vụ lúa) không khớp với số điểm VIIRS đếm được trong đa giác đồng bằng. Tháng 10–12 cao đều qua các năm (2023: 50/84/52; 2024: 94/115/76; 2025: 28/81/31 điểm). Tháng 6 thấp (14–33 điểm/năm). Tháng 1 dao động quá mạnh (6 điểm năm 2024, 153 điểm năm 2025) nên không đưa vào mùa chính. Vì vậy:
+1. **Kiểm định chính** của vùng đồng bằng làm trên tháng 10–12. Giai đoạn chính có quý 10–12/2024, cũng là năm cao nhất.
+2. **Tháng 6 giữ làm phân tích phụ, có ghi giới hạn:** vệ tinh có thể đếm thiếu vì mùa mưa nhiều mây, và vì đám cháy rơm nhỏ, ngắn. Nếu không thấy tín hiệu thì chỉ kết luận "không phát hiện được bằng dữ liệu vệ tinh", không kết luận "đốt rơm tháng 6 không ảnh hưởng".
+3. Mùa của miền núi phía Bắc (tháng 2–4) giữ nguyên, vì khớp với kiểm tra khả thi.
 
 ✏️ **Q4 đã định nghĩa lại (2026-11-26):** dữ liệu chỉ đủ cho 1–2 lần Tết (data card 5.4). Vì vậy Q4 chuyển từ "4 lần Tết" sang **"các đợt giảm hoạt động con người"** trong phạm vi Hà Nội, theo 3 mức:
 
@@ -148,8 +153,8 @@ Không gắn vào phút chót. Pipeline có sẵn chỗ cho:
 | Nhiệt độ, độ ẩm, mưa, áp suất | °C, %, mm, hPa | ERA5 (Open-Meteo) | Ô lưới-giờ | Q2, Q4 | ✅ |
 | Gió 10 m (tốc độ, hướng) | m/s; độ | ERA5 | Ô lưới-giờ | Q2, Q3, Q4 | ✅ `weather_hourly.parquet` (dữ liệu gốc đã là m/s) |
 | Độ cao lớp biên | m | ERA5 (Open-Meteo + CDS lấp 1–6/2024) | Ô lưới-giờ | Q2, Q4 | ✅ `weather_hourly.parquet` (cột `blh_source`) |
-| Điểm cháy (tọa độ, giờ, độ tin cậy, FRP) | — | NASA FIRMS | Điểm | Q3, Q4, Q5 | ✅ tải xong; ⬜ QC ngày vệ tinh mất dữ liệu |
-| Số điểm cháy phía đầu gió theo vùng | điểm/24 giờ | Tính từ FIRMS + gió | Vùng-giờ | Q3, Q4 | ⬜ |
+| Điểm cháy (tọa độ, giờ, độ tin cậy, FRP) | — | NASA FIRMS | Điểm | Q3, Q4, Q5 | ✅ `fire_points.parquet`; ngày vệ tinh mất dữ liệu ở `fire_days.parquet` (39 ngày) |
+| Số điểm cháy phía đầu gió theo vùng | điểm/24 giờ | Tính từ FIRMS + gió | Vùng-giờ | Q3, Q4 | ✅ `features_hourly.parquet` (`fires_<vùng>[_up]_24h`, NULL khi `fire_missing`) |
 | Sự kiện | ngày | `data/external/events.csv` | Ngày | Q4 | ⚠️ có 4 lần Tết; **thiếu 27/4–1/5/2024, 18/4/2024, 1/1/2025** (2/9/2024 đã bỏ) |
 | Ngưỡng WHO | µg/m³ | `data/external/thresholds.csv` | — | Q6 | ✅ |
 | Ngưỡng QCVN 05:2023 | µg/Nm³ (25 °C, 760 mmHg) | `data/external/thresholds.csv` | — | Q6 | ✅ (ngưỡng theo `valid_from`/`valid_to`) |
@@ -164,8 +169,8 @@ Không gắn vào phút chót. Pipeline có sẵn chỗ cho:
 | Mùa | Đông 12–2, xuân 3–4, hè 5–8, thu 9–11 (sensitivity: mùa khô 11–4 / mùa mưa 5–10) |
 | Giờ cao điểm | 7–9 giờ và 17–19 giờ, ngày làm việc |
 | Ngày vượt ngưỡng | Trung bình ngày hợp lệ > ngưỡng 24 giờ |
-| Vùng cháy | (a) miền núi phía Bắc; (b) đồng bằng sông Hồng; ranh giới cụ thể chốt khi làm sạch FIRMS. Sensitivity: bán kính 300 km quanh Hà Nội |
-| Phía đầu gió | Góc giữa hướng từ Hà Nội tới điểm cháy và hướng gió thổi tới ≤ 45° |
+| Vùng cháy | (a) miền núi phía Bắc = ngoài đồng bằng và từ 20°N trở lên (gồm cả bắc Lào, nam Vân Nam/Quảng Tây trong khung tải); (b) đồng bằng sông Hồng = đa giác vẽ tay theo Hà Nội và 9 tỉnh đồng bằng, sai số khoảng 10–20 km (`transform/fires.py` F6, chốt 2026-11-27). Đếm bằng VIIRS S-NPP, độ tin cậy n/h, bỏ nguồn nhiệt cố định. Sensitivity: bán kính 300 km quanh Hà Nội |
+| Phía đầu gió | Góc giữa hướng từ Hà Nội tới điểm cháy và hướng gió (hướng gió **thổi từ đó tới**, quy ước khí tượng) ≤ 45°, gió lấy ở ô ERA5 gần trung tâm Hà Nội vào giờ phát hiện điểm cháy |
 
 ### 3.3 Còn thiếu trước khi bắt đầu EDA
 
@@ -175,7 +180,7 @@ Không gắn vào phút chót. Pipeline có sẵn chỗ cho:
 | ~~Lập `station_zone.csv` (nội thành / ngoại thành)~~ ✅ 2026-11-27 | Q5, Q7 |
 | ~~Lấp lớp biên từ CDS và kiểm tra khớp trên 7–12/2024~~ ✅ 2026-11-27 | Q2, Q4 |
 | QC cho khí (NO₂, CO) | Q5 |
-| QC FIRMS (ngày S-NPP = 0, MODIS > 0) | Q3 |
+| ~~QC FIRMS (ngày S-NPP = 0, MODIS > 0)~~ ✅ 2026-11-27 (39 ngày) | Q3 |
 | Tính lại các con số có từ trước khi có QC (tỷ lệ hai nguồn, CAMS r) | Data card 5.1, 5.9 |
 | ~~Văn bản QCVN 05:2023 có Bảng 1~~ ✅ 2026-11-27 | Q6 (phần QCVN) |
 
@@ -194,3 +199,4 @@ Nếu bỏ deweathering thì phần ML chuyển thành: feature table + một ba
 | 2026-11-27 | Vùng trạm chốt theo địa giới hành chính trước 1/7/2025 (12 quận = nội thành); sensitivity dự kiến: bỏ các trạm ven ranh giới (An Khánh, Võng La) | Chốt trước EDA, xem data card mục 1 |
 | 2026-11-27 | Q4: bỏ 2/9/2024; thêm mức nghỉ lễ 1 ngày (18/4/2024, 1/1/2025); panel trạm cân bằng cho từng sự kiện; cửa sổ đối chứng của Tết 2025 được kéo dài tới 15/3/2025; hồi quy log-tuyến tính là kiểm tra chéo khai báo trước; lặp lại trên trạm Đại sứ quán | Đếm số trạm quanh các sự kiện từ `daily.parquet` (chưa xem nồng độ) |
 | 2026-11-27 | Q6 dùng cả QCVN 05:2023: ngưỡng PM2.5 24 giờ áp theo ngày (50 đến hết 2025, 45 từ 01/01/2026). Ngày hợp lệ vẫn theo quy tắc ≥ 18/24 giờ của EPA vì QCVN không quy định tỷ lệ dữ liệu tối thiểu; đơn vị µg/Nm³ coi như µg/m³ của OpenAQ (không quy đổi nhiệt độ, áp suất), ghi vào phần giới hạn | Có văn bản gốc |
+| 2026-11-27 | Q3: mùa của vùng đồng bằng sông Hồng đổi từ "tháng 6, 10" sang **tháng 10–12** (kiểm định chính); tháng 6 thành phân tích phụ có ghi giới hạn (mây, đám cháy nhỏ); miền núi giữ tháng 2–4 | Số điểm cháy VIIRS theo tháng và năm trong đa giác đồng bằng (F6); khai báo trước EDA, chưa xem PM2.5 |

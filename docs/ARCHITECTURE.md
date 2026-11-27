@@ -4,7 +4,7 @@
 > Test `tests/unit/test_architecture.py` sẽ **fail** nếu có module trong `src/aqp/`, `platform/` hoặc `tests/` mà file này không nhắc tới, hoặc nếu đường dẫn cũ (`analysis/...`) quay lại.
 > Sơ đồ viết bằng Mermaid (xem trên GitHub hoặc VS Code với extension *Markdown Preview Mermaid Support*).
 
-**Cập nhật lần cuối:** 2026-11-27 (lần 15) · Chú thích: 🟩 đã chạy được · ⬜ kế hoạch (chưa có code)
+**Cập nhật lần cuối:** 2026-11-27 (lần 17) · Chú thích: 🟩 đã chạy được · ⬜ kế hoạch (chưa có code)
 
 ---
 
@@ -40,7 +40,7 @@ flowchart LR
         RAW[("data/raw<br/>bất biến")]
         CLEAN["transform/<br/>build_hourly → qc → daily<br/>weather (ERA5 + lớp biên CDS)"]
         QC[("data/processed/<br/>hourly_qc.parquet<br/>SOURCE OF TRUTH")]
-        INTEG["integrate/<br/>ghép thời tiết, cháy"]
+        INTEG["integrate/features.py (DuckDB)<br/>ghép thời tiết, cháy, lịch"]
         ANA["analysis/<br/>EDA, bootstrap, deweather"]
         REPORT["docs/, reports/<br/>problem.md, báo cáo"]
         COLLECT --> RAW --> CLEAN --> QC --> INTEG --> ANA --> REPORT
@@ -66,8 +66,8 @@ flowchart LR
 
     classDef done fill:#d8f3dc,stroke:#2d6a4f,color:#1b4332
     classDef plan fill:#f1f3f5,stroke:#adb5bd,stroke-dasharray:4 3,color:#495057
-    class S3,API,COLLECT,RAW,CLEAN,QC,INV,METEO,CDS,FIRMS,CAMS done
-    class LAND,COMP,CUR,BV,POLL,KAFKA,SPEED,REDIS,INTEG,ANA,REPORT,DASH plan
+    class S3,API,COLLECT,RAW,CLEAN,QC,INV,METEO,CDS,FIRMS,CAMS,INTEG done
+    class LAND,COMP,CUR,BV,POLL,KAFKA,SPEED,REDIS,ANA,REPORT,DASH plan
 ```
 
 ---
@@ -96,14 +96,21 @@ flowchart TD
     ZONE[("data/external/<br/>station_zone.csv<br/>lập tay, có nguồn")]
     WRAW[("data/raw/weather/<br/>era5_*.json, manifest.csv<br/>cds/era5_blh_2024-*.nc")] --> WX["weather.py<br/>W1 khung theo UTC · W2 kiểm đơn vị<br/>W3 lấp lớp biên 1–6/2024 từ CDS"]
     WX --> WXT[("data/processed/<br/>weather_hourly.parquet")]
-    QCT --> NEXT["⬜ Phân tích<br/>đọc DUY NHẤT từ bảng này"]
+    FRAW[("data/raw/firms_area/<br/>VIIRS + MODIS, SP/NRT")] --> FX["fires.py<br/>F3 điểm dùng được · F4 ngày S-NPP mất tín hiệu<br/>F5 khoảng cách, góc · F6 vùng"]
+    FX --> FXT[("data/processed/<br/>fire_points.parquet<br/>fire_days.parquet")]
+    QCT --> INT["integrate/features.py (DuckDB)<br/>I1 khung = số đo · I2 thời tiết · I3 CAMS cột riêng<br/>I4 cháy 24 giờ, phía đầu gió · I5 thiếu = NULL · I6 lịch"]
+    WXT --> INT
+    FXT --> INT
+    ZONE --> INT
+    EVT[("data/external/<br/>events.csv")] --> INT
+    INT --> FEAT[("data/processed/<br/>features_hourly.parquet")]
+    QCT --> NEXT["⬜ Phân tích<br/>đọc DUY NHẤT từ data/processed"]
     DAYT --> NEXT
-    ZONE --> NEXT
-    WXT --> NEXT
+    FEAT --> NEXT
 
     classDef done fill:#d8f3dc,stroke:#2d6a4f,color:#1b4332
     classDef plan fill:#f1f3f5,stroke:#adb5bd,stroke-dasharray:4 3,color:#495057
-    class S3,API,RAWAQ,META,COV,GO,BH,HOURLY,QCPY,QCT,DQ,TEST,CAP,CAPF,DAY,DAYT,ZONE,WRAW,WX,WXT done
+    class S3,API,RAWAQ,META,COV,GO,BH,HOURLY,QCPY,QCT,DQ,TEST,CAP,CAPF,DAY,DAYT,ZONE,WRAW,WX,WXT,FRAW,FX,FXT,INT,EVT,FEAT done
     class NEXT plan
 ```
 
@@ -138,12 +145,16 @@ flowchart TD
 | Lớp biên từ CDS | `src/aqp/ingest/era5_blh_cds.py` (cần `pip install -e ".[cds]"`) | Copernicus CDS `reanalysis-era5-single-levels`, `boundary_layer_height`, cả năm 2024, vùng 20,5–21,5°N × 105,5–106,25°E (key trong `.env`) | `data/raw/weather/cds/era5_blh_2024-<MM>[-<MM>...].nc` (tên file liệt kê các tháng bên trong); `--check` so với Open-Meteo trên 7–12/2024 | 🟩 12/12 tháng; CDS khớp Open-Meteo trên 7–12/2024 (4.416 giờ × 6 ô): r = 0,99999, bias ≤ 0,06 m, chênh tuyệt đối trung bình 1,24 m, lớn nhất 2,5 m (Open-Meteo làm tròn 5 m); CDS lấp đúng 4.368 giờ/ô, không còn giờ nào thiếu (kiểm 2026-11-27). `--check` đọc bằng `open_cds()` (`xr.concat`, không cần `dask`; sửa 2026-11-27) |
 | Kiểm tra key của kho S3 | `tests/unit/test_openaq_archive.py` | — (không cần mạng) | — (key lấy từ danh sách S3 là dữ liệu không tin cậy: key lạ, `../`, đường dẫn tuyệt đối bị từ chối, không thành file ngoài `data/`) | 🟩 |
 | Kiểm tra job tải ERA5 | `tests/unit/test_era5_blh.py` | — (không cần mạng) | — (gộp tháng thiếu, lock, đọc tháng từ tên file; đọc chung file tháng + file gộp mà không cần `dask`; từ chối file trùng giờ) | 🟩 |
-| Điểm cháy (chính) | `src/aqp/ingest/firms_area.py` | NASA FIRMS area API, khung 100–111°E × 16–26°N, VIIRS-SNPP + MODIS, SP rồi NRT sau ngày SP kết thúc (key trong `.env`) | `data/raw/firms_area/<sensor>/<SOURCE>_<ngày>.csv` (mỗi file 5 ngày) | 🟩 (294 + 294 file, 103 MB; VIIRS 1,06 triệu điểm, MODIS 0,27 triệu; S-NPP mất 3 đợt × 3 ngày → QC phải đánh dấu thiếu, không phải 0) |
+| Điểm cháy (chính) | `src/aqp/ingest/firms_area.py` | NASA FIRMS area API, khung 100–111°E × 16–26°N, VIIRS-SNPP + MODIS, SP rồi NRT sau ngày SP kết thúc (key trong `.env`) | `data/raw/firms_area/<sensor>/<SOURCE>_<ngày>.csv` (mỗi file 5 ngày) | 🟩 (294 + 294 file, 103 MB; VIIRS 1,06 triệu điểm, MODIS 0,27 triệu; S-NPP mất tín hiệu: kiểm tra mẫu 2026-11-24 thấy 3 đợt; quét toàn bộ trong `transform/fires.py` thấy 39 ngày) |
 | Điểm cháy (đối chiếu) | `src/aqp/ingest/firms_country.py` | NASA FIRMS, CSV năm: VN, Lào, Trung Quốc | `data/raw/firms/<sensor>/<year>/`, `manifest.csv` | 🟩 chỉ dùng kiểm chứng; không ghép với khung (cắt quốc gia ≠ cắt khung, lệch 23 %) |
 | CAMS (đối chiếu) | `src/aqp/ingest/cams.py` | Open-Meteo Air Quality, `cams_global` | `data/raw/cams/cams_hanoi.json` | 🟩 |
 | Lịch sự kiện | `data/external/events.csv` (lập tay, có nguồn) | báo chí trích thông báo Bộ Nội vụ | — | 🟩 (Tết 2023–2026) |
 | Ngưỡng chất lượng không khí | `data/external/thresholds.csv` (lập tay từ văn bản gốc trong `references/`) | WHO 2021 Table 0.1; QCVN 05:2023/BTNMT | — (Q6) | 🟩 WHO (29 dòng, có số trang) · 🟩 QCVN 05:2023 Bảng 1 (15 dòng, có `valid_from`/`valid_to`: PM2.5 24 giờ 50 → 45 µg/Nm³ từ 01/01/2026) |
-| Ghép nguồn | `src/aqp/integrate/` | `hourly_qc.parquet` + `weather_hourly.parquet` (khóa `location_id`, `utc`) + cháy | `data/processed/` | ⬜ |
+| Stage 3c: làm sạch điểm cháy | `src/aqp/transform/fires.py` (`aqp transform fires`; đọc CSV bằng DuckDB) | `data/raw/firms_area/<sensor>/*.csv` | `data/processed/fire_points.parquet` (mỗi điểm: cảm biến, SP/NRT, `utc`, độ tin cậy l/n/h, `usable`, `dist_km`, `bearing_deg` từ `HANOI_CENTER`, `within_300km`, `region` = `rrd` / `north_mountains` / `other`), `fire_days.parquet` (mỗi ngày UTC: số điểm từng cảm biến, `snpp_missing`) | 🟩 (1.329.852 điểm, 0 trùng; VIIRS dùng được 943.259; **39 ngày S-NPP mất tín hiệu**, gồm 3 đợt trong giai đoạn chính: 30/5–3/6, 10–15/7, 24–27/7/2024) |
+| Quy tắc làm sạch điểm cháy | `tests/unit/test_fires.py` | — (không cần dữ liệu) | — (vùng của các địa danh đã biết, góc và khoảng cách, luật F4) | 🟩 |
+| Stage 4: bảng tích hợp | `src/aqp/integrate/features.py` (`aqp integrate features`; SQL trên DuckDB) | `hourly_qc.parquet`, `weather_hourly.parquet`, `fire_points.parquet`, `fire_days.parquet`, `data/raw/cams/cams_hanoi.json`, `station_zone.csv`, `events.csv` | `data/processed/features_hourly.parquet` (trạm × giờ UTC có số đo; 6 chất dạng cột + `<chất>_qc`; 11 cột thời tiết; `pm25_cams`; `fires_<vùng>[_up]_24h` cho `rrd`, `north_mountains`, `r300`; `fire_missing`; `local_time`, `local_date`, `local_hour`, `dow`, `season`, `season2`, `event`, `workday`, `rush_hour`) | 🟩 (174.951 dòng = đúng số trạm-giờ của bảng QC, 44 cột; 0 dòng thiếu thời tiết, vùng hay CAMS; kiểm chéo độc lập bằng pandas: 36/36 khớp) |
+| Quy tắc bảng tích hợp | `tests/unit/test_features.py` | — (dữ liệu tự tạo 3 ngày) | — (khung = số đo, CAMS không ghi đè, cửa sổ 24 giờ, phía đầu gió, ngày mất tín hiệu là NULL chứ không phải 0, lịch, `utc` giữ múi giờ) | 🟩 |
+| Kiểm tra bảng tích hợp | `tests/data/test_features_hourly.py` | `features_hourly.parquet`, `hourly_qc.parquet`, `fire_*.parquet` | — (đủ trạm-giờ, giá trị và cờ QC không đổi, đủ thời tiết, NULL đúng khi thiếu, các ngày mất tín hiệu đã biết, Tết 2025) | 🟩 |
 | Phân tích | `src/aqp/analysis/` | `data/processed/` | `reports/figures/` | ⬜ |
 | Export cho dashboard | `export_serving.py` (vị trí chưa chốt) | `hourly_qc.parquet` | file DuckDB, các bảng gộp ngày/tháng | ⬜ |
 | Dashboard | `dashboard/` | DuckDB (phân tích); batch view + Redis (nền tảng) | — | ⬜ |
@@ -203,4 +214,5 @@ Dữ liệu raw khác đang có nhưng **chưa** đi vào pipeline: `data/raw/od
 | 2026-11-27 | Thêm stage 3b `transform/weather.py` → `weather_hourly.parquet`: W1 khung nghiên cứu theo UTC, W2 kiểm đơn vị (gió **đã là m/s**, không đổi từ km/h), W3 lấp lớp biên 1–6/2024 từ CDS theo đúng ô ERA5 của trạm và ghi `blh_source`, W4 không nội suy gì khác. Trong cùng một ô, các trạm chỉ lệch do Open-Meteo hiệu chỉnh độ cao (≤ 0,1 °C, ≤ 1 % độ ẩm, ≤ 0,9 hPa). Sửa `aqp ingest era5-blh --check`: `xr.open_mfdataset` cần `dask` (chưa cài) → `open_cds()` dùng `xr.concat`, từ chối file trùng giờ. Bốn test mới (`tests/unit/test_weather.py`, `tests/data/test_weather_hourly.py`, 2 test trong `test_era5_blh.py`). Thư mục repo đổi tên thành `aq-platform/`: lần đầu bị chặn vì Docker Desktop lấy thư mục làm working directory. |
 | 2026-11-27 | **Chốt lưu trữ nền tảng: SeaweedFS** thay HDFS/MinIO. Sơ đồ và bảng thành phần cập nhật; DuckDB đọc batch view qua `httpfs`. Lý do và điều kiện (4 volume server, tự sửa bản sao) ở mục Vấn đề còn mở |
 | 2026-11-27 | Bảo mật: (1) `openaq_archive.py` kiểm key S3 bằng mẫu cố định và từ chối key thoát khỏi `data/raw/openaq/` (path traversal; 14.156 file hiện có đều khớp mẫu), giải mã thực thể XML trong key; thêm `tests/unit/test_openaq_archive.py`. (2) `Dockerfile`: base cố định `python:3.12-slim-trixie`, `apt-get upgrade` lấy bản vá bảo mật của Debian (libzstd DSA-6657-1, shadow DSA-6661-1), pip 25.0.1 (12 advisory) → 26.3. Dependency Python đã pin và gián tiếp: không có CVE (OSV, 2026-11-27). CI/CD dời lại. |
+| 2026-11-27 | Thêm stage 3c `transform/fires.py` → `fire_points.parquet`, `fire_days.parquet` và stage 4 `integrate/features.py` → `features_hourly.parquet` (bảng chung cho Q2–Q5 và deweathering, `docs/problem.md` 2.4). **Thêm DuckDB 2.0.1 vào runtime**: bước tích hợp viết bằng SQL (join, pivot, cửa sổ 24 giờ); DuckDB là thư viện nên không thêm service. Chốt ranh giới vùng cháy (F6): đa giác vẽ tay cho đồng bằng sông Hồng, phần còn lại từ 20°N trở lên là miền núi phía Bắc; sensitivity bằng bán kính 300 km. Luật F4 quét toàn bộ: 39 ngày S-NPP mất tín hiệu (trước đó chỉ biết 9). Lỗi tìm thấy khi kiểm chéo: DuckDB 2.0 trả `TIMESTAMPTZ` về pandas dạng không múi giờ → chuẩn hóa `utc` về UTC có múi giờ, có test giữ lại. Thêm 3 file test. |
 | 2026-11-27 | Thêm ngưỡng QCVN 05:2023 Bảng 1 vào `data/external/thresholds.csv` (15 dòng; thêm cột `valid_from`/`valid_to`). QCVN là giới hạn tối đa, đơn vị µg/Nm³ (25 °C, 760 mmHg), không quy định tỷ lệ dữ liệu tối thiểu. |

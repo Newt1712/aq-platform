@@ -6,7 +6,8 @@ Every step takes the data root from --data-dir, else AQP_DATA_DIR, else <repo>/d
   aqp ingest    openaq-locations | openaq-archive (--hanoi | <id> ...) | openaq-inventory
                      weather | cams | firms-area | firms-country | era5-blh [--check]
   aqp profile   coverage | capture
-  aqp transform build-hourly | qc | daily | weather
+  aqp transform build-hourly | qc | daily | weather | fires
+  aqp integrate features
 """
 import argparse
 import importlib
@@ -30,6 +31,8 @@ STEPS = {
     ("transform", "qc"): "transform.qc",
     ("transform", "daily"): "transform.daily",
     ("transform", "weather"): "transform.weather",
+    ("transform", "fires"): "transform.fires",
+    ("integrate", "features"): "integrate.features",
 }
 
 

@@ -1,4 +1,5 @@
 # runtime (pinned; the Docker image installs exactly this)
+duckdb==2.0.1
 numpy==2.5.4
 pandas==3.1.1
 pyarrow==26.0.1
