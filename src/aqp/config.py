@@ -24,6 +24,10 @@ ENV_FILE = PROJECT_ROOT / ".env"
 TZ = "Asia/Ho_Chi_Minh"
 STUDY_START = pd.Timestamp("2022-11-01", tz=TZ)  # local time, inclusive
 STUDY_END = pd.Timestamp("2026-11-01", tz=TZ)  # local time, exclusive
+# Main period, fixed 2026-11-26 before any analysis: station tiers (profiling/capture.py) and the weather-group
+# cut points (integrate/features_daily.py) are computed on it
+MAIN_START = pd.Timestamp("2024-02-01", tz=TZ)  # local time, inclusive
+MAIN_END = pd.Timestamp("2025-02-01", tz=TZ)  # local time, exclusive
 # Daily UTC downloads (weather, fires, CAMS) start one day early so UTC covers local midnight (UTC+7)
 # and end on the last local day of the window.
 DOWNLOAD_START: date = STUDY_START.date() - timedelta(days=1)

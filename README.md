@@ -2,6 +2,7 @@
 
 Nền tảng dữ liệu chất lượng không khí xây trên kho lưu trữ công khai của OpenAQ.
 Phạm vi hiện có: **Hà Nội, 01/11/2022 → 31/10/2026** (phân tích) và kiểm kê OpenAQ châu Á (nền tảng).
+**Mới vào dự án?** Bắt đầu ở [`docs/onboarding.md`](docs/onboarding.md).
 Định nghĩa bài toán: [`docs/problem.md`](docs/problem.md) · Dữ liệu và giới hạn: [`docs/data_card.md`](docs/data_card.md).
 Sơ đồ kiến trúc (file sống, cập nhật cùng code): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -39,9 +40,14 @@ aqp transform build-hourly       # raw -> data/interim/openaq_hourly.parquet, st
 aqp transform qc                 # -> data/processed/hourly_qc.parquet + reports/data_quality.md
 aqp transform daily              # -> data/processed/daily.parquet (ngày giờ VN, >= 18/24 giờ)
 aqp transform weather            # -> data/processed/weather_hourly.parquet (lấp lớp biên 1–6/2024 từ CDS)
+aqp transform fires              # -> data/processed/fire_points.parquet, fire_days.parquet
 aqp profile capture              # -> reports/data_capture.csv
 
-# 3. Kiểm thử
+# 3. Tích hợp
+aqp integrate features           # -> data/processed/features_hourly.parquet (trạm × giờ)
+aqp integrate features-daily     # -> data/processed/features_daily.parquet (trạm × ngày) + reports/weather_groups.csv
+
+# 4. Kiểm thử
 python -m pytest -q                   # test cần dữ liệu tự skip khi không có data/ (CI)
 ```
 

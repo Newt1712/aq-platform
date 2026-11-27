@@ -1,0 +1,14 @@
+# SeaweedFS master config. Only what differs from the defaults (full template: `weed scaffold -config=master`).
+#
+# Self-healing: when a volume server dies, its volumes lose a replica. Without this section nothing repairs
+# them (measured: still under-replicated after 90 s; a manual `volume.fix.replication -apply` took 32 s).
+# The leader master runs these shell commands every `sleep_minutes`.
+# Scripts are skipped while an admin server is connected.
+[master.maintenance]
+scripts = """
+  lock
+  volume.fix.replication -apply
+  s3.clean.uploads -timeAgo=24h
+  unlock
+"""
+sleep_minutes = 5

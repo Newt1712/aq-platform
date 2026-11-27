@@ -7,7 +7,7 @@ Every step takes the data root from --data-dir, else AQP_DATA_DIR, else <repo>/d
                      weather | cams | firms-area | firms-country | era5-blh [--check]
   aqp profile   coverage | capture
   aqp transform build-hourly | qc | daily | weather | fires
-  aqp integrate features
+  aqp integrate features | features-daily
 """
 import argparse
 import importlib
@@ -33,6 +33,7 @@ STEPS = {
     ("transform", "weather"): "transform.weather",
     ("transform", "fires"): "transform.fires",
     ("integrate", "features"): "integrate.features",
+    ("integrate", "features-daily"): "integrate.features_daily",
 }
 
 

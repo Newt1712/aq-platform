@@ -14,10 +14,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from aqp.config import REPORTS_DIR, TZ
+from aqp.config import MAIN_END, MAIN_START, REPORTS_DIR, TZ
 
-MAIN_START = pd.Timestamp("2024-02-01", tz=TZ)
-MAIN_END = pd.Timestamp("2025-02-01", tz=TZ)
 CORE_ACTIVE_DAYS, CORE_CAPTURE = 300, 0.70
 
 

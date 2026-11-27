@@ -4,7 +4,7 @@
 > Test `tests/unit/test_architecture.py` sẽ **fail** nếu có module trong `src/aqp/`, `platform/` hoặc `tests/` mà file này không nhắc tới, hoặc nếu đường dẫn cũ (`analysis/...`) quay lại.
 > Sơ đồ viết bằng Mermaid (xem trên GitHub hoặc VS Code với extension *Markdown Preview Mermaid Support*).
 
-**Cập nhật lần cuối:** 2026-11-27 (lần 17) · Chú thích: 🟩 đã chạy được · ⬜ kế hoạch (chưa có code)
+**Cập nhật lần cuối:** 2026-11-27 (lần 18) · Chú thích: 🟩 đã chạy được · ⬜ kế hoạch (chưa có code)
 
 ---
 
@@ -104,13 +104,20 @@ flowchart TD
     ZONE --> INT
     EVT[("data/external/<br/>events.csv")] --> INT
     INT --> FEAT[("data/processed/<br/>features_hourly.parquet")]
+    DAYT --> DF["integrate/features_daily.py<br/>DF1 ngày có PM2.5 · DF2 thời tiết đủ 24 giờ<br/>DF3 nhóm thời tiết · DF4 cháy theo ngày · DF5 lịch"]
+    WXT --> DF
+    FEAT --> DF
+    FXT --> DF
+    DF --> DFT[("data/processed/<br/>features_daily.parquet")]
+    DF --> WG["reports/weather_groups.csv<br/>ngưỡng nhóm thời tiết (sinh tự động)"]
     QCT --> NEXT["⬜ Phân tích<br/>đọc DUY NHẤT từ data/processed"]
     DAYT --> NEXT
     FEAT --> NEXT
+    DFT --> NEXT
 
     classDef done fill:#d8f3dc,stroke:#2d6a4f,color:#1b4332
     classDef plan fill:#f1f3f5,stroke:#adb5bd,stroke-dasharray:4 3,color:#495057
-    class S3,API,RAWAQ,META,COV,GO,BH,HOURLY,QCPY,QCT,DQ,TEST,CAP,CAPF,DAY,DAYT,ZONE,WRAW,WX,WXT,FRAW,FX,FXT,INT,EVT,FEAT done
+    class S3,API,RAWAQ,META,COV,GO,BH,HOURLY,QCPY,QCT,DQ,TEST,CAP,CAPF,DAY,DAYT,ZONE,WRAW,WX,WXT,FRAW,FX,FXT,INT,EVT,FEAT,DF,DFT,WG done
     class NEXT plan
 ```
 
@@ -131,13 +138,15 @@ flowchart TD
 | Quy tắc bảng thời tiết | `tests/unit/test_weather.py` | — (không cần dữ liệu) | — (kiểm đơn vị, giờ UTC, khung giờ, lấp đúng ô ERA5 của trạm, không sửa input) | 🟩 |
 | Kiểm tra bảng thời tiết | `tests/data/test_weather_hourly.py` | `weather_hourly.parquet`, `hourly_qc.parquet`, file CDS gốc | — (mỗi trạm đủ 35.064 giờ, CDS lấp đúng 1–6/2024 và đúng giá trị gốc, khoảng vật lý, gió là m/s, 6 ô lưới) | 🟩 |
 | Vùng trạm | `data/external/station_zone.csv` (lập tay, có cột nguồn) | tên/địa chỉ trạm + tọa độ; 12 quận trước 1/7/2025 | — (Q5, Q7) | 🟩 38 trạm: 25 nội thành, 13 ngoại thành |
+| Kiểm tra lịch sự kiện | `tests/data/test_events.py` | `events.csv` (trong git, chạy cả khi không có data) | — (cột, vai trò, khoảng ngày không chồng nhau, mùng 1 nằm trong Tết, ngày làm bù là cuối tuần ngoài kỳ nghỉ) | 🟩 |
 | Kiểm tra vùng trạm | `tests/data/test_station_zone.py` | `station_zone.csv`, `stations.csv` | — (đủ trạm, vùng khớp quận, khớp kiểm chéo theo khoảng cách) | 🟩 |
 | Data capture, tầng trạm | `src/aqp/profiling/capture.py` | `hourly_qc.parquet`, giai đoạn chính 2/2024–1/2025 | `reports/data_capture.csv` | 🟩 |
 | Data contract | `tests/data/test_data_contract.py` (skip khi không có `data/`) | `hourly_qc.parquet`, `stations.csv`, `reports/qc/qc_rules.csv` | — | 🟩 |
 | Kiểm tra đủ trạm | `tests/data/test_station_coverage.py` | `locations_vn.json`, `data/raw/openaq/`, `config.HANOI_BBOX` | — | 🟩 |
 | Kiểm tra file này | `tests/unit/test_architecture.py` | `docs/ARCHITECTURE.md`, `README.md`, `src/aqp/`, `platform/`, `tests/` | — | 🟩 |
-| Cấu hình chung | `src/aqp/config.py` | biến môi trường (`AQP_DATA_DIR`, `AQP_REPORTS_DIR`, key), `.env` khi chạy local | — (khung thời gian, `HANOI_BBOX`, đường dẫn, secret) | 🟩 |
-| HTTP có retry | `src/aqp/http.py` | — | — | 🟩 |
+| Cấu hình chung | `src/aqp/config.py` | biến môi trường (`AQP_DATA_DIR`, `AQP_REPORTS_DIR`, key), `.env` khi chạy local | — (khung thời gian, giai đoạn chính `MAIN_START`/`MAIN_END`, `HANOI_BBOX`, đường dẫn, secret) | 🟩 |
+| HTTP có retry + rate limit | `src/aqp/http.py`: chỉ retry 408/425/429/5xx/lỗi mạng; chờ theo `Retry-After` / `X-Ratelimit-Reset`, nếu không có thì backoff + jitter (tối đa 300 s); log mọi 429 (không lộ URL chứa key); `RateLimiter` (token bucket dùng chung, dừng khi `X-Ratelimit-Remaining: 0`) | — | — | 🟩 |
+| Kiểm tra chính sách HTTP | `tests/unit/test_http.py` | — (không cần mạng) | — | 🟩 |
 | CLI | `src/aqp/cli.py` (`aqp <stage> <step>`, cài bằng `pip install -e .`) | `--data-dir` / `AQP_DATA_DIR` | — | 🟩 |
 | Kiểm tra tính di động | `tests/unit/test_portability.py` | mọi `to_csv` / `write_text` trong `src/` | — (bắt buộc ghi LF để Windows và container cho ra file giống hệt từng byte) | 🟩 |
 | Container | `Dockerfile` (target `runtime`: entrypoint `aqp`, user không phải root; target `test`: pytest), `compose.yaml` (service `pipeline`, `test`), `.dockerignore` | volume `./data` → `/data`; `./reports` → `/app/reports`; key truyền lúc chạy qua `${...}` | image `aqp:latest` (442 MB), `aqp:test` (694 MB) | 🟩 (2026-11-26: báo cáo QC giống hệt từng byte giữa Windows và container; bảng QC 678.369 dòng giống hệt) |
@@ -148,13 +157,16 @@ flowchart TD
 | Điểm cháy (chính) | `src/aqp/ingest/firms_area.py` | NASA FIRMS area API, khung 100–111°E × 16–26°N, VIIRS-SNPP + MODIS, SP rồi NRT sau ngày SP kết thúc (key trong `.env`) | `data/raw/firms_area/<sensor>/<SOURCE>_<ngày>.csv` (mỗi file 5 ngày) | 🟩 (294 + 294 file, 103 MB; VIIRS 1,06 triệu điểm, MODIS 0,27 triệu; S-NPP mất tín hiệu: kiểm tra mẫu 2026-11-24 thấy 3 đợt; quét toàn bộ trong `transform/fires.py` thấy 39 ngày) |
 | Điểm cháy (đối chiếu) | `src/aqp/ingest/firms_country.py` | NASA FIRMS, CSV năm: VN, Lào, Trung Quốc | `data/raw/firms/<sensor>/<year>/`, `manifest.csv` | 🟩 chỉ dùng kiểm chứng; không ghép với khung (cắt quốc gia ≠ cắt khung, lệch 23 %) |
 | CAMS (đối chiếu) | `src/aqp/ingest/cams.py` | Open-Meteo Air Quality, `cams_global` | `data/raw/cams/cams_hanoi.json` | 🟩 |
-| Lịch sự kiện | `data/external/events.csv` (lập tay, có nguồn) | báo chí trích thông báo Bộ Nội vụ | — | 🟩 (Tết 2023–2026) |
+| Lịch sự kiện | `data/external/events.csv` (lập tay, có nguồn; cột `role` analysis/exclude, `makeup_workdays`) | báo chí trích thông báo của cơ quan nhà nước | — | 🟩 (Tết 2023–2026, 27/4–1/5/2024; 18/4/2024 và 1/1/2025 chỉ để loại trừ) |
 | Ngưỡng chất lượng không khí | `data/external/thresholds.csv` (lập tay từ văn bản gốc trong `references/`) | WHO 2021 Table 0.1; QCVN 05:2023/BTNMT | — (Q6) | 🟩 WHO (29 dòng, có số trang) · 🟩 QCVN 05:2023 Bảng 1 (15 dòng, có `valid_from`/`valid_to`: PM2.5 24 giờ 50 → 45 µg/Nm³ từ 01/01/2026) |
 | Stage 3c: làm sạch điểm cháy | `src/aqp/transform/fires.py` (`aqp transform fires`; đọc CSV bằng DuckDB) | `data/raw/firms_area/<sensor>/*.csv` | `data/processed/fire_points.parquet` (mỗi điểm: cảm biến, SP/NRT, `utc`, độ tin cậy l/n/h, `usable`, `dist_km`, `bearing_deg` từ `HANOI_CENTER`, `within_300km`, `region` = `rrd` / `north_mountains` / `other`), `fire_days.parquet` (mỗi ngày UTC: số điểm từng cảm biến, `snpp_missing`) | 🟩 (1.329.852 điểm, 0 trùng; VIIRS dùng được 943.259; **39 ngày S-NPP mất tín hiệu**, gồm 3 đợt trong giai đoạn chính: 30/5–3/6, 10–15/7, 24–27/7/2024) |
 | Quy tắc làm sạch điểm cháy | `tests/unit/test_fires.py` | — (không cần dữ liệu) | — (vùng của các địa danh đã biết, góc và khoảng cách, luật F4) | 🟩 |
 | Stage 4: bảng tích hợp | `src/aqp/integrate/features.py` (`aqp integrate features`; SQL trên DuckDB) | `hourly_qc.parquet`, `weather_hourly.parquet`, `fire_points.parquet`, `fire_days.parquet`, `data/raw/cams/cams_hanoi.json`, `station_zone.csv`, `events.csv` | `data/processed/features_hourly.parquet` (trạm × giờ UTC có số đo; 6 chất dạng cột + `<chất>_qc`; 11 cột thời tiết; `pm25_cams`; `fires_<vùng>[_up]_24h` cho `rrd`, `north_mountains`, `r300`; `fire_missing`; `local_time`, `local_date`, `local_hour`, `dow`, `season`, `season2`, `event`, `workday`, `rush_hour`) | 🟩 (174.951 dòng = đúng số trạm-giờ của bảng QC, 44 cột; 0 dòng thiếu thời tiết, vùng hay CAMS; kiểm chéo độc lập bằng pandas: 36/36 khớp) |
 | Quy tắc bảng tích hợp | `tests/unit/test_features.py` | — (dữ liệu tự tạo 3 ngày) | — (khung = số đo, CAMS không ghi đè, cửa sổ 24 giờ, phía đầu gió, ngày mất tín hiệu là NULL chứ không phải 0, lịch, `utc` giữ múi giờ) | 🟩 |
 | Kiểm tra bảng tích hợp | `tests/data/test_features_hourly.py` | `features_hourly.parquet`, `hourly_qc.parquet`, `fire_*.parquet` | — (đủ trạm-giờ, giá trị và cờ QC không đổi, đủ thời tiết, NULL đúng khi thiếu, các ngày mất tín hiệu đã biết, Tết 2025) | 🟩 |
+| Stage 4b: bảng theo ngày | `src/aqp/integrate/features_daily.py` (`aqp integrate features-daily`) | `daily.parquet` (PM2.5), `weather_hourly.parquet` (đủ 24 giờ), `features_hourly.parquet` (lịch, vùng), dữ liệu cháy qua các hàm của `integrate/features.py` | `data/processed/features_daily.parquet` (trạm × ngày giờ VN có PM2.5: PM2.5 ngày; gió, hướng gió vector, độ ổn định hướng, mưa, lớp biên 9–17 giờ; nhóm thời tiết mục 2.3 của `docs/problem.md` và các nhóm sensitivity; số điểm cháy theo ngày, NULL khi `fire_missing`; lịch), `reports/weather_groups.csv` (ngưỡng tercile và trung vị theo mùa) | 🟩 (8.341 trạm-ngày, 5.896 ngày hợp lệ, 38 trạm, 32 cột; ngưỡng tính trên 13.908 trạm-ngày của giai đoạn chính; 52 ngày `fire_missing` = 39 ngày mất tín hiệu + 13 đợt, vì mỗi đợt chạm thêm một ngày giờ VN) |
+| Quy tắc bảng theo ngày | `tests/unit/test_features_daily.py` | — (dữ liệu tự tạo 2 ngày) | — (ngày giờ VN đủ 24 giờ, hướng gió trung bình vector, làm tròn mưa, lớp biên 9–17 giờ, ngưỡng chỉ lấy từ giai đoạn chính, giá trị đúng bằng ngưỡng vào nhóm dưới, góc phần tư, cháy theo ngày giờ VN, ngày mất tín hiệu là NULL, mọi phép ghép phải tìm thấy dòng) | 🟩 |
+| Kiểm tra bảng theo ngày | `tests/data/test_features_daily_table.py` | `features_daily.parquet`, `daily.parquet`, `weather_hourly.parquet`, `features_hourly.parquet`, `fire_days.parquet`, `reports/weather_groups.csv` | — (đúng các trạm-ngày PM2.5; thời tiết và ngưỡng tính lại bằng cách thứ hai; nhóm khớp ngưỡng; cháy bằng cửa sổ 24 giờ lúc 23 giờ; lịch khớp bảng giờ) | 🟩 |
 | Phân tích | `src/aqp/analysis/` | `data/processed/` | `reports/figures/` | ⬜ |
 | Export cho dashboard | `export_serving.py` (vị trí chưa chốt) | `hourly_qc.parquet` | file DuckDB, các bảng gộp ngày/tháng | ⬜ |
 | Dashboard | `dashboard/` | DuckDB (phân tích); batch view + Redis (nền tảng) | — | ⬜ |
@@ -216,3 +228,6 @@ Dữ liệu raw khác đang có nhưng **chưa** đi vào pipeline: `data/raw/od
 | 2026-11-27 | Bảo mật: (1) `openaq_archive.py` kiểm key S3 bằng mẫu cố định và từ chối key thoát khỏi `data/raw/openaq/` (path traversal; 14.156 file hiện có đều khớp mẫu), giải mã thực thể XML trong key; thêm `tests/unit/test_openaq_archive.py`. (2) `Dockerfile`: base cố định `python:3.12-slim-trixie`, `apt-get upgrade` lấy bản vá bảo mật của Debian (libzstd DSA-6657-1, shadow DSA-6661-1), pip 25.0.1 (12 advisory) → 26.3. Dependency Python đã pin và gián tiếp: không có CVE (OSV, 2026-11-27). CI/CD dời lại. |
 | 2026-11-27 | Thêm stage 3c `transform/fires.py` → `fire_points.parquet`, `fire_days.parquet` và stage 4 `integrate/features.py` → `features_hourly.parquet` (bảng chung cho Q2–Q5 và deweathering, `docs/problem.md` 2.4). **Thêm DuckDB 2.0.1 vào runtime**: bước tích hợp viết bằng SQL (join, pivot, cửa sổ 24 giờ); DuckDB là thư viện nên không thêm service. Chốt ranh giới vùng cháy (F6): đa giác vẽ tay cho đồng bằng sông Hồng, phần còn lại từ 20°N trở lên là miền núi phía Bắc; sensitivity bằng bán kính 300 km. Luật F4 quét toàn bộ: 39 ngày S-NPP mất tín hiệu (trước đó chỉ biết 9). Lỗi tìm thấy khi kiểm chéo: DuckDB 2.0 trả `TIMESTAMPTZ` về pandas dạng không múi giờ → chuẩn hóa `utc` về UTC có múi giờ, có test giữ lại. Thêm 3 file test. |
 | 2026-11-27 | Thêm ngưỡng QCVN 05:2023 Bảng 1 vào `data/external/thresholds.csv` (15 dòng; thêm cột `valid_from`/`valid_to`). QCVN là giới hạn tối đa, đơn vị µg/Nm³ (25 °C, 760 mmHg), không quy định tỷ lệ dữ liệu tối thiểu. |
+| 2026-11-27 | `http.py` (R14): không retry 4xx vô ích (401/404...), tôn trọng header rate limit của server, jitter, giới hạn thời gian chờ, log 429; thêm `RateLimiter`. Giữ nguyên signature cũ nên các module ingest không phải sửa. Thêm `tests/unit/test_http.py` |
+| 2026-11-27 | `events.csv`: thêm cột `role` (analysis = kỳ nghỉ Q4 ước lượng; exclude = chỉ để không làm ngày đối chứng) và `makeup_workdays`; thêm lễ 27/4–1/5/2024 (làm bù thứ Bảy 4/5), Giỗ Tổ 18/4/2024 và Tết dương lịch 1/1/2025 (exclude). Thêm `tests/data/test_events.py`; chạy lại `aqp integrate features` |
+| 2026-11-27 | Thêm stage 4b `integrate/features_daily.py` → `features_daily.parquet` (trạm × ngày giờ VN có PM2.5, dùng cho Q4 matching, Q6 và nhóm thời tiết mục 2.3 của `docs/problem.md`) và `reports/weather_groups.csv`. Thời tiết ngày lấy từ `weather_hourly` đủ 24 giờ, không lấy từ `features_hourly`, vì bảng đó chỉ có giờ có số đo. Hướng gió ngày là vector trung bình; 4 góc phần tư 0/90/180/270° chọn trên dữ liệu thời tiết, trước khi xem PM2.5. Mưa làm tròn 0,1 mm (chưa làm tròn thì 11 trạm-ngày cộng ra 0,9999999999999999 và rơi khỏi nhóm ≥ 1 mm). `MAIN_START`/`MAIN_END` chuyển từ `profiling/capture.py` về `config.py`. Thêm 2 file test. |

@@ -18,7 +18,7 @@
 | Điểm cháy | VIIRS S-NPP (375 m) + MODIS (1 km) | NASA FIRMS → area API | Khung 100–111°E × 16–26°N, 31/10/2022–31/10/2026 | 588 file, 103 MB; 1,06 triệu + 0,27 triệu điểm | 2026-11-24 | NASA open data (yêu cầu trích dẫn) | `ingest/firms_area.py` |
 | Điểm cháy (đối chiếu) | File năm theo quốc gia: VN, Lào, TQ | NASA FIRMS | 2022–2025 | 25 file, 243 MB | 2026-11-24 | như trên | `ingest/firms_country.py` |
 | Đối chiếu | CAMS global: PM2.5, PM10, NO₂, CO | ECMWF → Open-Meteo Air Quality | 1 ô lưới trung tâm Hà Nội | 1,6 MB, 35.088 giờ | 2026-11-24 | CC BY 4.0 | `ingest/cams.py` |
-| Sự kiện | Tết 2023–2026 | Báo chí dẫn thông báo của Bộ Nội vụ | 4 kỳ nghỉ | `data/external/events.csv` | 2026-11-24 | — | lập tay, có cột nguồn |
+| Sự kiện | Tết 2023–2026, lễ 27/4–1/5/2024; Giỗ Tổ 18/4/2024 và Tết dương lịch 1/1/2025 (chỉ loại trừ) | Báo chí dẫn thông báo của Bộ Nội vụ, Bộ LĐ-TB&XH | 7 kỳ nghỉ (5 phân tích, 2 loại trừ) | `data/external/events.csv` | 2026-11-24 | — | lập tay, có cột nguồn |
 | Ngưỡng | WHO 2021 (PM2.5, PM10, NO₂, CO; IT-1…IT-4 + AQG) | WHO AQG 2021, Table 0.1, tr. xvii (`references/9789240034228-eng.pdf`) | 29 dòng | `data/external/thresholds.csv` | 2026-11-24 | CC BY-NC-SA 3.0 IGO | lập tay, có cột nguồn |
 | Vùng trạm | Nội thành / ngoại thành cho 38 trạm | Tên, địa chỉ trạm (OpenAQ) + tọa độ → quận/huyện **trước 1/7/2025**; 12 quận = nội thành (danh sách theo hiểu biết, chưa trích văn bản gốc). Kiểm chéo: mọi trạm nội thành cách Hồ Gươm ≤ 11,9 km, mọi trạm ngoại thành ≥ 13,2 km | 25 nội thành, 13 ngoại thành; tầng core PM2.5: 3 nội thành (gồm Đại sứ quán) + 6 ngoại thành | `data/external/station_zone.csv` | 2026-11-27 | — | lập tay, có cột nguồn; `verified=name_coords` (chưa đối chiếu bản đồ ranh giới) |
 | Ngưỡng | QCVN 05:2023/BTNMT, Bảng 1 (PM2.5, PM10, NO₂, CO, O₃, SO₂; không lấy TSP vì không đo) | Văn bản QCVN 05:2023/BTNMT (ban hành kèm Thông tư 01/2023/TT-BTNMT ngày 13/3/2023), Bảng 1, tr. 4–5 (`references/QCVN_05_2023_BTNMT_Quy_chuan_ky_thuat_quoc_gia_ve_chat_luong_khong_khi.pdf`). ⚠️ Bản này để trống số Thông tư ở Lời nói đầu; giá trị PM2.5 đã khớp với các bản đăng tải công khai (kiểm 2026-11-27), các chất khác chưa đối chiếu được với bản Công báo | 15 dòng; đơn vị µg/Nm³ | `data/external/thresholds.csv` (cột `valid_from`, `valid_to`) | 2026-11-27 | Văn bản pháp luật | lập tay, có cột nguồn |
@@ -93,7 +93,38 @@ Sinh bởi `transform/weather.py` (`aqp transform weather`). Một dòng là m�
 
 - **Lớp biên:** Open-Meteo là nguồn chính. Chỉ những giờ Open-Meteo trống mới lấy giá trị CDS của **đúng ô ERA5 của trạm**. Không nội suy, không lấp gì khác. Bảng không còn ô trống nào.
 - **Các trạm trong cùng một ô** chỉ lệch nhau do Open-Meteo hiệu chỉnh theo độ cao trạm (10–19 m): ≤ 0,1 °C, ≤ 1 % độ ẩm, ≤ 0,9 hPa. Gió, mưa, lớp biên, bức xạ, mây giống hệt nhau.
-- **Gộp theo ngày** cho `docs/problem.md` 2.3 (gió trung bình ngày, mưa ≥ 1 mm, lớp biên trung bình 9–17 giờ VN) làm ở bước phân tích từ bảng này, theo ngày giờ VN như quy tắc D1 của `daily.parquet`.
+- **Gộp theo ngày** cho `docs/problem.md` 2.3 (gió trung bình ngày, mưa ≥ 1 mm, lớp biên trung bình 9–17 giờ VN): xem mục 3c.
+
+## 3c. Bảng theo ngày: `data/processed/features_daily.parquet`
+
+Sinh bởi `integrate/features_daily.py` (`aqp integrate features-daily`). Một dòng là một trạm × một ngày giờ VN **có ít nhất 1 giờ PM2.5**, đúng bằng các dòng PM2.5 của `daily.parquet`. Tổng **8.341 dòng**, 38 trạm, trong đó **5.896 ngày hợp lệ** (≥ 18 giờ dùng được); giai đoạn chính có 3.871 ngày hợp lệ của 28 trạm. Dùng cho Q4 (matching theo trạm-ngày), Q6 (ngày vượt ngưỡng) và nhóm thời tiết của `docs/problem.md` 2.3. Ghép với `features_hourly.parquet` theo khóa `location_id`, `local_date`.
+
+| Cột | Ý nghĩa |
+|---|---|
+| `location_id`, `local_date` | Khóa; ngày theo giờ VN (quy tắc D1) |
+| `source`, `zone`, `dow`, `season`, `season2`, `event`, `workday` | Lấy từ `features_hourly` (quy tắc I6); không đổi trong một ngày |
+| `pm25`, `pm25_ok`, `pm25_hours` | Trung bình ngày của `daily.parquet`: NaN khi dưới 18 giờ dùng được (dòng vẫn giữ để đếm độ phủ); `pm25_ok` chỉ dùng giờ `ok` (sensitivity); số giờ dùng được |
+| `wind_speed` (m/s), `rain` (mm), `blh_day` (m) | Gió trung bình 24 giờ; tổng mưa 24 giờ, làm tròn 0,1 mm; lớp biên trung bình từ 9 đến 17 giờ VN (9 giá trị, gồm cả hai đầu) |
+| `wind_dir` (°), `wind_steadiness` | Hướng của vector gió trung bình, có trọng số theo tốc độ (hướng gió thổi từ đó tới); độ ổn định = độ dài vector trung bình / tốc độ trung bình (1 = cả ngày một hướng, gần 0 = đổi hướng liên tục) |
+| `wind_t3`, `blh_t3` (1–3); `wind_m2`, `blh_m2` (1–2) | Nhóm tercile (chính) và nhóm theo trung vị (sensitivity), ngưỡng riêng từng mùa; giá trị đúng bằng ngưỡng vào nhóm dưới |
+| `rain_1mm`, `rain_01mm` | Có mưa: ≥ 1 mm (chính), ≥ 0,1 mm (sensitivity) |
+| `wd_q4`, `wd_8` | 4 góc phần tư NE 0–90°, SE 90–180°, SW 180–270°, NW 270–360° (chính); 8 hướng, mỗi hướng 45° quanh N, NE, … (sensitivity) |
+| `fires_<vùng>_day`, `fires_<vùng>_up_day`, `fire_missing` | Số điểm cháy VIIRS trong ngày giờ VN (00:00–23:59) theo vùng `rrd`, `north_mountains`, `r300`, và phần nằm phía đầu gió; NULL khi ngày chạm một ngày S-NPP mất tín hiệu (52 ngày trong khung = 39 ngày mất tín hiệu + 13 đợt, vì mỗi đợt chạm thêm một ngày giờ VN) |
+
+**Ngưỡng nhóm** (`reports/weather_groups.csv`) tính trên **mọi trạm-ngày của giai đoạn chính**: 38 trạm × 366 ngày = 13.908 trạm-ngày, kể cả trạm không đo PM2.5, nên ngưỡng chỉ phản ánh thời tiết. Tính riêng từng mùa, làm tròn 0,01 (bảng dưới làm tròn lớp biên tới mét):
+
+| Mùa | Gió t1 / trung vị / t2 (m/s) | Lớp biên t1 / trung vị / t2 (m) |
+|---|---|---|
+| Đông (12–2) | 1,74 / 2,08 / 2,46 | 703 / 804 / 905 |
+| Xuân (3–4) | 2,01 / 2,34 / 2,76 | 604 / 718 / 789 |
+| Hè (5–8) | 1,48 / 1,66 / 2,01 | 607 / 691 / 771 |
+| Thu (9–11) | 1,49 / 1,72 / 1,99 | 729 / 806 / 916 |
+
+Trên các ngày hợp lệ của giai đoạn chính: ba nhóm gió chiếm 34,5 / 34,7 / 30,9 %, ba nhóm lớp biên 33,5 / 32,3 / 34,2 %, có mưa ≥ 1 mm 42,5 %; hướng NE 32,3 %, SE 44,8 %, SW 4,1 %, NW 18,8 %.
+
+- **Thời tiết ngày lấy từ `weather_hourly` đủ 24 giờ**, không lấy từ `features_hourly`: bảng đó chỉ có những giờ có số đo, nên một ngày mất các giờ đêm sẽ cho trung bình lệch về ban ngày.
+- **Ranh giới góc phần tư chốt trên dữ liệu thời tiết, trước khi xem PM2.5.** Hướng gió ngày có hai đỉnh: NNE (mùa đông, mùa thu) và SE–SSE (mùa hè, 130–150°). Trong các cách xoay 4 góc phần tư (bước 5°), cách 0/90/180/270 có ít trạm-ngày nằm trong phạm vi 10° quanh ranh giới nhất: 8.815 trạm-ngày, tính trên 2022-11..2026-10. Cách chia quanh N/E/S/W cắt đôi đỉnh SE nên lên khoảng 17.000. Đổi lại, gió bắc mùa đông bị chia giữa NE và NW; `wd_8` giữ chúng chung trong N.
+- **Mưa làm tròn 0,1 mm**, đúng độ phân giải của dữ liệu: chưa làm tròn thì 11 trạm-ngày cộng ra 0,9999999999999999 và rơi khỏi nhóm ≥ 1 mm. Lượng mưa ghi ở giờ t là mưa trong giờ kết thúc lúc t, nên "ngày" của cột `rain` chạy từ 23:00 hôm trước đến 23:00. Lệch 1 giờ này được chấp nhận để mọi cột dùng chung một quy tắc ngày.
 
 ---
 
@@ -138,12 +169,13 @@ PM10, NO₂, CO mỗi chất có 8 trạm core. Mọi kết quả chính phải 
 | 5.7 | FIRMS: S-NPP không có điểm nào trong 3–5/11/2024, 10–12/3/2026, 28–30/4/2026 (MODIS vẫn có) | Ngày mất dữ liệu vệ tinh dễ bị đọc nhầm thành "0 đám cháy" | Quy tắc F4 trong `transform/fires.py` (2026-11-27): S-NPP = 0 và MODIS > 0 → `fire_days.snpp_missing`; số điểm cháy 24 giờ chạm ngày đó là NULL, không phải 0. Quét toàn bộ thấy **39 ngày** (kiểm tra mẫu trước đó chỉ thấy 9). Những ngày này MODIS có từ 1 đến 242 điểm, trong khi bình thường VIIRS bắt nhiều gấp 3–4 lần MODIS. Trong giai đoạn chính có 30/5–3/6, 10–15/7, 24–27/7/2024. Chưa bắt được trường hợp chỉ mất một lượt quét trong ngày | `data/processed/fire_days.parquet` |
 | 5.8 | FIRMS: khung tọa độ gồm cả một phần Thái Lan và Myanmar (có chủ đích); bản SP đến 31/8/2026, NRT sau đó | Đổi cách cắt dữ liệu sẽ làm lệch số đếm | Một khung cố định cho mọi năm; cột nguồn nằm trong tên file | `ingest/firms_area.py` |
 | 5.9 | CAMS là model; tương quan theo ngày với số đo r ≈ 0,65 (tính trước QC) | — | **Chỉ đối chiếu, không bao giờ dùng lấp chỗ trống** | `data/raw/cams/` |
-| 5.10 | Ngày Tết lấy từ báo chí (nguồn thứ cấp) | Sai ngày nghỉ sẽ lệch Q4 | Cột `verified=secondary`; đối chiếu thông báo gốc của Bộ Nội vụ khi có | `data/external/events.csv` |
+| 5.10 | Ngày nghỉ lấy từ báo chí (nguồn thứ cấp) | Sai ngày nghỉ sẽ lệch Q4 | Cột `verified=secondary`; đối chiếu thông báo gốc khi có. Lịch hoán đổi 30/4/2024 bắt buộc với khu vực công, doanh nghiệp chỉ được khuyến khích, nên 29/4 và 4/5 có thể lẫn hai kiểu đi làm | `data/external/events.csv` |
 | 5.11 | Ngưỡng QCVN 05:2023 khác WHO ở ba điểm: (1) đơn vị **µg/Nm³** (25 °C, 760 mmHg, mục 1.3.10), còn OpenAQ báo µg/m³; (2) là **giới hạn tối đa**: mọi ngày vượt đều tính là vượt, không có số ngày vượt cho phép như mức 24 giờ của WHO (phân vị 99); (3) PM2.5 trung bình 24 giờ **đổi từ 50 xuống 45 µg/Nm³ từ 01/01/2026**, giữa khung nghiên cứu. QCVN **không** quy định tỷ lệ dữ liệu tối thiểu cho trung bình 24 giờ: quy tắc ≥ 18/24 giờ của dự án là quy ước EPA | Q6: đổi điều kiện nhiệt độ/áp suất chỉ lệch vài %, nên không quy đổi đơn vị; đếm ngày vượt theo ngưỡng có hiệu lực vào ngày đó; giai đoạn chính 2/2024–1/2025 dùng 50 | Đã có Bảng 1 (2026-11-27). Sensitivity: đếm lại cả khung theo 45 | mục 1, `thresholds.csv` |
 | 5.12 | Mốc giờ của OpenAQ là đầu hay cuối giờ chưa kiểm; 2 trạm (2161292, 4946811) nghi lệch ±2 giờ | Chu kỳ ngày (Q1) có thể lệch 1–2 giờ | Kiểm bằng chu kỳ ngày của NO₂ ở bước EDA | chưa kiểm |
 | 5.13 | Mạng trạm Hà Nội không ghi giấy phép trên OpenAQ | Rủi ro khi phân phối lại dữ liệu thô | Chỉ dùng cho nghiên cứu phi thương mại; ghi nguồn Sở TN&MT Hà Nội; không đăng lại dữ liệu thô | `locations_vn.json` |
 | 5.14 | QC cho NO₂, CO, O₃, SO₂ mới có Q1, Q3 | Q5 dùng khí chưa qua QC đầy đủ | Bổ sung quy tắc cho khí trước khi phân tích Q5 | `reports/data_quality.md` |
 | 5.15 | Lỗi chọn trạm đã sửa: bán kính 25 km từng bỏ sót 6 trạm chuẩn ngoại thành | Các con số tính trước 2026-11-26 dựa trên 25 trạm | Đã sửa và có test; các con số cũ phải tính lại | `tests/data/test_station_coverage.py` |
+| 5.16 | Hướng gió ngày: 15,7 % ngày hợp lệ của giai đoạn chính có `wind_steadiness` < 0,5 (gió đổi hướng nhiều trong ngày); góc SW chỉ có 4,1 % số ngày | Với những ngày này, nhóm hướng gió ít ý nghĩa; matching theo góc SW sẽ thiếu ngày đối chứng | Sensitivity `wd_8`. Đề xuất thêm sensitivity bỏ các ngày `wind_steadiness` < 0,5 (chưa chốt trong `docs/problem.md`) | `features_daily.parquet` (mục 3c) |
 
 ---
 
@@ -173,6 +205,7 @@ Toàn bộ các bước: xem `README.md` (chạy trên máy hoặc bằng Docker
 ```bash
 aqp profile capture                                 # -> reports/data_capture.csv (mục 4)
 aqp transform daily                                 # -> data/processed/daily.parquet (ngày hợp lệ ≥ 18/24 giờ)
+aqp integrate features-daily                        # -> data/processed/features_daily.parquet (mục 3c), reports/weather_groups.csv
 docker compose run --rm pipeline profile capture         # cùng kết quả, trong container
 ```
 
@@ -185,3 +218,5 @@ docker compose run --rm pipeline profile capture         # cùng kết quả, tr
 | 2026-11-27 | Thêm `daily.parquet` (`transform/daily.py`) và `station_zone.csv`. Tính lại từ bảng đã QC: số ngày có ≥ 1 trạm PM2.5 hợp lệ là **1.248/1.461** (Đại sứ quán 689, mạng Hà Nội 903), thay cho 1.293 tính trên dữ liệu thô trước QC (kiểm tra khả thi); giai đoạn chính 351/366 ngày, trung vị 11 trạm/ngày. ⚠️ Tầng core chỉ có 2 trạm nội thành thuộc mạng Hà Nội (2161292, 2161309) → Q7 trên tầng core rất mỏng |
 | 2026-11-27 | Thêm mục 3b: `weather_hourly.parquet` (`transform/weather.py`). Lớp biên 1–6/2024 lấy từ CDS theo đúng ô của trạm, ghi cột `blh_source`; bảng không còn ô trống. Đính chính: gió trong dữ liệu thô **đã là m/s** (`hourly_units`), không cần đổi từ km/h. `aqp ingest era5-blh --check` chạy lại được (trước cần `dask`) |
 | 2026-11-27 | Có văn bản QCVN 05:2023 (Bảng 1): thêm 15 ngưỡng vào `thresholds.csv` và hai cột `valid_from`, `valid_to` (PM2.5 24 giờ: 50 đến 31/12/2025, 45 từ 01/01/2026). Sửa đường dẫn nguồn WHO thành `references/`. Mục 5.11 chuyển từ "thiếu ngưỡng" sang các điểm khác biệt khi đếm ngày vượt |
+| 2026-11-27 | `events.csv`: thêm cột `role`, `makeup_workdays`; thêm 27/4–1/5/2024 (analysis, làm bù 4/5), 18/4/2024 và 1/1/2025 (exclude) |
+| 2026-11-27 | Thêm mục 3c: bảng theo ngày `features_daily.parquet` (8.341 trạm-ngày có PM2.5; thời tiết ngày, nhóm thời tiết mục 2.3 với ngưỡng trong `reports/weather_groups.csv`, số điểm cháy theo ngày, lịch). Thêm giới hạn 5.16 (hướng gió ngày kém ổn định, góc SW ít ngày). Mục 3b: bỏ ghi chú "gộp theo ngày làm ở bước phân tích" |
