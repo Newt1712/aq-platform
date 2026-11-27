@@ -7,6 +7,7 @@ CLI: aqp ingest openaq-archive --hanoi          every reference monitor in confi
 --hanoi reads <data>/raw/openaq_meta/locations_vn.json (openaq_locations.py) and keeps isMonitor
 stations inside config.HANOI_BBOX, the same box build_hourly.py uses.
 """
+import html
 import json
 import re
 import urllib.parse
@@ -15,6 +16,10 @@ from pathlib import Path
 
 from aqp.config import HANOI_BBOX, OPENAQ_BUCKET
 from aqp.http import get
+
+# The only key layout the archive uses. Keys come from a remote listing, so they are untrusted input:
+# anything else (e.g. "../", absolute paths, other prefixes) is refused instead of becoming a local path.
+KEY_RE = re.compile(r"records/csv\.gz/locationid=\d+/year=\d{4}/month=\d{2}/location-\d+-\d{8}\.csv\.gz")
 
 
 def in_hanoi(lat: float, lon: float) -> bool:
@@ -37,15 +42,25 @@ def list_keys(prefix: str) -> list[str]:
         if token:
             q["continuation-token"] = token
         xml = get(OPENAQ_BUCKET + "?" + urllib.parse.urlencode(q), attempts=1).decode()
-        keys += re.findall(r"<Key>([^<]+)</Key>", xml)
+        keys += [html.unescape(k) for k in re.findall(r"<Key>([^<]+)</Key>", xml)]
         m = re.search(r"<NextContinuationToken>([^<]+)", xml)
         if not m:
             return keys
         token = m.group(1)
 
 
+def local_path(key: str, dest_root: Path) -> Path:
+    """Map an archive key to its file under dest_root; refuse keys that could escape it."""
+    if not KEY_RE.fullmatch(key):
+        raise ValueError(f"unexpected archive key: {key!r}")
+    dest = (dest_root / key.removeprefix("records/csv.gz/")).resolve()
+    if not dest.is_relative_to(dest_root.resolve()):
+        raise ValueError(f"archive key escapes the data directory: {key!r}")
+    return dest
+
+
 def fetch(key: str, dest_root: Path) -> int:
-    dest = dest_root / key.removeprefix("records/csv.gz/")
+    dest = local_path(key, dest_root)
     if dest.exists():
         return 0
     dest.parent.mkdir(parents=True, exist_ok=True)

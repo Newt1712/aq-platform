@@ -13,7 +13,7 @@
 | Ý | Nội dung | Nguồn | Trạng thái |
 |---|---|---|---|
 | Ngưỡng an toàn | WHO 2021: PM2.5 trung bình 24 giờ **15 µg/m³** (AQG), trung bình năm **5 µg/m³**; các mức trung gian IT-1…IT-4 cho 24 giờ: 75 / 50 / 37,5 / 25 µg/m³ | WHO AQG 2021, Table 0.1, tr. xvii (`references/9789240034228-eng.pdf`) | ✅ trích văn bản gốc |
-| Ngưỡng Việt Nam | QCVN 05:2023/BTNMT | Cần file có Bảng 1 (file hiện có chỉ là Thông tư 01/2023) | ⬜ |
+| Ngưỡng Việt Nam | QCVN 05:2023/BTNMT Bảng 1: PM2.5 24 giờ **50 µg/Nm³** (45 từ 01/01/2026), trung bình năm 25 µg/Nm³; là **giới hạn tối đa**, không có số ngày vượt cho phép như WHO | `data/external/thresholds.csv` | ✅ trích văn bản gốc |
 | Mức ô nhiễm Hà Nội | Một câu về mức PM2.5 điển hình của Hà Nội so với WHO | **Tự tính** từ `hourly_qc.parquet` ở bước EDA, không lấy số của báo chí | ⬜ |
 | Tác động sức khỏe | PM2.5 gây hại cho tim mạch và hô hấp; WHO không đặt ngưỡng nào là an toàn hoàn toàn | WHO AQG 2021, chương 1 | ⬜ trích số trang |
 | Nguồn thải theo tài liệu | Kiểm kê nguồn thải Hà Nội (giao thông, công nghiệp, đốt sinh khối, xây dựng) | Báo cáo Ngân hàng Thế giới / Bộ TN&MT / bài báo khoa học | ⬜ cần ≥ 2 nguồn độc lập |
@@ -62,7 +62,7 @@ Giả thuyết được viết **trước khi phân tích**. Cột cuối nói r
 | **Q3** | Đốt sinh khối có gắn với các đợt ô nhiễm không? Tách 2 vùng: **miền núi phía Bắc (tháng 2–4)** và **đồng bằng sông Hồng (tháng 6, 10)** | PM2.5 tăng sau khi số điểm cháy **phía đầu gió** tăng, trễ vài giờ đến vài ngày | Không có độ trễ nào cho tương quan dương vượt khoảng tin cậy của chuỗi đã xáo trộn theo khối | Nên có |
 | **Q4** ✏️ | Khi hoạt động con người giảm (**Tết và các kỳ nghỉ lễ**), PM2.5 giảm bao nhiêu **sau khi điều chỉnh thời tiết**? | (a) Có giảm; (b) mức giảm sau điều chỉnh **nhỏ hơn** mức so sánh thô; (c) **có quan hệ liều lượng**: Tết (9 ngày) > nghỉ lễ 5 ngày > nghỉ lễ 1 ngày ≈ cuối tuần | (a) CI của mức giảm đã điều chỉnh chứa 0; (c) thứ tự Tết > lễ > cuối tuần không giữ | Bắt buộc |
 | **Q5** | "Dấu vân tay" nguồn thải: NO₂ và CO có đồng biến với PM2.5 không? Tỷ lệ PM2.5/PM10 theo mùa? Bụi thô (PM10 − PM2.5) tập trung ở đâu, lúc nào? | Giờ cao điểm: NO₂ và PM2.5 cùng tăng (giao thông). Ngày có cháy: PM2.5 tăng mà NO₂ không tăng. Bụi thô cao ở nội thành | Tương quan NO₂–PM2.5 giờ cao điểm không khác giờ khác | Nên có |
-| **Q6** | Bao nhiêu ngày vượt ngưỡng WHO 2021 (và QCVN 05 khi có văn bản)? | Đa số ngày vượt AQG 15 µg/m³; vượt nhiều nhất trong mùa đông | Dưới 50 % số ngày hợp lệ vượt AQG | Bắt buộc |
+| **Q6** | Bao nhiêu ngày vượt ngưỡng WHO 2021 và QCVN 05:2023? | Đa số ngày vượt AQG 15 µg/m³; vượt nhiều nhất trong mùa đông | Dưới 50 % số ngày hợp lệ vượt AQG | Bắt buộc |
 | **Q7** | Nội thành khác ngoại thành thế nào khi **cùng thời tiết**? | Chênh lệch nội thành − ngoại thành dương, lớn nhất vào giờ cao điểm và ngày thường | CI của chênh lệch ghép cặp chứa 0; hoặc không khác giữa giờ cao điểm và giờ khác | Nên có |
 
 ✏️ **Q4 đã định nghĩa lại (2026-11-26):** dữ liệu chỉ đủ cho 1–2 lần Tết (data card 5.4). Vì vậy Q4 chuyển từ "4 lần Tết" sang **"các đợt giảm hoạt động con người"** trong phạm vi Hà Nội, theo 3 mức:
@@ -152,7 +152,7 @@ Không gắn vào phút chót. Pipeline có sẵn chỗ cho:
 | Số điểm cháy phía đầu gió theo vùng | điểm/24 giờ | Tính từ FIRMS + gió | Vùng-giờ | Q3, Q4 | ⬜ |
 | Sự kiện | ngày | `data/external/events.csv` | Ngày | Q4 | ⚠️ có 4 lần Tết; **thiếu 27/4–1/5/2024, 18/4/2024, 1/1/2025** (2/9/2024 đã bỏ) |
 | Ngưỡng WHO | µg/m³ | `data/external/thresholds.csv` | — | Q6 | ✅ |
-| Ngưỡng QCVN 05:2023 | µg/m³ | Văn bản gốc | — | Q6 | ⬜ |
+| Ngưỡng QCVN 05:2023 | µg/Nm³ (25 °C, 760 mmHg) | `data/external/thresholds.csv` | — | Q6 | ✅ (ngưỡng theo `valid_from`/`valid_to`) |
 | `pm25_cams` | µg/m³ | CAMS | Lưới-giờ | Đối chiếu | ✅ chỉ đối chiếu, không lấp chỗ trống |
 
 ### 3.2 Định nghĩa thống nhất
@@ -177,7 +177,7 @@ Không gắn vào phút chót. Pipeline có sẵn chỗ cho:
 | QC cho khí (NO₂, CO) | Q5 |
 | QC FIRMS (ngày S-NPP = 0, MODIS > 0) | Q3 |
 | Tính lại các con số có từ trước khi có QC (tỷ lệ hai nguồn, CAMS r) | Data card 5.1, 5.9 |
-| Văn bản QCVN 05:2023 có Bảng 1 | Q6 (phần QCVN) |
+| ~~Văn bản QCVN 05:2023 có Bảng 1~~ ✅ 2026-11-27 | Q6 (phần QCVN) |
 
 ---
 
@@ -193,3 +193,4 @@ Nếu bỏ deweathering thì phần ML chuyển thành: feature table + một ba
 | 2026-11-26 | v1. Giai đoạn chính 2/2024–1/2025; Q4 chuyển thành "các đợt giảm hoạt động con người" (Tết 2025 + 2 kỳ nghỉ lễ 2024 + cuối tuần, quan hệ liều lượng); thêm cột "bác bỏ nếu"; chốt nhóm thời tiết và định nghĩa trước EDA | Tết chỉ đủ 1–2 lần (data card 5.4); sau giữa 2025 thiếu trạm (5.3); 38 trạm và tầng trạm (data card mục 4) |
 | 2026-11-27 | Vùng trạm chốt theo địa giới hành chính trước 1/7/2025 (12 quận = nội thành); sensitivity dự kiến: bỏ các trạm ven ranh giới (An Khánh, Võng La) | Chốt trước EDA, xem data card mục 1 |
 | 2026-11-27 | Q4: bỏ 2/9/2024; thêm mức nghỉ lễ 1 ngày (18/4/2024, 1/1/2025); panel trạm cân bằng cho từng sự kiện; cửa sổ đối chứng của Tết 2025 được kéo dài tới 15/3/2025; hồi quy log-tuyến tính là kiểm tra chéo khai báo trước; lặp lại trên trạm Đại sứ quán | Đếm số trạm quanh các sự kiện từ `daily.parquet` (chưa xem nồng độ) |
+| 2026-11-27 | Q6 dùng cả QCVN 05:2023: ngưỡng PM2.5 24 giờ áp theo ngày (50 đến hết 2025, 45 từ 01/01/2026). Ngày hợp lệ vẫn theo quy tắc ≥ 18/24 giờ của EPA vì QCVN không quy định tỷ lệ dữ liệu tối thiểu; đơn vị µg/Nm³ coi như µg/m³ của OpenAQ (không quy đổi nhiệt độ, áp suất), ghi vào phần giới hạn | Có văn bản gốc |

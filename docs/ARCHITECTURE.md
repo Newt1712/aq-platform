@@ -4,7 +4,7 @@
 > Test `tests/unit/test_architecture.py` sẽ **fail** nếu có module trong `src/aqp/`, `platform/` hoặc `tests/` mà file này không nhắc tới, hoặc nếu đường dẫn cũ (`analysis/...`) quay lại.
 > Sơ đồ viết bằng Mermaid (xem trên GitHub hoặc VS Code với extension *Markdown Preview Mermaid Support*).
 
-**Cập nhật lần cuối:** 2026-11-27 (lần 14) · Chú thích: 🟩 đã chạy được · ⬜ kế hoạch (chưa có code)
+**Cập nhật lần cuối:** 2026-11-27 (lần 15) · Chú thích: 🟩 đã chạy được · ⬜ kế hoạch (chưa có code)
 
 ---
 
@@ -25,7 +25,7 @@ flowchart LR
     end
 
     subgraph BD["platform/ — Lambda"]
-        LAND[("Bronze /aq/landing<br/>csv.gz bất biến<br/>HDFS hoặc MinIO — chưa chốt")]
+        LAND[("Bronze /aq/landing<br/>csv.gz bất biến<br/>SeaweedFS (S3 API, s3a://)")]
         COMP["Spark compaction<br/>+ catalog"]
         CUR[("Silver /aq/curated<br/>Parquet, UTC, µg/m³")]
         BV["Spark batch views"]
@@ -136,18 +136,19 @@ flowchart TD
 | Container | `Dockerfile` (target `runtime`: entrypoint `aqp`, user không phải root; target `test`: pytest), `compose.yaml` (service `pipeline`, `test`), `.dockerignore` | volume `./data` → `/data`; `./reports` → `/app/reports`; key truyền lúc chạy qua `${...}` | image `aqp:latest` (442 MB), `aqp:test` (694 MB) | 🟩 (2026-11-26: báo cáo QC giống hệt từng byte giữa Windows và container; bảng QC 678.369 dòng giống hệt) |
 | Thời tiết | `src/aqp/ingest/weather.py` | Open-Meteo ERA5 (38 trạm → 6 ô lưới, theo giờ) | `data/raw/weather/era5_<id>.json`, `manifest.csv` | 🟩 (lớp biên 1–6/2024 trống trên Open-Meteo; lấp ở `transform/weather.py`) |
 | Lớp biên từ CDS | `src/aqp/ingest/era5_blh_cds.py` (cần `pip install -e ".[cds]"`) | Copernicus CDS `reanalysis-era5-single-levels`, `boundary_layer_height`, cả năm 2024, vùng 20,5–21,5°N × 105,5–106,25°E (key trong `.env`) | `data/raw/weather/cds/era5_blh_2024-<MM>[-<MM>...].nc` (tên file liệt kê các tháng bên trong); `--check` so với Open-Meteo trên 7–12/2024 | 🟩 12/12 tháng; CDS khớp Open-Meteo trên 7–12/2024 (4.416 giờ × 6 ô): r = 0,99999, bias ≤ 0,06 m, chênh tuyệt đối trung bình 1,24 m, lớn nhất 2,5 m (Open-Meteo làm tròn 5 m); CDS lấp đúng 4.368 giờ/ô, không còn giờ nào thiếu (kiểm 2026-11-27). `--check` đọc bằng `open_cds()` (`xr.concat`, không cần `dask`; sửa 2026-11-27) |
+| Kiểm tra key của kho S3 | `tests/unit/test_openaq_archive.py` | — (không cần mạng) | — (key lấy từ danh sách S3 là dữ liệu không tin cậy: key lạ, `../`, đường dẫn tuyệt đối bị từ chối, không thành file ngoài `data/`) | 🟩 |
 | Kiểm tra job tải ERA5 | `tests/unit/test_era5_blh.py` | — (không cần mạng) | — (gộp tháng thiếu, lock, đọc tháng từ tên file; đọc chung file tháng + file gộp mà không cần `dask`; từ chối file trùng giờ) | 🟩 |
 | Điểm cháy (chính) | `src/aqp/ingest/firms_area.py` | NASA FIRMS area API, khung 100–111°E × 16–26°N, VIIRS-SNPP + MODIS, SP rồi NRT sau ngày SP kết thúc (key trong `.env`) | `data/raw/firms_area/<sensor>/<SOURCE>_<ngày>.csv` (mỗi file 5 ngày) | 🟩 (294 + 294 file, 103 MB; VIIRS 1,06 triệu điểm, MODIS 0,27 triệu; S-NPP mất 3 đợt × 3 ngày → QC phải đánh dấu thiếu, không phải 0) |
 | Điểm cháy (đối chiếu) | `src/aqp/ingest/firms_country.py` | NASA FIRMS, CSV năm: VN, Lào, Trung Quốc | `data/raw/firms/<sensor>/<year>/`, `manifest.csv` | 🟩 chỉ dùng kiểm chứng; không ghép với khung (cắt quốc gia ≠ cắt khung, lệch 23 %) |
 | CAMS (đối chiếu) | `src/aqp/ingest/cams.py` | Open-Meteo Air Quality, `cams_global` | `data/raw/cams/cams_hanoi.json` | 🟩 |
 | Lịch sự kiện | `data/external/events.csv` (lập tay, có nguồn) | báo chí trích thông báo Bộ Nội vụ | — | 🟩 (Tết 2023–2026) |
-| Ngưỡng chất lượng không khí | `data/external/thresholds.csv` (lập tay từ văn bản gốc trong `references/`) | WHO 2021 Table 0.1; QCVN 05:2023/BTNMT | — (Q6) | 🟩 WHO (29 dòng, có số trang) · ⬜ QCVN: file đang có chỉ là Thông tư 01/2023, thiếu phụ lục chứa bảng giới hạn |
+| Ngưỡng chất lượng không khí | `data/external/thresholds.csv` (lập tay từ văn bản gốc trong `references/`) | WHO 2021 Table 0.1; QCVN 05:2023/BTNMT | — (Q6) | 🟩 WHO (29 dòng, có số trang) · 🟩 QCVN 05:2023 Bảng 1 (15 dòng, có `valid_from`/`valid_to`: PM2.5 24 giờ 50 → 45 µg/Nm³ từ 01/01/2026) |
 | Ghép nguồn | `src/aqp/integrate/` | `hourly_qc.parquet` + `weather_hourly.parquet` (khóa `location_id`, `utc`) + cháy | `data/processed/` | ⬜ |
 | Phân tích | `src/aqp/analysis/` | `data/processed/` | `reports/figures/` | ⬜ |
 | Export cho dashboard | `export_serving.py` (vị trí chưa chốt) | `hourly_qc.parquet` | file DuckDB, các bảng gộp ngày/tháng | ⬜ |
 | Dashboard | `dashboard/` | DuckDB (phân tích); batch view + Redis (nền tảng) | — | ⬜ |
 | Kiểm kê kho S3 châu Á | `src/aqp/ingest/openaq_inventory.py` (phục vụ nền tảng; chuyển sang `platform/` khi dựng) | OpenAQ v3 API (20 nước), S3 LIST (chỉ key + kích thước) | `data/raw/openaq_meta/locations_asia.json`, `data/interim/s3_inventory_asia.parquet`, `s3_inventory_asia_summary.csv` | 🟩 |
-| Nền tảng Lambda | `platform/` | S3, API live | HDFS hoặc MinIO (chưa chốt), Kafka, Redis | ⬜ |
+| Nền tảng Lambda | `platform/` | S3, API live | SeaweedFS (S3 API), Kafka, Redis | ⬜ |
 
 Dữ liệu raw khác đang có nhưng **chưa** đi vào pipeline: `data/raw/odmekong/historical_air_quality_2021_en.csv`; `data/raw/embassy_wayback/` (rỗng).
 
@@ -159,7 +160,7 @@ Dữ liệu raw khác đang có nhưng **chưa** đi vào pipeline: `data/raw/od
 2. **Một nguồn sự thật cho phân tích:** `data/processed/hourly_qc.parquet` cho số đo, và các bảng dẫn xuất cùng thư mục (`daily.parquet`, `weather_hourly.parquet` cho thời tiết). Không đọc raw trong phân tích.
 3. **Không xóa, chỉ gắn cờ:** QC thêm `qc_level` + `qc_reasons`; phân tích chính dùng `!= invalid`, sensitivity dùng `== ok`.
 4. **Mọi thứ sinh lại được:** báo cáo QC và (sau này) DB dashboard đều là *đầu ra* của pipeline, sửa bằng cách chạy lại, không sửa tay.
-5. **Database là serving layer, không phải nguồn gốc** (quyết định 2026-11-24): khi dựng dashboard thì export từ Parquet sang DuckDB, kèm test đối chiếu số dòng và trung bình tháng. Phía nền tảng, serving đã chốt là Redis (speed view) + DuckDB đọc Parquet (batch view); PostgreSQL/TimescaleDB đã cân nhắc và loại (2026-11-24: dữ liệu batch view nhỏ, chỉ đọc, RAM máy đã chật). ⚠️ Nếu chọn HDFS: DuckDB core không có HDFS, nhưng có community extension `hdfs` (`INSTALL hdfs FROM community`, đọc `hdfs://` không cần JVM; kiểm chứng 2026-11-27, chưa thử) → thử extension trước, dự phòng là job batch view ghi bản cuối ra volume local. Nếu chọn object storage (S3 API): DuckDB đọc thẳng qua `httpfs`.
+5. **Database là serving layer, không phải nguồn gốc** (quyết định 2026-11-24): khi dựng dashboard thì export từ Parquet sang DuckDB, kèm test đối chiếu số dòng và trung bình tháng. Phía nền tảng, serving đã chốt là Redis (speed view) + DuckDB đọc Parquet (batch view); PostgreSQL/TimescaleDB đã cân nhắc và loại (2026-11-24: dữ liệu batch view nhỏ, chỉ đọc, RAM máy đã chật). Lưu trữ đã chốt SeaweedFS (2026-11-27) nên DuckDB đọc batch view thẳng qua `httpfs` (`URL_STYLE 'path'`, đã chạy trong spike). Nếu sau này quay về HDFS: DuckDB có community extension `hdfs` (chưa thử).
 6. **Mỗi lỗi dữ liệu → một quy tắc trong `qc.py` + một test.**
 7. **Chạy được trong container** (mục tiêu 2026-11-26): đường dẫn I/O lấy từ biến môi trường, không suy ra từ vị trí file nguồn; image không chứa dữ liệu lẫn `.env`; dependency runtime pin trong `requirements.txt` (dev/phân tích trong `requirements-dev.txt`).
 
@@ -170,10 +171,10 @@ Dữ liệu raw khác đang có nhưng **chưa** đi vào pipeline: `data/raw/od
 | Vấn đề | Phương án | Cách quyết |
 |---|---|---|
 | Phạm vi dữ liệu của nền tảng | **OpenAQ châu Á, 20 nước**: đã đo 5,33 triệu file, 5,19 GB gz (khoảng 100 GB giải nén), file trung vị 720 B; khung 11/2022–10/2026: 3,41 triệu file, 3,69 GB. Phần phân tích giữ Hà Nội | Số đo đủ biện minh Spark và bài toán small files. Còn chọn: toàn kho hay chỉ khung 11/2022–10/2026. Lưu lượng live thấp (vài bản ghi/giây). **Loại Sensor.Community** (đo 2026-11-25: 9.646 bản ghi bụi/5 phút, chỉ 52 cảm biến ở 20 nước châu Á = 0,5 %, VN = 2) → Kafka chỉ nhận OpenAQ live; chứng minh tải bằng benchmark phát lại dữ liệu lịch sử (ghi rõ là benchmark) |
-| Lưu trữ master dataset của nền tảng | **HDFS** (hệ sinh thái Hadoop chuẩn) hoặc **MinIO** (Lakehouse, tương thích S3, DuckDB đọc trực tiếp). ⚠️ MinIO community (kiểm chứng 2026-11-27): ngừng phát hành image/binary từ 10/2025, maintenance mode từ 03/12/2025, **repo GitHub đã archived** (push cuối 24/04/2026), repo `minio/minio` trên Docker Hub **không còn tồn tại** → loại MinIO; cấu hình Spark S3A + committer tốn công → nghiêng về HDFS. Nếu buộc phải dùng object storage: **SeaweedFS** (Apache 2.0, có cả S3 lẫn client tương thích Hadoop); dự phòng Garage | Spike SeaweedFS + Spark đạt GO (nhật ký 2026-11-27); còn so với HDFS. Không chặn phần phân tích |
+| Lưu trữ master dataset của nền tảng | ✅ **Đã chốt 2026-11-27: SeaweedFS** (S3 API, 4 volume server, replication `002`, bật `[master.maintenance]` để tự chạy `volume.fix.replication`). Đã loại: HDFS (NameNode nặng với small files, lệch hướng Lakehouse; vẫn so sánh trên giấy trong báo cáo), MinIO (archived, image bị gỡ khỏi Docker Hub), Garage (S3 API không đầy đủ), Ozone (nặng) | Spike SeaweedFS + Spark qua 4/4 tiêu chí (nhật ký 2026-11-27). Đường dẫn lưu trữ là tham số cấu hình để quay về HDFS được |
 | Đặt tên tầng dữ liệu | Bronze/Silver/Gold ↔ `data/raw` / `data/interim` / `data/processed` | Áp dụng khi dựng `platform/` |
 | Bật/tắt dịch vụ | Docker Compose profiles `batch` / `stream` / `dashboard`, thêm vào `compose.yaml` hiện có (service `pipeline` là job chạy một lần, không có profile) | Áp dụng khi dựng `platform/` |
-| CI/CD (chốt có, 2026-11-26) | CI: GitHub Actions build target `test` của `Dockerfile` rồi chạy nó mỗi lần push/PR (cùng môi trường với local). Test cần dữ liệu đã tự skip khi không có `data/`. Secret lấy từ CI secrets, không dùng `.env`. CD: chưa chốt đích deploy (dashboard / ảnh Docker của `platform/`) | Cần remote trước. Chốt đích CD khi dựng dashboard |
+| CI/CD (dời lại 2026-11-27) | CI chỉ chạy được test đơn vị và việc build image, vì test dữ liệu cần `data/` nên bị skip; lợi ích nhỏ khi một người phát triển và luôn chạy `pytest` trên máy. Khi lên GitHub: một workflow build target `test` của `Dockerfile`. CD: chưa có gì để deploy | Thêm CI khi có remote; nếu muốn CI kiểm được dữ liệu thì cần bộ dữ liệu mẫu nhỏ trong `tests/fixtures/`. Chốt CD khi dựng dashboard |
 | Thư viện `[cds]` trong container | Đã pin (`cdsapi` 0.7.7, `xarray` 2026.9.0, `netCDF4` 1.7.5.1.post1) nhưng chưa có trong image runtime: bước CDS chạy trên máy | Thêm build arg hoặc target `cds` nếu cần chạy bước này trong container |
 
 ## 6. Nhật ký thay đổi kiến trúc
@@ -200,3 +201,6 @@ Dữ liệu raw khác đang có nhưng **chưa** đi vào pipeline: `data/raw/od
 | 2026-11-27 | Spike SeaweedFS 4.55 + Spark 4.3 (S3A, magic committer) trên 14.156 file thật: **GO** (đọc/ghi/overwrite, DuckDB đọc được, RAM idle ~340 MB so với HDFS ~840 MB). Điều kiện: số volume server > số bản sao (mất 1/3 server với 002 thì ghi bị chặn); bật `master.maintenance` để tự sửa bản sao. Lưu trữ vẫn **chưa chốt**. |
 | 2026-11-27 | Thêm stage 3 `transform/daily.py` → `daily.parquet` (quy tắc ngày hợp lệ ≥ 18/24 giờ, ngày theo giờ VN; gộp cấp thành phố để cho phần phân tích) và `data/external/station_zone.csv` (nội/ngoại thành theo 12 quận cũ, kiểm chéo bằng khoảng cách tới Hồ Gươm). Hai test mới. |
 | 2026-11-27 | Thêm stage 3b `transform/weather.py` → `weather_hourly.parquet`: W1 khung nghiên cứu theo UTC, W2 kiểm đơn vị (gió **đã là m/s**, không đổi từ km/h), W3 lấp lớp biên 1–6/2024 từ CDS theo đúng ô ERA5 của trạm và ghi `blh_source`, W4 không nội suy gì khác. Trong cùng một ô, các trạm chỉ lệch do Open-Meteo hiệu chỉnh độ cao (≤ 0,1 °C, ≤ 1 % độ ẩm, ≤ 0,9 hPa). Sửa `aqp ingest era5-blh --check`: `xr.open_mfdataset` cần `dask` (chưa cài) → `open_cds()` dùng `xr.concat`, từ chối file trùng giờ. Bốn test mới (`tests/unit/test_weather.py`, `tests/data/test_weather_hourly.py`, 2 test trong `test_era5_blh.py`). Thư mục repo đổi tên thành `aq-platform/`: lần đầu bị chặn vì Docker Desktop lấy thư mục làm working directory. |
+| 2026-11-27 | **Chốt lưu trữ nền tảng: SeaweedFS** thay HDFS/MinIO. Sơ đồ và bảng thành phần cập nhật; DuckDB đọc batch view qua `httpfs`. Lý do và điều kiện (4 volume server, tự sửa bản sao) ở mục Vấn đề còn mở |
+| 2026-11-27 | Bảo mật: (1) `openaq_archive.py` kiểm key S3 bằng mẫu cố định và từ chối key thoát khỏi `data/raw/openaq/` (path traversal; 14.156 file hiện có đều khớp mẫu), giải mã thực thể XML trong key; thêm `tests/unit/test_openaq_archive.py`. (2) `Dockerfile`: base cố định `python:3.12-slim-trixie`, `apt-get upgrade` lấy bản vá bảo mật của Debian (libzstd DSA-6657-1, shadow DSA-6661-1), pip 25.0.1 (12 advisory) → 26.3. Dependency Python đã pin và gián tiếp: không có CVE (OSV, 2026-11-27). CI/CD dời lại. |
+| 2026-11-27 | Thêm ngưỡng QCVN 05:2023 Bảng 1 vào `data/external/thresholds.csv` (15 dòng; thêm cột `valid_from`/`valid_to`). QCVN là giới hạn tối đa, đơn vị µg/Nm³ (25 °C, 760 mmHg), không quy định tỷ lệ dữ liệu tối thiểu. |
