@@ -2,6 +2,7 @@
 
 Nền tảng dữ liệu chất lượng không khí xây trên kho lưu trữ công khai của OpenAQ.
 Phạm vi hiện có: **Hà Nội, 01/11/2022 → 31/10/2026** (phân tích) và kiểm kê OpenAQ châu Á (nền tảng).
+
 **Mới vào dự án?** Bắt đầu ở [`docs/onboarding.md`](docs/onboarding.md).
 Định nghĩa bài toán: [`docs/problem.md`](docs/problem.md) · Dữ liệu và giới hạn: [`docs/data_card.md`](docs/data_card.md).
 Sơ đồ kiến trúc (file sống, cập nhật cùng code): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
