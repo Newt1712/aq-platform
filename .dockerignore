@@ -1,0 +1,14 @@
+# Build context = only what the image needs. Secrets and data are supplied at run time.
+.env
+.env.*
+!.env.example
+data/
+references/
+.git/
+.venv/
+.pytest_cache/
+**/__pycache__/
+**/*.pyc
+*.egg-info/
+build/
+dist/

@@ -1,0 +1,6 @@
+# LF everywhere: outputs must be byte-identical between Windows and the Linux container (tests/unit/test_portability.py)
+* text=auto eol=lf
+*.parquet binary
+*.gz binary
+*.pdf binary
+*.nc binary

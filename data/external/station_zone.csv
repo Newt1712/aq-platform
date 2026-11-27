@@ -1,0 +1,39 @@
+location_id,name,district,district_type,zone,district_source,verified,note
+7441,US Embassy (7 Láng Hạ),Ba Đình,quan,urban,Địa chỉ Đại sứ quán Mỹ + tọa độ,name_coords,
+2161290,An Khánh,Hoài Đức,huyen,suburban,Tên trạm (tên xã) + tọa độ,name_coords,Giáp Nam Từ Liêm và đô thị hóa mạnh: ứng viên peri-urban cho sensitivity
+2161291,Cầu Diễn,Nam Từ Liêm,quan,urban,Tên trạm (địa danh) + tọa độ,name_coords,Địa danh Cầu Diễn nằm sát ranh giới Nam/Bắc Từ Liêm; cả hai đều là quận
+2161292,Chi cục Bảo vệ Môi trường (46 Lưu Quang Vũ),Cầu Giấy,quan,urban,Địa chỉ trạm trên OpenAQ + tọa độ,name_coords,
+2161293,Chúc Sơn,Chương Mỹ,huyen,suburban,Tên trạm (thị trấn) + tọa độ,name_coords,
+2161294,Cung thiếu nhi,Hoàn Kiếm,quan,urban,Tên trạm (Cung Thiếu nhi Hà Nội) + tọa độ,name_coords,
+2161295,Đầm Trấu,Hai Bà Trưng,quan,urban,Tên trạm (địa danh) + tọa độ,name_coords,
+2161296,Đào Duy Từ,Hoàn Kiếm,quan,urban,Tên trạm (tên phố) + tọa độ,name_coords,
+2161297,Đội Bình,Ứng Hòa,huyen,suburban,Tên trạm (tên xã) + tọa độ,name_coords,
+2161298,Đông Kinh Nghĩa Thục,Hoàn Kiếm,quan,urban,Tên trạm (quảng trường) + tọa độ,name_coords,
+2161299,Hàng Đậu,Hoàn Kiếm,quan,urban,Tên trạm (tên phố) + tọa độ,name_coords,Sát ranh giới Ba Đình; cả hai đều là quận
+2161300,Hoàn Kiếm,Hoàn Kiếm,quan,urban,Tên trạm + tọa độ,name_coords,
+2161301,Khương Trung,Thanh Xuân,quan,urban,Tên trạm (tên phường) + tọa độ,name_coords,
+2161302,Kim Bài,Thanh Oai,huyen,suburban,Tên trạm (thị trấn) + tọa độ,name_coords,
+2161303,Kim Liên,Đống Đa,quan,urban,Tên trạm (tên phường) + tọa độ,name_coords,
+2161304,Lê Trực,Ba Đình,quan,urban,Tên trạm (tên phố) + tọa độ,name_coords,
+2161305,Liên Quan,Thạch Thất,huyen,suburban,Tên trạm (thị trấn) + tọa độ,name_coords,
+2161306,Minh Khai - Bắc Từ Liêm,Bắc Từ Liêm,quan,urban,Tên trạm ghi rõ quận,name_coords,
+2161307,Mỹ Đình,Nam Từ Liêm,quan,urban,Tên trạm (địa danh) + tọa độ,name_coords,
+2161308,Phạm Văn Đồng,Bắc Từ Liêm,quan,urban,Tên trạm (tên đường) + tọa độ,name_coords,Đường chạy qua cả Cầu Giấy và Bắc Từ Liêm; cả hai đều là quận
+2161309,Pháp Vân,Hoàng Mai,quan,urban,Tên trạm (địa danh) + tọa độ,name_coords,
+2161310,Quảng Phú Cầu,Ứng Hòa,huyen,suburban,Tên trạm (tên xã) + tọa độ,name_coords,
+2161311,Sài Sơn,Quốc Oai,huyen,suburban,Tên trạm (tên xã) + tọa độ,name_coords,
+2161312,Sóc Sơn,Sóc Sơn,huyen,suburban,Tên trạm (thị trấn) + tọa độ,name_coords,
+2161313,Tân Mai,Hoàng Mai,quan,urban,Tên trạm (tên phường) + tọa độ,name_coords,
+2161314,Tây Hồ Tây,Tây Hồ,quan,urban,Tên trạm (khu đô thị) + tọa độ,name_coords,Khu đô thị nằm trên ranh giới Tây Hồ / Bắc Từ Liêm; cả hai đều là quận
+2161315,Tây Mỗ,Nam Từ Liêm,quan,urban,Tên trạm (tên phường) + tọa độ,name_coords,
+2161316,Thành Công,Ba Đình,quan,urban,Tên trạm (tên phường) + tọa độ,name_coords,
+2161317,Thanh Xuân - Sóc Sơn,Sóc Sơn,huyen,suburban,Tên trạm ghi rõ huyện,name_coords,
+2161318,Tứ Liên,Tây Hồ,quan,urban,Tên trạm (tên phường) + tọa độ,name_coords,
+2161319,Vân Đình,Ứng Hòa,huyen,suburban,Tên trạm (thị trấn) + tọa độ,name_coords,
+2161320,Vân Hà,Đông Anh,huyen,suburban,Tên trạm (tên xã) + tọa độ,name_coords,
+2161321,Văn Quán,Hà Đông,quan,urban,Tên trạm (tên phường) + tọa độ,name_coords,
+2161322,Võng La,Đông Anh,huyen,suburban,Tên trạm (tên xã) + tọa độ,name_coords,
+2161323,Xuân Mai,Chương Mỹ,huyen,suburban,Tên trạm (thị trấn) + tọa độ,name_coords,
+4946811,556 Nguyễn Văn Cừ,Long Biên,quan,urban,Địa chỉ trạm trên OpenAQ + tọa độ,name_coords,Trạm từ 7/2025 (sau khi bỏ cấp quận): xếp theo quận cũ
+4946812,Công viên hồ điều hòa Nhân Chính (Khuất Duy Tiến),Thanh Xuân,quan,urban,Địa chỉ trạm trên OpenAQ + tọa độ,name_coords,Trạm từ 7/2025 (sau khi bỏ cấp quận): xếp theo quận cũ
+4946813,ĐH Bách Khoa (cổng Parabol đường Giải Phóng),Hai Bà Trưng,quan,urban,Địa chỉ trạm trên OpenAQ + tọa độ,name_coords,Trạm từ 7/2025 (sau khi bỏ cấp quận): xếp theo quận cũ

@@ -1,0 +1,26 @@
+# One-shot pipeline jobs (not long-running services). Data and reports live on the host.
+#   docker compose run --rm pipeline ingest openaq-archive --hanoi
+#   docker compose run --rm pipeline transform qc
+#   docker compose run --rm test
+# Secrets: Compose reads .env on the host for ${...} at run time (CI: plain environment variables);
+# they are never copied into the image (.dockerignore). Empty when unset: only the steps that need a key fail.
+# The Lambda platform (Kafka, Spark, Redis) will be added here as profiles: batch / stream / dashboard.
+name: aq-platform  # fixed project name, independent of the folder name
+services:
+  pipeline:
+    build: {context: ., target: runtime}
+    image: aqp:latest
+    environment:
+      OPENAQ_API_KEY: ${OPENAQ_API_KEY:-}
+      FIRMS_MAP_KEY: ${FIRMS_MAP_KEY:-}
+      CDSAPI_URL: ${CDSAPI_URL:-}
+      CDSAPI_KEY: ${CDSAPI_KEY:-}
+    volumes:
+      - ./data:/data
+      - ./reports:/app/reports
+
+  test:
+    build: {context: ., target: test}
+    image: aqp:test
+    volumes:
+      - ./data:/data:ro

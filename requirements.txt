@@ -1,0 +1,5 @@
+# runtime (pinned; the Docker image installs exactly this)
+numpy==2.5.4
+pandas==3.1.1
+pyarrow==26.0.1
+tzdata==2026.6

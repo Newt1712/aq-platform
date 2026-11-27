@@ -1,0 +1,9 @@
+rule,level,applies_to,logic,justification
+Q1_negative,invalid,all,value < 0,Nồng độ âm là vô lý về vật lý (thường là nhiễu thiết bị quanh 0)
+Q2_range,invalid,"pm25, pm10",PM2.5 > 1000 hoặc PM10 > 2000 µg/m³,Gấp đôi giá trị giờ lớn nhất trạm Đại sứ quán ghi được trong khung (468 µg/m³); mọi giá trị vượt đều từ trạm 2161306
+Q3_incomplete_hour,invalid,trạm 5 phút/lần,n_raw < 75% số bản ghi kỳ vọng trong giờ,Quy ước EPA: trung bình giờ cần ≥ 45/60 phút dữ liệu
+Q4_stuck,invalid,"pm25, pm10",cùng một giá trị ≥ 4 giờ liên tiếp (≥ 8 giờ nếu trạm báo số nguyên),"Ở trạm báo số lẻ, chuỗi ≥ 4 giờ không xuất hiện ở trạm nào trừ 2161306; trạm Đại sứ quán báo số nguyên nên chuỗi 3–6 giờ là bình thường (dài nhất 6)"
+Q5_month_inconsistent,invalid,"pm25, pm10",tháng của trạm so với trung vị các trạm tham chiếu: r < 0.3 hoặc tỷ lệ lệch > 2.5× mức thường lệ của chính trạm,"Bằng chứng mạnh của lỗi thiết bị; ngưỡng phải bắt được 2 lỗi đã biết (2161292 tháng 2–3/2024, trạm 2161306)"
+Q6_month_doubtful,suspect,"pm25, pm10",r < 0.5 hoặc tỷ lệ lệch > 1.5×; hoặc cả trạm không qua sàng lọc (r toàn kỳ < 0.5),"Bằng chứng yếu: tỷ lệ còn đổi theo mùa và theo thành phần nhóm trạm tham chiếu, nên chỉ đánh dấu, giữ trong phân tích chính"
+Q7_spike,suspect,"pm25, pm10","> 3× trung vị trượt 7 giờ và cao hơn 50 µg/m³, các trạm khác không cùng tăng","Đỉnh một trạm, một giờ thường là lỗi hoặc nguồn rất cục bộ; đỉnh toàn thành phố (ví dụ pháo hoa giao thừa) không bị gắn cờ"
+Q8_pm25_gt_pm10,suspect,cặp pm25/pm10,PM2.5 > 1.1 × PM10 + 5 µg/m³,PM2.5 là một phần của PM10; chênh nhỏ coi là nhiễu đo (một nửa số ca PM2.5 > PM10 chỉ chênh ≤ 4 µg/m³). Loại khỏi phân tích bụi thô (Q5 nghiên cứu)
