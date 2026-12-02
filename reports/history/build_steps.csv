@@ -1,0 +1,7 @@
+step,records_before,records_after,removed
+pm25_only,49300,49300,0
+B3_duplicates,49300,49300,0
+B6_HQ1_same_period,49300,49300,0
+B1_window,49300,47835,1465
+B4_sentinels,47835,40842,6993
+B5_hourly,40842,40842,0

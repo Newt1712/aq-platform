@@ -4,9 +4,9 @@ Reads   <data>/processed/hourly_qc.parquet
 Writes  <data>/processed/daily.parquet   one row = station x parameter x local date with >= 1 hour
 
 Rules (docs/problem.md 3.2)
-  D1 local day   the day is the Asia/Ho_Chi_Minh calendar date of the hour label (UTC+7, no DST),
-                 so one day = 17:00 UTC the day before -> 17:00 UTC. Whether OpenAQ labels the start or
-                 the end of the hour is still open (data card 5.12): it can move one hour across midnight.
+  D1 local day   the day is the Asia/Ho_Chi_Minh calendar date of the hour label (UTC+7, no DST). The
+                 label is the start of the hour (build_hourly B6), so a day covers 00:00-24:00 local
+                 = 17:00 UTC the day before -> 17:00 UTC.
   D2 usable hour qc_level != "invalid" (main analysis); qc_level == "ok" for the sensitivity columns
   D3 valid day   >= MIN_HOURS usable hours out of 24 (EPA 75 % rule). Fewer -> value is NaN, the row stays
                  so coverage can still be counted

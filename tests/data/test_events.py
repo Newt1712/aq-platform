@@ -51,5 +51,5 @@ def test_makeup_days_are_weekends_outside_events(ev):
     days = [pd.Timestamp(d) for cell in ev.makeup_workdays for d in cell.split(";") if d.strip()]
     assert days, "le_30_4_2024 has a make-up Saturday"
     for d in days:
-        assert d.dayofweek >= 5, d
+        assert d.day_of_week >= 5, d
         assert not ((ev.date_start <= d) & (d <= ev.date_end)).any(), d

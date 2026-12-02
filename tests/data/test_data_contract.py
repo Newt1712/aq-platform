@@ -68,6 +68,29 @@ def test_extremes_are_invalid(qc):
     assert (qc.loc[(qc.parameter == "pm10") & (qc.value > 2000), "qc_level"] == "invalid").all()
 
 
+def test_gas_faults_are_invalid(qc):
+    # mistake: gases only had Q1 and Q3, so CO of about 1.5 µg/m³ for months passed as ok
+    co, no2 = qc[qc.parameter == "co"], qc[qc.parameter == "no2"]
+    assert (co.loc[co.value < 50, "qc_level"] == "invalid").all()
+    assert (co.loc[co.value > 40000, "qc_level"] == "invalid").all()
+    assert (no2.loc[no2.value > 500, "qc_level"] == "invalid").all()
+    local = co.utc.dt.tz_convert(TZ)
+    fault = co[(co.location_id == 2161306) & (local >= pd.Timestamp("2025-03-01", tz=TZ))
+               & (local < pd.Timestamp("2025-07-01", tz=TZ))]
+    # almost the whole stretch is below the floor; the rest stays flagged because the station is broken
+    assert len(fault) > 1000 and (fault.value < 50).mean() > 0.9 and not (fault.qc_level == "ok").any()
+
+
+def test_broken_station_gases_never_ok(qc):
+    s = qc[(qc.location_id == 2161306) & qc.parameter.isin(["no2", "co", "o3", "so2"])]
+    assert len(s) > 0 and not (s.qc_level == "ok").any()
+
+
+def test_gas_rules_do_not_touch_pm(qc):
+    pm = qc[qc.parameter.isin(["pm25", "pm10"])]
+    assert not pm.qc_reasons.str.contains("Q9_|Q10_", regex=True).any()
+
+
 def test_five_minute_stations_are_aggregated(qc):
     # three stations report every 5 minutes; taking the first value of each hour would be wrong
     five = qc[qc.location_id.isin([4946811, 4946812, 4946813])]

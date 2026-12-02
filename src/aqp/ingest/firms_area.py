@@ -12,12 +12,17 @@ Sources  *_SP (standard processing) where available, *_NRT after the SP end date
 Writes   <data>/raw/firms_area/<sensor>/<SOURCE>_<start>.csv  one file per 5-day call (API maximum),
          raw, immutable once written; header-only day = no detection OR outage (see Gaps).
 Needs    FIRMS_MAP_KEY (environment or .env, never printed). Limit 5000 transactions / 10 min.
+Server   environment variable AQP_FIRMS_API picks one of APIS (default: the first). firms2 is NASA's second
+         host; checked 2026-12-01 with four 5-day calls (both sensors, 2023 and 2024): rows, columns and
+         values identical to the files on disk from the first host. The URL holds the key, so no other
+         address is accepted.
 Note     acq_time is HHMM UTC but NOT zero-padded here ("516" = 05:16), unlike the yearly files.
 Gaps     (checked 2026-11-24) VIIRS S-NPP returns header-only for 2024-11-03..05, 2026-03-10..12,
          2026-04-28..30 while MODIS and VIIRS NOAA-20 have fires: satellite outage, NOT zero fires.
          The fire QC step must mark such days missing (rule: S-NPP 0 and MODIS > 0 -> missing).
 CLI      aqp ingest firms-area
 """
+import os
 import time
 from datetime import date, timedelta
 from pathlib import Path
@@ -25,7 +30,19 @@ from pathlib import Path
 from aqp.config import DOWNLOAD_END, DOWNLOAD_START, secret
 from aqp.http import get
 
-API = "https://firms.modaps.eosdis.nasa.gov/api"
+APIS = ("https://firms.modaps.eosdis.nasa.gov/api", "https://firms2.modaps.eosdis.nasa.gov/api")
+
+
+def api_base(choice: str | None) -> str:
+    """The server to send the key to: the default, or one of APIS."""
+    if not choice:
+        return APIS[0]
+    if choice.rstrip("/") not in APIS:
+        raise SystemExit(f"AQP_FIRMS_API must be one of {APIS}: the request URL holds the key")
+    return choice.rstrip("/")
+
+
+API = api_base(os.environ.get("AQP_FIRMS_API"))
 BBOX = "100,16,111,26"  # W,S,E,N
 SENSORS = {"viirs-snpp": "VIIRS_SNPP", "modis": "MODIS"}
 DAYS = 5

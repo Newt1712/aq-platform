@@ -1,0 +1,2 @@
+location_id,sensors_id,label,until_archive_utc,evidence,source,checked
+7441,21632,start,2024-06-12T17:00:00Z,"Records up to this archive stamp carry the START of the hour: OpenAQ v3 period.datetimeFrom equals the stamp for every record that can be told apart; AirNow stamps its hourly data at the beginning of the measurement period. From 2024-06-12T18:00:00Z on the stamp is the end, as everywhere else","reports/timestamp_check.csv; AirNow Hourly Data File fact sheet https://docs.airnowapi.org/docs/HourlyDataFactSheet.pdf (updated August 2025)",2026-11-28

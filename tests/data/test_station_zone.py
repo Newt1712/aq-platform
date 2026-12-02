@@ -13,7 +13,8 @@ from aqp.config import data_dir
 
 DATA = data_dir()
 ZONE = DATA / "external" / "station_zone.csv"
-pytestmark = pytest.mark.skipif(not ZONE.exists(), reason="no local data (CI)")
+STATIONS = DATA / "interim" / "stations.csv"  # pipeline output; ZONE is in git, so it alone proves nothing
+pytestmark = pytest.mark.skipif(not (ZONE.exists() and STATIONS.exists()), reason="no local data (CI)")
 
 URBAN_DISTRICTS = {"Ba Đình", "Hoàn Kiếm", "Tây Hồ", "Long Biên", "Cầu Giấy", "Đống Đa", "Hai Bà Trưng",
                    "Hoàng Mai", "Thanh Xuân", "Nam Từ Liêm", "Bắc Từ Liêm", "Hà Đông"}
@@ -23,7 +24,7 @@ HOAN_KIEM_LAKE = (21.0287, 105.8524)
 @pytest.fixture(scope="module")
 def z():
     zone = pd.read_csv(ZONE)
-    st = pd.read_csv(DATA / "interim" / "stations.csv").drop_duplicates("location_id")
+    st = pd.read_csv(STATIONS).drop_duplicates("location_id")
     return zone.merge(st[["location_id", "lat", "lon"]], on="location_id", how="outer", indicator=True)
 
 

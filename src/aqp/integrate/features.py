@@ -32,9 +32,8 @@ Rules
                 summer 5-8, autumn 9-11; season2: dry 11-4 / wet 5-10. event = the events.csv period that
                 contains the local date. workday = (Monday-Friday or a make-up working day listed in
                 events.csv `makeup_workdays`, if that column exists) and not in an event.
-                rush_hour = workday and local hour in RUSH_HOURS (7-9 h and 17-19 h read as the hours that
-                start at 7, 8, 17, 18; whether OpenAQ labels the start or end of the hour is still open,
-                data card 5.12, so this can be off by one hour).
+                rush_hour = workday and local hour in RUSH_HOURS: 7-9 h and 17-19 h are the hours that
+                start at 7, 8, 17, 18 (labels are hour starts, build_hourly B6).
 
 CLI: aqp integrate features
 """

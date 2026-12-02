@@ -16,6 +16,9 @@ Rules
               4,416 h x 6 cells (`aqp ingest era5-blh --check`): r = 0.99999, mean |diff| 1.24 m, max 2.5 m
               (Open-Meteo rounds to 5 m), bias about 0. So both are the same ERA5 data.
   W4 nothing else is filled or interpolated: any other empty value stays NaN.
+  W5 hour label  utc is the START of the hour, as in hourly_qc (build_hourly B6). ERA5 instantaneous
+              variables keep their label. ACCUMULATED variables are given for the hour that ENDS at
+              their label, so the value of [t, t+1) is the raw value at t+1.
 
 ERA5 is a 0.25 deg grid: the 38 stations fall in 6 cells (28 in cell 21.0, 105.75). Within a cell, stations
 differ only by Open-Meteo's elevation correction (2026-11-27: <= 0.1 degC, <= 1 % humidity, <= 0.9 hPa);
@@ -39,6 +42,7 @@ VARIABLES = {  # Open-Meteo hourly variable -> unit as downloaded (hourly_units)
     "boundary_layer_height": "m", "shortwave_radiation": "W/m²", "cloud_cover": "%",
 }
 BLH = "boundary_layer_height"
+ACCUMULATED = ("precipitation", "shortwave_radiation")  # W5
 
 
 def parse_station(doc: dict, name: str = "?") -> pd.DataFrame:
@@ -53,6 +57,16 @@ def parse_station(doc: dict, name: str = "?") -> pd.DataFrame:
     df = pd.DataFrame({k: h[k] for k in VARIABLES}, dtype="float64")  # None -> NaN
     df.insert(0, "utc", pd.to_datetime(h["time"]).tz_localize("UTC"))
     return df
+
+
+def start_labelled(w: pd.DataFrame) -> pd.DataFrame:
+    """W5: one station, sorted by utc. An accumulated value moves from label t+1 to label t; where the
+    next hour is not in the file it becomes NaN."""
+    next_utc = w.utc.shift(-1)
+    out = w.copy()
+    for c in ACCUMULATED:
+        out[c] = w[c].shift(-1).where(next_utc - w.utc == pd.Timedelta(hours=1))
+    return out
 
 
 def in_window(w: pd.DataFrame) -> pd.DataFrame:
@@ -99,7 +113,7 @@ def build(raw_weather: Path) -> pd.DataFrame:
     frames = []
     for row in manifest.itertuples(index=False):
         path = raw_weather / f"era5_{row.location_id}.json"
-        df = in_window(parse_station(json.loads(path.read_text(encoding="utf-8")), path.name))
+        df = in_window(start_labelled(parse_station(json.loads(path.read_text(encoding="utf-8")), path.name)))
         df.insert(0, "location_id", int(row.location_id))
         df["grid_lat"], df["grid_lon"] = row.grid_lat, row.grid_lon
         frames.append(df)

@@ -6,7 +6,7 @@ import pytest
 from aqp.config import MAIN_END, MAIN_START, TZ
 from aqp.integrate.features import connect
 from aqp.integrate.features_daily import (COLUMNS, FIRE_COLS, build, calendar, cut_points, daily_fires,
-                                          daily_weather, groups, season_of)
+                                          daily_weather, fire_cut_points, fire_level, groups, season_of)
 
 DAY1 = pd.Timestamp("2024-03-01", tz=TZ)  # a Friday in spring
 D1, D2 = DAY1.date(), (DAY1 + pd.Timedelta(days=1)).date()
@@ -131,8 +131,29 @@ def spine_inputs():
     cuts = pd.DataFrame({"variable": ["wind_speed", "blh_day"], "season": "spring",
                          "t1": [1.0, 400.0], "median": [1.5, 450.0], "t2": [2.5, 600.0]})
     fires = pd.DataFrame({"local_date": [D1, D2], **{c: pd.array([3, 0], dtype="Int32") for c in FIRE_COLS},
+                          "fires_up_day": pd.array([6, 0], dtype="Int32"), "fire_m2": pd.array([2, 1], dtype="Int8"),
                           "fire_missing": False})
     return daily, fh, groups(days, cuts), fires
+
+
+def test_fire_level_uses_the_upwind_sum_of_the_two_regions_and_calendar_day_medians():
+    dates = pd.date_range(MAIN_START.date(), MAIN_END.date(), inclusive="left").date
+    n = len(dates)
+    f = pd.DataFrame({"local_date": dates, "fires_rrd_up_day": pd.array([1] * n, dtype="Int32"),
+                      "fires_north_mountains_up_day": pd.array(np.arange(n) % 5, dtype="Int32"),
+                      "fire_missing": False})
+    f.loc[:2, "fire_missing"] = True
+    f.loc[:2, ["fires_rrd_up_day", "fires_north_mountains_up_day"]] = pd.NA
+    cuts = fire_cut_points(f)
+    assert cuts.days.sum() == n - 3  # outage days do not enter the medians
+    median = cuts.set_index("season")["median"]
+    out = fire_level(f, cuts)
+    assert out.loc[:2, ["fires_up_day", "fire_m2"]].isna().all().all()
+    got = out.iloc[3:]
+    total = (got.fires_rrd_up_day + got.fires_north_mountains_up_day).astype(int)
+    assert (got.fires_up_day.astype(int) == total).all()
+    above = total.to_numpy() > season_of(got.local_date).map(median).to_numpy()  # on the median = low
+    assert (got.fire_m2.astype(int).to_numpy() == 1 + above).all()
 
 
 def test_spine_is_the_pm25_days_and_invalid_days_stay():

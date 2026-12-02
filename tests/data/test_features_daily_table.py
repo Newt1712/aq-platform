@@ -99,6 +99,24 @@ def test_fires_equal_the_hourly_window_at_local_23(f):
     assert (fires.isna().all(axis=1) == f.fire_missing).all() and (fires.notna().all(axis=1) == ~f.fire_missing).all()
 
 
+def test_fire_level_matches_a_second_computation(f):
+    cuts = pd.read_csv(REPORTS_DIR / "fire_groups.csv").set_index("season")
+    assert set(cuts.index) == {"winter", "spring", "summer", "autumn"}
+    ok = f[~f.fire_missing]
+    total = ok.fires_rrd_up_day.astype(int) + ok.fires_north_mountains_up_day.astype(int)
+    assert (ok.fires_up_day.astype(int) == total).all()
+    assert (ok.fire_m2.astype(int) == 1 + (total > ok.season.astype(str).map(cuts["median"])).astype(int)).all()
+    assert f.loc[f.fire_missing, ["fires_up_day", "fire_m2"]].isna().all().all()
+    # city-wide counts: every date of the main period that has a PM2.5 station-day agrees with the medians
+    main = ok[(ok.local_date >= MAIN_START.date()) & (ok.local_date < MAIN_END.date())].drop_duplicates("local_date")
+    # this table only has dates with a PM2.5 station-day, a few fewer than the calendar days of the cut
+    # points, so the median property is checked with a small margin instead of recomputing the value
+    assert cuts.days.sum() - 10 <= len(main) <= cuts.days.sum()
+    for season, g in main.groupby(main.season.astype(str)):
+        x, median = g.fires_up_day.astype(float), cuts.loc[season, "median"]
+        assert (x <= median).mean() >= 0.47 and (x < median).mean() <= 0.53, season
+
+
 def test_known_outage_days_are_missing(f):
     days = pd.read_parquet(P / "fire_days.parquet")
     outage = set(days[days.snpp_missing].date)

@@ -2,6 +2,7 @@
 
 Reads   <data>/raw/openaq/locationid=*/year=*/month=*/*.csv.gz   (immutable)
         <data>/raw/openaq_meta/locations_vn.json                  (provider, monitor type)
+        <data>/external/openaq_time_convention.csv                (sensors whose stamps are NOT time-ending)
 Writes  <data>/interim/openaq_hourly.parquet   one row = station x parameter x UTC hour
         <data>/interim/stations.csv            one row = station x parameter (registry + profile)
         <data>/interim/build_steps.csv         record counts before/after every rule
@@ -11,12 +12,17 @@ Rules
   B2 Hanoi only  station coordinates inside config.HANOI_BBOX (decided by location, not by ID)
   B3 duplicates  identical (station, sensor, parameter, timestamp) records are kept once
   B4 sentinels   value <= -50 (-999, -9999) means "no data": excluded before averaging
-  B5 hourly mean mean of the valid records whose timestamp falls in the UTC hour;
+  B6 time label  `utc` is the START of the measurement period, so utc = 10:00 means 10:00-11:00 in every
+                 table built from this one. By OpenAQ's standard the archive's `datetime` is the END of the
+                 period, so utc = datetime - the sensor's native interval. Exceptions are declared, with
+                 their evidence, in openaq_time_convention.csv: label `start` = records with datetime <=
+                 until_archive_utc already carry the start and are not moved (so far only the embassy sensor
+                 up to 2024-06-12). Checked record by record by `aqp profile timestamps` (data card 5.12).
+                 Where the convention changes, the same period arrives twice: identical records (same
+                 station, sensor, parameter, start, value) are kept once. Applied before B1.
+  B5 hourly mean mean of the valid records whose period starts in the UTC hour;
                  n_expected = 60 / native interval, so sub-hourly stations can be checked for
                  completeness in QC (EPA convention: an hour needs >= 75% of its records)
-Timestamps are used as labels; whether OpenAQ stamps the start or end of the averaging period is
-checked later with the diurnal cycle (QC report, open issues).
-
 CLI: aqp transform build-hourly
 """
 import csv
@@ -43,6 +49,29 @@ def read_file(path):
                 meta = (int(r["location_id"]), r["location"], float(r["lat"]), float(r["lon"]))
             rows.append((r["location_id"], r["sensors_id"], r["datetime"], r["parameter"], r["units"], r["value"]))
     return rows, meta
+
+
+def start_labelled(raw: pd.DataFrame, convention: pd.DataFrame) -> pd.Series:
+    """B6: True where the record's stamp is already the start of the period (declared exceptions only)."""
+    out = pd.Series(False, index=raw.index)
+    for r in convention.itertuples():
+        if r.label != "start":
+            raise SystemExit(f"openaq_time_convention.csv: unknown label {r.label!r}")
+        out |= ((raw.location_id == r.location_id) & (raw.sensors_id == r.sensors_id)
+                & (raw.utc <= pd.Timestamp(r.until_archive_utc)))
+    return out
+
+
+def period_start(raw: pd.DataFrame, is_start: pd.Series | None = None) -> pd.Series:
+    """B6: stamps -> start of period. The period is the median gap between a sensor's records, between 1 and
+    60 minutes (60 when a sensor has a single record). Records flagged in is_start keep their stamp."""
+    keys = ["location_id", "sensors_id", "parameter"]
+    ordered = raw.sort_values([*keys, "utc"])
+    gap = ordered.groupby(keys, observed=True).utc.diff().dt.total_seconds() / 60
+    period = gap.groupby([ordered[k] for k in keys], observed=True).transform("median")
+    period = period.round().clip(lower=1, upper=60).fillna(60)
+    shifted = (ordered.utc - pd.to_timedelta(period, unit="min")).reindex(raw.index)
+    return shifted if is_start is None else shifted.mask(is_start, raw.utc)
 
 
 def run(root: Path) -> None:
@@ -75,16 +104,25 @@ def run(root: Path) -> None:
     dropped = sorted(set(sites.index) - set(hanoi))
     step("B2_hanoi", n0, len(raw), f"outside Hanoi bbox: {[f'{i} {sites.name[i]}' for i in dropped]}")
 
-    # ---- B1 window ----
     raw["utc"] = pd.to_datetime(raw["datetime"], utc=True, format="ISO8601")
-    n = len(raw)
-    raw = raw[(raw.utc >= START.tz_convert("UTC")) & (raw.utc < END.tz_convert("UTC"))]
-    step("B1_window", n, len(raw), f"{START:%Y-%m-%d} -> {END:%Y-%m-%d} local, end exclusive")
-
     # ---- B3 exact duplicates ----
     n = len(raw)
     raw = raw.drop_duplicates(["location_id", "sensors_id", "parameter", "utc"])
     step("B3_duplicates", n, len(raw), "same station, sensor, parameter, timestamp")
+
+    # ---- B6 label = start of the measurement period ----
+    convention = pd.read_csv(root / "external" / "openaq_time_convention.csv")
+    is_start = start_labelled(raw, convention)
+    print(f"B6: {int(is_start.sum()):,} records already carry the start of the period (declared exceptions)")
+    raw["utc"] = period_start(raw, is_start)
+    n = len(raw)
+    raw = raw.drop_duplicates(["location_id", "sensors_id", "parameter", "utc", "value"])
+    step("B6_same_period", n, len(raw), "one period reported twice where the time convention changes")
+
+    # ---- B1 window ----
+    n = len(raw)
+    raw = raw[(raw.utc >= START.tz_convert("UTC")) & (raw.utc < END.tz_convert("UTC"))]
+    step("B1_window", n, len(raw), f"{START:%Y-%m-%d} -> {END:%Y-%m-%d} local, end exclusive")
 
     # ---- profile per station x parameter (before sentinels are removed) ----
     raw = raw.sort_values(["location_id", "parameter", "sensors_id", "utc"])

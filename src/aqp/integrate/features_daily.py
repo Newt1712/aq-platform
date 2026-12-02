@@ -6,6 +6,7 @@ Reads   <data>/processed/daily.parquet           PM2.5 daily means (transform/da
         the fire inputs of integrate/features.py  fire_points, fire_days, the city wind (rules I4, I5)
 Writes  <data>/processed/features_daily.parquet  one row = station x local date with >= 1 PM2.5 hour
         reports/weather_groups.csv               the cut points of the weather groups (committed for review)
+        reports/fire_groups.csv                  the cut points of the fire level (committed for review)
 
 Rules (docs/problem.md 2.3, 3.2)
   DF1 spine     one row per (location_id, local date) that has a PM2.5 row in daily.parquet. pm25 is its
@@ -21,9 +22,8 @@ Rules (docs/problem.md 2.3, 3.2)
                                  and then wind_dir says little
                 rain             sum of the hourly precipitation, rounded to 0.1 mm, the data's resolution:
                                  unrounded, 11 station-days of the window sum to 0.9999999999999999 and would
-                                 miss the 1 mm group. Each hourly value is the hour ending at its label, so the
-                                 day runs 23:00 the day before to 23:00: a one-hour shift, kept so that every
-                                 column uses the same day
+                                 miss the 1 mm group. weather_hourly labels are hour starts (rule W5), so the
+                                 sum covers 00:00-24:00 local
                 blh_day          mean boundary-layer height over local hours 9 to 17, both included (9 values)
   DF3 groups    cut points from every station-day of the main period (config.MAIN_START .. MAIN_END), every
                 station in weather_hourly whether it measured PM2.5 or not, so they describe the weather only;
@@ -42,6 +42,11 @@ Rules (docs/problem.md 2.3, 3.2)
   DF4 fires     the 24-hour window of rule I4 read at local 23:00, i.e. detections from 00:00 to 23:59 local
                 time: the same points, regions and upwind rule as features_hourly. NULL, with
                 fire_missing = True, when the day touches a VIIRS S-NPP outage day (rule I5).
+  DF6 fire level (docs/problem.md Q4) fires_up_day = upwind fires of the day in rrd + north_mountains (the
+                two Q3 regions, disjoint). fire_m2: 1 = at or below the season's median, 2 = above. The medians
+                come from the calendar days of the main period (the counts are city-wide, so one value per
+                day, not per station-day), outage days excluded; not rounded. NULL when fire_missing.
+                Chosen on fire counts, weather, calendar and valid-day flags only, before PM2.5 was read.
   DF5 calendar  source, zone, dow, season, season2, event, workday come from features_hourly (rule I6), where
                 they are constant within a station's local day. season is also computed here for the cut
                 points; if the two disagree the build stops.
@@ -70,7 +75,8 @@ COLUMNS = ["location_id", "source", "zone", "local_date", "dow", "season", "seas
            "pm25", "pm25_ok", "pm25_hours",
            "wind_speed", "wind_dir", "wind_steadiness", "rain", "blh_day",
            "wind_t3", "wind_m2", "blh_t3", "blh_m2", "rain_1mm", "rain_01mm", "wd_q4", "wd_8",
-           *FIRE_COLS, "fire_missing"]
+           *FIRE_COLS, "fires_up_day", "fire_m2", "fire_missing"]
+UPWIND_PARTS = ("fires_rrd_up_day", "fires_north_mountains_up_day")  # DF6
 
 
 def season_of(dates: pd.Series) -> pd.Series:
@@ -153,6 +159,32 @@ def daily_fires(con, start: pd.Timestamp = STUDY_START, end: pd.Timestamp = STUD
     return out.astype({"fire_missing": bool}).reset_index(drop=True)
 
 
+def fire_cut_points(fires: pd.DataFrame, start: pd.Timestamp = MAIN_START,
+                    end: pd.Timestamp = MAIN_END) -> pd.DataFrame:
+    """DF6: per season, the median of the upwind count over the calendar days of [start, end) without an outage."""
+    d = fires[(fires.local_date >= start.date()) & (fires.local_date < end.date()) & ~fires.fire_missing]
+    total = (d[UPWIND_PARTS[0]] + d[UPWIND_PARTS[1]]).astype(float)
+    g = total.groupby(season_of(d.local_date).to_numpy())
+    cuts = pd.DataFrame({"season": list(g.groups), "median": g.median().to_numpy(), "days": g.size().to_numpy()})
+    cuts["from"], cuts["to_excl"] = f"{start:%Y-%m-%d}", f"{end:%Y-%m-%d}"
+    missing = sorted(set(SEASON.values()) - set(cuts.season))
+    if missing:
+        raise SystemExit(f"fire level: no day without an outage in season(s) {missing}")
+    return cuts
+
+
+def fire_level(fires: pd.DataFrame, cuts: pd.DataFrame) -> pd.DataFrame:
+    """DF6: add fires_up_day and fire_m2 to the daily fire table; both NULL on outage days."""
+    out = fires.copy()
+    total = (out[UPWIND_PARTS[0]] + out[UPWIND_PARTS[1]]).astype("Int32").mask(out.fire_missing)
+    median = season_of(out.local_date).map(cuts.set_index("season")["median"]).to_numpy(dtype=float)
+    above = total.to_numpy(dtype=float, na_value=float("nan")) > median
+    level = pd.Series(1 + above.astype("int8"), index=out.index, dtype="Int8")
+    out["fires_up_day"] = total
+    out["fire_m2"] = level.mask(total.isna())
+    return out
+
+
 def calendar(fh: pd.DataFrame) -> pd.DataFrame:
     """DF5: one calendar row per station-day of features_hourly; refuses a value that changes within a day."""
     c = fh[[*KEYS, *CALENDAR]].drop_duplicates()
@@ -204,16 +236,21 @@ def run(root: Path) -> None:
     con = connect()
     load(con, root)
     fires = daily_fires(con)
+    fire_cuts = fire_cut_points(fires)
+    fires = fire_level(fires, fire_cuts)
     fh = pd.read_parquet(p / "features_hourly.parquet", columns=[*KEYS, *CALENDAR])
     out = build(pd.read_parquet(p / "daily.parquet"), calendar(fh), days, fires)
     dest = p / "features_daily.parquet"
     out.to_parquet(dest, index=False)
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     cuts.to_csv(REPORTS_DIR / "weather_groups.csv", index=False, lineterminator="\n")
+    fire_cuts.to_csv(REPORTS_DIR / "fire_groups.csv", index=False, lineterminator="\n")
 
     print(f"{len(out):,} station-days with PM2.5 ({int(out.pm25.notna().sum()):,} valid), "
           f"{out.location_id.nunique()} stations, {out.shape[1]} columns -> {dest}")
     print(f"cut points ({len(days):,} station-days of weather, main period "
           f"{MAIN_START:%Y-%m-%d} .. {MAIN_END:%Y-%m-%d}) -> {REPORTS_DIR / 'weather_groups.csv'}")
     print(cuts.drop(columns=["from", "to_excl"]).to_string(index=False))
+    print(f"fire level cut points -> {REPORTS_DIR / 'fire_groups.csv'}")
+    print(fire_cuts.drop(columns=["from", "to_excl"]).to_string(index=False))
     print("days with fire_missing:", int(fires.fire_missing.sum()), "of", len(fires))

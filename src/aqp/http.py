@@ -1,6 +1,6 @@
 """HTTP GET with retry, back-off and rate limiting, shared by every ingest module (stdlib only).
 
-Retry policy (R14 in IT4043E FINAL_PROJECT_PLAN.md):
+Retry policy:
 - retry only what can succeed later: 408, 425, 429, 5xx gateway/server errors, network errors;
   other 4xx (401, 403, 404, 422 ...) fail at once, because retrying them only burns quota;
 - wait for the server's `Retry-After`, else `X-Ratelimit-Reset` on 429, else `backoff * attempt`

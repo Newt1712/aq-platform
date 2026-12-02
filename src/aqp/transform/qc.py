@@ -22,8 +22,12 @@ from aqp.config import TZ
 PM = ("pm25", "pm10")
 
 # thresholds (justification in RULES and in the report)
-RANGE_MAX = {"pm25": 1000.0, "pm10": 2000.0}
+RANGE_MAX = {"pm25": 1000.0, "pm10": 2000.0, "no2": 500.0, "co": 40000.0}
+STUCK_PARAMS = (*PM, "no2", "co")
 STUCK_HOURS = {"decimal": 4, "integer": 8}
+STUCK_HOURS_CO = 8  # two stations report part of their CO on a coarse 0.1 ppm grid
+CO_FLOOR = 50.0
+GASES = ("no2", "co", "o3", "so2")
 COMPLETENESS = 0.75
 MIN_PAIRED_HOURS, MIN_REF_STATIONS = 200, 3
 STATION_SCREEN_R = 0.5
@@ -35,13 +39,21 @@ PAIR_REL, PAIR_ABS = 1.1, 5.0
 RULES = pd.DataFrame([
     ("Q1_negative", "invalid", "all", "value < 0",
      "Nồng độ âm là vô lý về vật lý (thường là nhiễu thiết bị quanh 0)"),
-    ("Q2_range", "invalid", "pm25, pm10", f"PM2.5 > {RANGE_MAX['pm25']:.0f} hoặc PM10 > {RANGE_MAX['pm10']:.0f} µg/m³",
-     "Gấp đôi giá trị giờ lớn nhất trạm Đại sứ quán ghi được trong khung (468 µg/m³); mọi giá trị vượt đều từ trạm 2161306"),
+    ("Q2_range", "invalid", "pm25, pm10, no2, co",
+     f"PM2.5 > {RANGE_MAX['pm25']:.0f}, PM10 > {RANGE_MAX['pm10']:.0f}, NO₂ > {RANGE_MAX['no2']:.0f} "
+     f"hoặc CO > {RANGE_MAX['co']:.0f} µg/m³",
+     "PM: gấp đôi giá trị giờ lớn nhất trạm Đại sứ quán ghi được trong khung (468 µg/m³); mọi giá trị vượt đều từ "
+     "trạm 2161306. Khí: ngưỡng chọn theo phân phối đo được (NO₂ phân vị 99,9 % khoảng 214; CO trên 30.000 chỉ có ở "
+     "trạm 2161306), cao hơn giới hạn 1 giờ của QCVN 05:2023 (200 và 30.000) để không cắt đợt ô nhiễm thật"),
     ("Q3_incomplete_hour", "invalid", "trạm 5 phút/lần", f"n_raw < {COMPLETENESS:.0%} số bản ghi kỳ vọng trong giờ",
      "Quy ước EPA: trung bình giờ cần ≥ 45/60 phút dữ liệu"),
-    ("Q4_stuck", "invalid", "pm25, pm10",
-     f"cùng một giá trị ≥ {STUCK_HOURS['decimal']} giờ liên tiếp (≥ {STUCK_HOURS['integer']} giờ nếu trạm báo số nguyên)",
-     "Ở trạm báo số lẻ, chuỗi ≥ 4 giờ không xuất hiện ở trạm nào trừ 2161306; trạm Đại sứ quán báo số nguyên nên chuỗi 3–6 giờ là bình thường (dài nhất 6)"),
+    ("Q4_stuck", "invalid", "pm25, pm10, no2, co",
+     f"cùng một giá trị ≥ {STUCK_HOURS['decimal']} giờ liên tiếp (≥ {STUCK_HOURS['integer']} giờ nếu trạm báo số nguyên; "
+     f"CO: ≥ {STUCK_HOURS_CO} giờ)",
+     "PM: ở trạm báo số lẻ, chuỗi ≥ 4 giờ không xuất hiện ở trạm nào trừ 2161306; trạm Đại sứ quán báo số nguyên nên "
+     "chuỗi 3–6 giờ là bình thường (dài nhất 6). NO₂: ngoài chuỗi số 0 ở trạm 2161292 và 2161306, chỉ có 9 giờ nằm "
+     "trong chuỗi ≥ 4 giờ. CO: trạm 2161292 và 2161306 có một phần số liệu theo bước 0,1 ppm = 116,4 µg/m³ nên lặp "
+     "vài giờ là có thể; lấy ngưỡng 8 giờ"),
     ("Q5_month_inconsistent", "invalid", "pm25, pm10",
      f"tháng của trạm so với trung vị các trạm tham chiếu: r < {INVALID_R} hoặc tỷ lệ lệch > {INVALID_FACTOR}× mức thường lệ của chính trạm",
      "Bằng chứng mạnh của lỗi thiết bị; ngưỡng phải bắt được 2 lỗi đã biết (2161292 tháng 2–3/2024, trạm 2161306)"),
@@ -53,6 +65,14 @@ RULES = pd.DataFrame([
      "Đỉnh một trạm, một giờ thường là lỗi hoặc nguồn rất cục bộ; đỉnh toàn thành phố (ví dụ pháo hoa giao thừa) không bị gắn cờ"),
     ("Q8_pm25_gt_pm10", "suspect", "cặp pm25/pm10", f"PM2.5 > {PAIR_REL} × PM10 + {PAIR_ABS:.0f} µg/m³",
      "PM2.5 là một phần của PM10; chênh nhỏ coi là nhiễu đo (một nửa số ca PM2.5 > PM10 chỉ chênh ≤ 4 µg/m³). Loại khỏi phân tích bụi thô (Q5 nghiên cứu)"),
+    ("Q9_co_floor", "invalid", "co", f"CO < {CO_FLOOR:.0f} µg/m³",
+     "CO luôn có nồng độ nền trong không khí ngoài trời, nên 0 hoặc vài µg/m³ là mất tín hiệu hoặc sai đơn vị (trạm "
+     "2161306 báo khoảng 1,5 µg/m³ suốt 3–6/2025). Ngưỡng là phán đoán, đặt thấp hơn mức nền thường gặp; chưa trích "
+     "tài liệu gốc cho mức nền"),
+    ("Q10_gas_broken_station", "suspect", "no2, co, o3, so2",
+     f"mọi giờ khí của trạm không qua sàng lọc PM2.5 (r toàn kỳ < {STATION_SCREEN_R})",
+     "Trạm đã hỏng ở kênh PM2.5 (2161306) cũng có CO tới 77.685 µg/m³ và 16 % giờ NO₂ bằng 0; giữ trong phân tích "
+     "chính nếu qua các quy tắc khác, bỏ trong sensitivity"),
 ], columns=["rule", "level", "applies_to", "logic", "justification"])
 
 
@@ -125,6 +145,32 @@ def best_lag(W, ref_cols):
     return pd.DataFrame(rows)
 
 
+def single_series_flags(h: pd.DataFrame) -> pd.DataFrame:
+    """Q1-Q4 and Q9, the rules that need one series only. `h` is sorted by station, parameter, utc and has
+    value, n_raw, n_expected, share_integer."""
+    flags = pd.DataFrame(index=h.index)
+    flags["Q1_negative"] = h.value < 0
+    flags["Q2_range"] = h.parameter.map(RANGE_MAX).lt(h.value).fillna(False)
+    flags["Q3_incomplete_hour"] = (h.n_expected > 1) & (h.n_raw < np.ceil(COMPLETENESS * h.n_expected))
+    new_run = (h.location_id.ne(h.location_id.shift()) | h.parameter.ne(h.parameter.shift())
+               | h.value.ne(h.value.shift()) | h.utc.diff().ne(pd.Timedelta("1h")))
+    run_len = h.groupby(new_run.cumsum()).value.transform("size")
+    need = np.where(h.share_integer > 0.5, STUCK_HOURS["integer"], STUCK_HOURS["decimal"])
+    need = np.where(h.parameter == "co", STUCK_HOURS_CO, need)
+    flags["Q4_stuck"] = (run_len >= need) & h.parameter.isin(STUCK_PARAMS)
+    flags["Q9_co_floor"] = (h.parameter == "co") & (h.value < CO_FLOOR)
+    return flags
+
+
+def spike_hours(x: pd.Series, nb: pd.Series) -> pd.Index:
+    """Q7 for one station: hours far above the 7-hour rolling median that the reference `nb` does not confirm.
+    x is on a continuous hourly index; without a reference (nb all NaN) no spike can be confirmed."""
+    med = x.rolling(7, center=True, min_periods=4).median()
+    cand = (x > SPIKE_FACTOR * med) & (x - med > SPIKE_ABS)
+    confirmed = nb > SPIKE_CONFIRM * x
+    return x.index[cand & ~confirmed.fillna(False)]
+
+
 def md_table(df, floatfmt="{:,.2f}"):
     def fmt(v):
         if isinstance(v, (float, np.floating)):
@@ -146,15 +192,9 @@ def run(root: Path) -> None:
            .sort_values(["location_id", "parameter", "utc"]).reset_index(drop=True))
     flags = pd.DataFrame(False, index=h.index, columns=RULES.rule)
 
-    # ---- Q1-Q4: rules on a single series ----
-    flags["Q1_negative"] = h.value < 0
-    flags["Q2_range"] = h.parameter.map(RANGE_MAX).lt(h.value).fillna(False)
-    flags["Q3_incomplete_hour"] = (h.n_expected > 1) & (h.n_raw < np.ceil(COMPLETENESS * h.n_expected))
-    new_run = (h.location_id.ne(h.location_id.shift()) | h.parameter.ne(h.parameter.shift())
-               | h.value.ne(h.value.shift()) | h.utc.diff().ne(pd.Timedelta("1h")))
-    run_len = h.groupby(new_run.cumsum()).value.transform("size")
-    need = np.where(h.share_integer > 0.5, STUCK_HOURS["integer"], STUCK_HOURS["decimal"])
-    flags["Q4_stuck"] = (run_len >= need) & h.parameter.isin(PM)  # gases are quantised, see open issues
+    # ---- Q1-Q4, Q9: rules on a single series ----
+    single = single_series_flags(h)
+    flags[single.columns] = single
     basic_ok = ~flags[["Q1_negative", "Q2_range", "Q3_incomplete_hour", "Q4_stuck"]].any(axis=1)
 
     # ---- Q5-Q7: consistency with other stations (PM only; gases are local, see open issues) ----
@@ -172,12 +212,8 @@ def run(root: Path) -> None:
         # spikes
         sp = []
         for s in W.columns:
-            x = W[s]
-            med = x.rolling(7, center=True, min_periods=4).median()
             nb, _ = reference(W, ref_cols, s)
-            cand = (x > SPIKE_FACTOR * med) & (x - med > SPIKE_ABS)
-            confirmed = nb > SPIKE_CONFIRM * x
-            hit = x.index[cand & ~confirmed.fillna(False)]
+            hit = spike_hours(W[s], nb)
             sp.append(pd.DataFrame({"location_id": s, "utc": hit}))
         sp = pd.concat(sp)
         key = h[["location_id", "utc"]].assign(parameter=h.parameter)
@@ -195,6 +231,11 @@ def run(root: Path) -> None:
     bad = pair[pair.pm25 > PAIR_REL * pair.pm10 + PAIR_ABS].reset_index()[["location_id", "utc"]]
     flags["Q8_pm25_gt_pm10"] = (h[["location_id", "utc"]].merge(bad.assign(_hit=True), on=["location_id", "utc"], how="left")
                                 ["_hit"].fillna(False).to_numpy() & h.parameter.isin(PM).to_numpy())
+
+    # ---- Q10: gases of a station that fails the PM2.5 screen ----
+    screen = sm[sm.parameter == "pm25"].drop_duplicates("location_id")
+    broken = screen.location_id[screen.screen_r < STATION_SCREEN_R]
+    flags["Q10_gas_broken_station"] = (h.location_id.isin(broken) & h.parameter.isin(GASES)).to_numpy()
 
     # ---- levels ----
     flags = flags.astype(bool)
@@ -298,15 +339,20 @@ def write_report(h, reg, steps, summ, level_tab, sm, lags):
         lag_txt = md_table(lg[["location_id", "station", "best_lag_h", "r_lag0", "r_best"]])
     L += ["\n## 7. Vấn đề còn mở\n",
           "- **Lệch giờ giữa các trạm:** các trạm dưới đây tương quan với nhóm tham chiếu cao hơn khi dịch thời gian. "
-          "Chưa sửa tự động; kiểm tra bằng chu kỳ ngày của NO₂ (đỉnh phải rơi vào giờ cao điểm địa phương).\n\n" + lag_txt,
-          "\n- **Mốc thời gian đầu hay cuối giờ:** OpenAQ không ghi rõ trong file lưu trữ; kiểm tra cùng lúc với mục trên.\n",
+          "Bảng dưới chỉ là **cờ**, không phải bằng chứng trạm sai giờ: phép đo phụ thuộc nhóm tham chiếu (ít trạm thì một trạm lệch "
+          "làm trạm khác trông như lệch ngược). Kết luận cho từng trạm: data card 5.19, 5.20. Không dịch dữ liệu; phân tích theo "
+          "giờ trong ngày chạy thêm sensitivity bỏ các trạm lệch trong thời gian dài.\n\n" + lag_txt,
+          "\n- **Nhãn giờ:** `utc` là đầu giờ đo. Quy ước mốc trong kho OpenAQ được đổi ở bước 1 (quy tắc B6, bảng ngoại lệ "
+          "`openaq_time_convention.csv`) và được kiểm từng bản ghi bằng `aqp profile timestamps` (`reports/timestamp_check.csv`).\n",
           "- **Trạm Đại sứ quán 11/2022–12/2023 không kiểm chéo được:** chưa có mạng trạm Hà Nội, nên chỉ áp dụng được Q1–Q4 và Q7 (đỉnh nhọn không xác nhận được nên chỉ ở mức suspect).\n",
           "- **Nhóm tham chiếu thay đổi theo thời gian:** từ giữa 2025 chỉ còn 3–4 trạm; tỷ lệ so với trung vị tham chiếu "
           "vì vậy không hoàn toàn so được giữa các giai đoạn. Đây là lý do Q6 chỉ ở mức suspect.\n",
-          "- **Khí (NO₂, CO, O₃, SO₂):** mới áp dụng Q1 và Q3. Q4 không áp cho khí vì số liệu bị lượng tử hóa: CO báo theo bước "
-          "0,1 ppm = 116,4 µg/m³ (các giá trị lặp 349,2 và 698,4 là 0,3 và 0,6 ppm), nên chuỗi giá trị giống nhau là bình thường. "
-          "Riêng chuỗi số 0 kéo dài (CO = 0 ở trạm 2161292 và 2161306) cần xem xét ở v2. O₃ có 1.498 giờ âm nhẹ (nhiễu quanh 0 về đêm); "
-          "O₃ không dùng trong các câu hỏi chính. Khí cũng cục bộ hơn bụi nên quy tắc so với trạm lân cận cần thiết kế riêng.\n",
+          "- **NO₂ và CO:** áp Q1–Q4, Q9 (CO) và Q10. **Không** áp phép so theo tháng với trạm khác (Q5, Q6): khí cục bộ hơn "
+          "bụi, mức nền mỗi trạm khác nhau, và khi thử với CO phép so không xác định được tháng nào sai (trạm 2161310: tỷ lệ "
+          "so với mạng thường là khoảng 7 lần, nên các tháng khớp mạng lại bị coi là lệch). Vẫn còn các đợt dịch mức nền "
+          "theo tháng (ví dụ CO trạm 2161305 tháng 2–4/2024 cao gấp 2,7–5 lần mức thường của trạm so với mạng), nên phân "
+          "tích tương quan phải tính **trong từng trạm-tháng**.\n",
+          "- **O₃, SO₂:** mới có Q1, Q3, Q10; không dùng trong các câu hỏi chính. O₃ có nhiều giờ âm nhẹ (nhiễu quanh 0 về đêm).\n",
           "- **Q3 loại khoảng 20% số giờ của 3 trạm 5 phút/lần** (chỉ 13.314/29.759 giờ PM2.5 đủ 12 bản ghi). "
           "Theo đúng quy ước EPA; nếu cần thêm dữ liệu giai đoạn 2025–2026 thì chạy sensitivity với ngưỡng 50%.\n"]
     (DOCS / "data_quality.md").write_text("\n".join(L), encoding="utf-8", newline="\n")

@@ -1,0 +1,6 @@
+variant,percent,ci_low,ci_high,stations,cells,missing_days,reading
+main,-3.25,-11.209,8.789,23,57,625,inconclusive
+embassy_reference,-1.1,-12.436,16.51,24,86,962,inconclusive
+whole_period,2.14,-9.636,15.469,26,81,1181,inconclusive
+core_targets,-1.716,-11.847,13.236,8,19,183,inconclusive
+qc_ok,-2.195,-9.96,10.003,21,50,563,inconclusive

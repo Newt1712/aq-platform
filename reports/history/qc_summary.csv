@@ -1,0 +1,6 @@
+rule,hours
+Q1_negative,176
+Q2_range,0
+Q3_incomplete_hour,0
+Q4_stuck,10
+Q7_spike,38
