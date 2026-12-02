@@ -1,0 +1,13 @@
+term,station_days,effect,ci_low,ci_high,placebos,interval,rows,tet_rows_by_year,source,model
+tet_2025,92,-26.8726,-52.059,2.0258,295.0,placebo,3626,2024:28 2025:64,hanoi_network,with_fire
+le_30_4_2024,70,-8.3727,-43.6266,34.0391,230.0,placebo,3626,2024:28 2025:64,hanoi_network,with_fire
+weekend,844,-4.0084,-11.2168,4.3804,,block bootstrap,3626,2024:28 2025:64,hanoi_network,with_fire
+tet_2025,92,-28.721,-52.607,2.8124,306.0,placebo,3821,2024:28 2025:64,hanoi_network,no_fire
+le_30_4_2024,70,1.8729,-40.9774,53.9574,254.0,placebo,3821,2024:28 2025:64,hanoi_network,no_fire
+weekend,879,-4.3907,-11.5601,3.2359,,block bootstrap,3821,2024:28 2025:64,hanoi_network,no_fire
+tet_2025,14,-19.8399,-45.3135,12.1492,271.0,placebo,320,2024:6 2025:8,us_embassy,with_fire
+le_30_4_2024,5,5.8128,-34.5054,60.2602,273.0,placebo,320,2024:6 2025:8,us_embassy,with_fire
+weekend,81,-1.1736,-8.954,7.075,,block bootstrap,320,2024:6 2025:8,us_embassy,with_fire
+tet_2025,14,-21.3517,-44.9237,12.2229,280.0,placebo,342,2024:6 2025:8,us_embassy,no_fire
+le_30_4_2024,5,18.3343,-26.0617,82.2268,295.0,placebo,342,2024:6 2025:8,us_embassy,no_fire
+weekend,87,-1.1364,-8.9681,6.8725,,block bootstrap,342,2024:6 2025:8,us_embassy,no_fire

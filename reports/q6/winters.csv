@@ -1,0 +1,9 @@
+winter,source,calendar_days,days,network_stations_median,median,pct_above_AQG,pct_above_50,pct_above_QCVN,pct_above_QCVN45
+2022-23,hanoi_network,90,0,0.0,,,,,
+2022-23,us_embassy,90,57,0.0,70.417,100.0,78.947,78.947,85.965
+2023-24,hanoi_network,91,29,0.0,30.208,93.103,6.897,6.897,10.345
+2023-24,us_embassy,91,76,0.0,40.625,100.0,27.632,27.632,36.842
+2024-25,hanoi_network,90,88,11.0,45.358,94.318,46.591,46.591,51.136
+2024-25,us_embassy,90,66,11.0,52.624,98.485,59.091,59.091,65.152
+2025-26,hanoi_network,90,46,3.0,53.913,100.0,52.174,54.348,54.348
+2025-26,us_embassy,90,0,3.0,,,,,

@@ -1,0 +1,14 @@
+source,variant,days,cells,fallback_days,r2_cv,ci_low,ci_high,r2_in_sample,season_share_in_sample
+hanoi_network,main,321,28,3,0.28,0.162,0.369,0.39,0.451
+hanoi_network,qc_ok,320,28,3,0.261,0.144,0.351,0.374,0.478
+hanoi_network,steady_wind,276,27,3,0.201,0.063,0.308,0.332,0.461
+hanoi_network,core,320,28,3,0.294,0.171,0.386,0.396,0.461
+hanoi_network,terciles,321,54,12,0.328,0.181,0.458,0.524,0.451
+hanoi_network,with_wind_direction,321,70,24,0.205,0.052,0.313,0.512,0.451
+hanoi_network,rain_01mm,321,28,2,0.275,0.154,0.366,0.386,0.451
+us_embassy,main,301,30,5,0.317,0.195,0.415,0.435,0.303
+us_embassy,qc_ok,301,30,5,0.321,0.199,0.42,0.438,0.302
+us_embassy,steady_wind,270,29,4,0.26,0.131,0.368,0.397,0.318
+us_embassy,terciles,301,58,13,0.287,0.147,0.413,0.541,0.303
+us_embassy,with_wind_direction,301,70,33,0.186,0.011,0.323,0.55,0.303
+us_embassy,rain_01mm,301,28,1,0.249,0.121,0.349,0.394,0.303

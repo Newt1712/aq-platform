@@ -1,0 +1,19 @@
+source,role,variant,contrast,percent,ci_low,ci_high,seasons,bad_days,good_days,empty_replicates,verdict
+hanoi_network,primary,main,wind_blh_2groups,39.855,11.341,63.971,winter spring summer autumn,86,101,0,supported
+hanoi_network,primary,qc_ok,wind_blh_2groups,44.469,13.26,69.491,winter spring summer autumn,86,101,0,supported
+hanoi_network,primary,steady_wind,wind_blh_2groups,29.874,5.874,52.105,winter spring summer autumn,67,98,0,supported
+hanoi_network,primary,core,wind_blh_2groups,40.495,14.9,62.073,winter spring summer autumn,86,101,0,supported
+hanoi_network,primary,terciles,wind_blh_terciles,30.572,-17.27,112.969,summer autumn,23,37,0,not supported
+hanoi_network,secondary,main,rain_1mm,37.71,19.517,66.271,winter spring summer autumn,175,146,1,supported
+hanoi_network,secondary,qc_ok,rain_1mm,37.239,17.044,64.384,winter spring summer autumn,174,146,1,supported
+hanoi_network,secondary,steady_wind,rain_1mm,35.123,17.044,60.32,winter spring summer autumn,145,131,1,supported
+hanoi_network,secondary,core,rain_1mm,39.786,20.306,68.453,winter spring summer autumn,174,146,1,supported
+hanoi_network,secondary,rain_01mm,rain_01mm,65.862,37.631,94.994,winter spring autumn,104,115,0,supported
+us_embassy,primary,main,wind_blh_2groups,32.127,6.469,49.225,winter spring summer autumn,80,98,0,supported
+us_embassy,primary,qc_ok,wind_blh_2groups,32.127,6.244,49.225,winter spring summer autumn,80,98,0,supported
+us_embassy,primary,steady_wind,wind_blh_2groups,23.321,1.261,45.464,winter spring summer autumn,69,95,0,supported
+us_embassy,primary,terciles,wind_blh_terciles,24.776,-12.374,81.921,spring autumn,23,25,2,not supported
+us_embassy,secondary,main,rain_1mm,46.329,23.92,74.86,winter spring summer autumn,166,135,0,supported
+us_embassy,secondary,qc_ok,rain_1mm,47.068,24.891,75.009,winter spring summer autumn,166,135,0,supported
+us_embassy,secondary,steady_wind,rain_1mm,40.34,23.043,66.094,winter spring summer autumn,143,127,0,supported
+us_embassy,secondary,rain_01mm,rain_01mm,59.892,26.64,89.075,winter spring autumn,95,110,0,supported

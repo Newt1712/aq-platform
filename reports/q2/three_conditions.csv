@@ -1,0 +1,17 @@
+definition,season,days,bad_days,bad_weeks,good_days,good_weeks,enough,source,bad_median,good_median,percent
+three_2groups,winter,87,15,11,0,0,False,hanoi_network,,,
+three_2groups,spring,46,9,6,1,1,False,hanoi_network,,,
+three_2groups,summer,102,1,1,19,8,False,hanoi_network,,,
+three_2groups,autumn,86,12,7,10,5,True,hanoi_network,44.943,14.976,200.105
+three_terciles,winter,87,7,6,0,0,False,hanoi_network,,,
+three_terciles,spring,46,3,1,1,1,False,hanoi_network,,,
+three_terciles,summer,102,0,0,7,4,False,hanoi_network,,,
+three_terciles,autumn,86,4,3,6,4,False,hanoi_network,,,
+three_2groups,winter,66,10,8,1,1,False,us_embassy,,,
+three_2groups,spring,61,11,7,1,1,False,us_embassy,,,
+three_2groups,summer,96,1,1,19,8,False,us_embassy,,,
+three_2groups,autumn,78,12,6,7,4,False,us_embassy,,,
+three_terciles,winter,66,6,5,1,1,False,us_embassy,,,
+three_terciles,spring,61,5,2,1,1,False,us_embassy,,,
+three_terciles,summer,96,0,0,7,4,False,us_embassy,,,
+three_terciles,autumn,78,4,3,4,3,False,us_embassy,,,

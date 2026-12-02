@@ -1,0 +1,17 @@
+variable,event_mean,control_mean,event,source
+wind_speed,2.4553,2.6357,tet_2025,hanoi_network
+rain,1.1406,1.4831,tet_2025,hanoi_network
+blh_day,821.6146,722.3804,tet_2025,hanoi_network
+fires_up_day,9.0,14.7136,tet_2025,hanoi_network
+wind_speed,2.4892,2.8163,tet_2025,us_embassy
+rain,0.9714,1.4386,tet_2025,us_embassy
+blh_day,876.9841,772.6243,tet_2025,us_embassy
+fires_up_day,11.7143,21.7007,tet_2025,us_embassy
+wind_speed,2.3224,2.1695,le_30_4_2024,hanoi_network
+rain,0.8529,4.4586,le_30_4_2024,hanoi_network
+blh_day,859.8424,723.3936,le_30_4_2024,hanoi_network
+fires_up_day,324.0588,13.573,le_30_4_2024,hanoi_network
+wind_speed,2.3056,2.258,le_30_4_2024,us_embassy
+rain,0.45,0.1431,le_30_4_2024,us_embassy
+blh_day,1072.6899,875.9791,le_30_4_2024,us_embassy
+fires_up_day,886.5,5.2917,le_30_4_2024,us_embassy

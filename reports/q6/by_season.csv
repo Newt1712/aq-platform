@@ -1,0 +1,9 @@
+season,days,missing_days,median,pct_above_AQG,pct_above_IT4,pct_above_IT3,pct_above_IT2,pct_above_IT1,pct_above_QCVN,source
+winter,87,4,41.335,96.552,89.655,59.77,40.23,21.839,40.23,hanoi_network
+spring,46,15,32.204,100.0,86.957,39.13,8.696,0.0,8.696,hanoi_network
+summer,102,21,14.513,49.02,9.804,0.98,0.0,0.0,0.0,hanoi_network
+autumn,86,5,28.186,81.395,56.977,31.395,12.791,0.0,12.791,hanoi_network
+winter,66,25,48.956,100.0,92.424,75.758,50.0,30.303,50.0,us_embassy
+spring,61,0,44.913,100.0,96.721,77.049,37.705,9.836,37.705,us_embassy
+summer,96,27,28.208,98.958,59.375,19.792,3.125,1.042,3.125,us_embassy
+autumn,78,13,52.167,98.718,89.744,74.359,52.564,24.359,52.564,us_embassy

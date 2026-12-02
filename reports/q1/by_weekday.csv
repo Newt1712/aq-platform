@@ -1,0 +1,15 @@
+weekday,median,q25,q75,days,source
+1,24.88,15.1,43.41,44,hanoi_network
+2,24.53,17.89,36.61,42,hanoi_network
+3,27.31,16.48,43.28,42,hanoi_network
+4,26.07,15.85,43.8,43,hanoi_network
+5,27.4,17.64,41.09,46,hanoi_network
+6,29.27,14.56,38.27,43,hanoi_network
+7,28.36,13.78,41.34,41,hanoi_network
+1,33.66,27.75,66.43,40,us_embassy
+2,41.08,31.08,50.14,41,us_embassy
+3,42.69,30.34,55.32,38,us_embassy
+4,43.62,25.62,52.0,39,us_embassy
+5,43.74,32.97,63.28,42,us_embassy
+6,42.78,28.79,57.48,39,us_embassy
+7,37.0,28.21,54.75,41,us_embassy

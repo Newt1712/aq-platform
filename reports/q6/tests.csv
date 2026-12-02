@@ -1,0 +1,36 @@
+source,variant,test,level,share,ci_low,ci_high,days,above,verdict,role,other,winter_share,other_share,difference,comparison
+hanoi_network,main,majority_above_aqg,15.0,77.882,69.083,85.849,321.0,250.0,consistent,primary,,,,,
+hanoi_network,main,winter_minus_season,15.0,,-8.046,0.0,,,not supported,primary,spring,96.552,100.0,-3.448,not supported
+hanoi_network,main,winter_minus_season,15.0,,30.403,64.611,,,not supported,primary,summer,96.552,49.02,47.532,supported
+hanoi_network,main,winter_minus_season,15.0,,1.769,30.333,,,not supported,primary,autumn,96.552,81.395,15.156,supported
+hanoi_network,main,winter_minus_season,50.0,,9.281,50.562,,,supported,secondary,spring,40.23,8.696,31.534,supported
+hanoi_network,main,winter_minus_season,50.0,,22.615,57.471,,,supported,secondary,summer,40.23,0.0,40.23,supported
+hanoi_network,main,winter_minus_season,50.0,,7.648,45.493,,,supported,secondary,autumn,40.23,12.791,27.439,supported
+hanoi_network,qc_ok,majority_above_aqg,15.0,75.938,66.343,84.494,320.0,243.0,consistent,primary,,,,,
+hanoi_network,qc_ok,winter_minus_season,15.0,,-8.235,0.0,,,not supported,primary,spring,96.512,100.0,-3.488,not supported
+hanoi_network,qc_ok,winter_minus_season,15.0,,35.079,69.078,,,not supported,primary,summer,96.512,44.118,52.394,supported
+hanoi_network,qc_ok,winter_minus_season,15.0,,2.482,31.787,,,not supported,primary,autumn,96.512,80.233,16.279,supported
+hanoi_network,qc_ok,winter_minus_season,50.0,,9.659,50.575,,,supported,secondary,spring,40.698,8.696,32.002,supported
+hanoi_network,qc_ok,winter_minus_season,50.0,,22.986,57.471,,,supported,secondary,summer,40.698,0.0,40.698,supported
+hanoi_network,qc_ok,winter_minus_season,50.0,,8.995,48.212,,,supported,secondary,autumn,40.698,11.628,29.07,supported
+hanoi_network,core,majority_above_aqg,15.0,79.375,70.382,87.078,320.0,254.0,consistent,primary,,,,,
+hanoi_network,core,winter_minus_season,15.0,,-8.336,0.0,,,not supported,primary,spring,96.512,100.0,-3.488,not supported
+hanoi_network,core,winter_minus_season,15.0,,29.849,62.99,,,not supported,primary,summer,96.512,50.0,46.512,supported
+hanoi_network,core,winter_minus_season,15.0,,-2.099,24.974,,,not supported,primary,autumn,96.512,86.047,10.465,not supported
+hanoi_network,core,winter_minus_season,50.0,,8.833,51.523,,,supported,secondary,spring,43.023,10.87,32.154,supported
+hanoi_network,core,winter_minus_season,50.0,,26.963,58.142,,,supported,secondary,summer,43.023,0.0,43.023,supported
+hanoi_network,core,winter_minus_season,50.0,,5.793,43.987,,,supported,secondary,autumn,43.023,17.442,25.581,supported
+us_embassy,main,majority_above_aqg,15.0,99.336,98.264,100.0,301.0,299.0,consistent,primary,,,,,
+us_embassy,main,winter_minus_season,15.0,,0.0,0.0,,,not supported,primary,spring,100.0,100.0,0.0,not supported
+us_embassy,main,winter_minus_season,15.0,,0.0,3.488,,,not supported,primary,summer,100.0,98.958,1.042,not supported
+us_embassy,main,winter_minus_season,15.0,,0.0,4.348,,,not supported,primary,autumn,100.0,98.718,1.282,not supported
+us_embassy,main,winter_minus_season,50.0,,-12.927,36.173,,,not supported,secondary,spring,50.0,37.705,12.295,not supported
+us_embassy,main,winter_minus_season,50.0,,31.408,59.016,,,not supported,secondary,summer,50.0,3.125,46.875,supported
+us_embassy,main,winter_minus_season,50.0,,-25.957,18.781,,,not supported,secondary,autumn,50.0,52.564,-2.564,not supported
+us_embassy,qc_ok,majority_above_aqg,15.0,99.336,98.264,100.0,301.0,299.0,consistent,primary,,,,,
+us_embassy,qc_ok,winter_minus_season,15.0,,0.0,0.0,,,not supported,primary,spring,100.0,100.0,0.0,not supported
+us_embassy,qc_ok,winter_minus_season,15.0,,0.0,3.488,,,not supported,primary,summer,100.0,98.958,1.042,not supported
+us_embassy,qc_ok,winter_minus_season,15.0,,0.0,4.348,,,not supported,primary,autumn,100.0,98.718,1.282,not supported
+us_embassy,qc_ok,winter_minus_season,50.0,,-12.927,36.173,,,not supported,secondary,spring,50.0,37.705,12.295,not supported
+us_embassy,qc_ok,winter_minus_season,50.0,,31.408,59.016,,,not supported,secondary,summer,50.0,3.125,46.875,supported
+us_embassy,qc_ok,winter_minus_season,50.0,,-25.957,18.781,,,not supported,secondary,autumn,50.0,52.564,-2.564,not supported

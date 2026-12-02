@@ -11,3 +11,6 @@ dist/
 .venv/
 # source documents (copyrighted PDFs): download from the URLs in docs/data_card.md
 references/
+
+# trained models are binary and rebuilt by `aqp analysis deweathering`; params.json and scores.csv stay
+models/**/*.joblib

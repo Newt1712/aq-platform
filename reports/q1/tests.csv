@@ -1,0 +1,11 @@
+source,variant,test,a_median,b_median,difference,ci_low,ci_high,percent_of_b,a_days,b_days,verdict
+hanoi_network,main,winter_minus_summer,57.19,13.02,44.17,27.12,62.21,339.34,60,77,consistent
+hanoi_network,main,weekday_minus_weekend,25.75,28.96,-3.21,-7.92,6.43,-11.08,217,84,not supported
+hanoi_network,core,winter_minus_summer,60.35,13.02,47.33,30.64,66.26,363.64,59,77,consistent
+hanoi_network,core,weekday_minus_weekend,27.74,29.84,-2.11,-7.11,6.39,-7.06,216,84,not supported
+hanoi_network,qc_ok,winter_minus_summer,55.2,12.06,43.14,28.65,60.39,357.69,59,77,consistent
+hanoi_network,qc_ok,weekday_minus_weekend,25.67,28.9,-3.24,-7.4,6.36,-11.2,216,84,not supported
+us_embassy,main,winter_minus_summer,75.77,24.96,50.81,24.5,71.83,203.59,38,65,consistent
+us_embassy,main,weekday_minus_weekend,41.0,38.21,2.79,-6.5,8.71,7.31,200,80,not supported
+us_embassy,qc_ok,winter_minus_summer,75.77,24.96,50.81,24.5,71.83,203.59,38,65,consistent
+us_embassy,qc_ok,weekday_minus_weekend,40.83,38.21,2.62,-6.54,8.42,6.87,200,80,not supported

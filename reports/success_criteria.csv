@@ -1,0 +1,32 @@
+question,test,source,main_estimate,variants,same_sign,without_estimate,flipped,ci_contains_0,criterion_1_6_2
+Q1,winter_minus_summer,hanoi_network,44.17,2,2,0,,0,met
+Q1,weekday_minus_weekend,hanoi_network,-3.21,2,2,0,,2,met
+Q1,winter_minus_summer,us_embassy,50.81,1,1,0,,0,met
+Q1,weekday_minus_weekend,us_embassy,2.79,1,1,0,,1,met
+Q2,primary,hanoi_network,39.855,4,4,0,,1,met
+Q2,secondary,hanoi_network,37.71,4,4,0,,0,met
+Q2,primary,us_embassy,32.127,3,3,0,,1,met
+Q2,secondary,us_embassy,46.329,3,3,0,,0,met
+Q3,north_mountains,hanoi_network,0.1765,4,4,0,,2,met
+Q3,rrd,hanoi_network,0.2273,4,4,0,,2,met
+Q3,north_mountains,us_embassy,0.2888,3,3,0,,0,met
+Q3,rrd,us_embassy,0.1922,3,3,0,,1,met
+Q4,tet_2025,hanoi_network,7.0269,7,3,0,scheme_sens_terciles scheme_sens_wind_dir scheme_sens_all_groups scheme_sens_no_fire,6,not met
+Q4,tet_2025,us_embassy,22.3854,6,5,1,,5,met
+Q4,le_30_4_2024,hanoi_network,19.7003,6,3,0,scheme_sens_terciles scheme_sens_wind_dir scheme_sens_all_groups,6,not met
+Q4,le_30_4_2024,us_embassy,39.5681,5,4,0,scheme_sens_all_groups,5,not met
+Q4M,effect,us_embassy,4.4322,8,6,0,a_unseen_years f_no_fire_key,8,not met
+Q6,majority_above_aqg 15,hanoi_network,27.882,2,2,0,,0,met
+Q6,winter_minus_season 15 spring,hanoi_network,-3.448,2,2,0,,2,met
+Q6,winter_minus_season 15 summer,hanoi_network,47.532,2,2,0,,0,met
+Q6,winter_minus_season 15 autumn,hanoi_network,15.156,2,2,0,,1,met
+Q6,winter_minus_season 50 spring,hanoi_network,31.534,2,2,0,,0,met
+Q6,winter_minus_season 50 summer,hanoi_network,40.23,2,2,0,,0,met
+Q6,winter_minus_season 50 autumn,hanoi_network,27.439,2,2,0,,0,met
+Q6,majority_above_aqg 15,us_embassy,49.336,1,1,0,,0,met
+Q6,winter_minus_season 15 spring,us_embassy,0.0,1,1,0,,1,met
+Q6,winter_minus_season 15 summer,us_embassy,1.042,1,1,0,,1,met
+Q6,winter_minus_season 15 autumn,us_embassy,1.282,1,1,0,,1,met
+Q6,winter_minus_season 50 spring,us_embassy,12.295,1,1,0,,1,met
+Q6,winter_minus_season 50 summer,us_embassy,46.875,1,1,0,,0,met
+Q6,winter_minus_season 50 autumn,us_embassy,-2.564,1,1,0,,1,met

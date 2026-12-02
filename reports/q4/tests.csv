@@ -1,0 +1,11 @@
+source,hypothesis,event,estimate,ci_low,ci_high,regression,verdict,drops
+hanoi_network,a_decrease,tet_2025,7.0269,-26.0873,77.3788,-26.8726,not supported,
+hanoi_network,b_adjusted_smaller,tet_2025,0.469,0.2068,0.7005,,supported,
+hanoi_network,a_decrease,le_30_4_2024,19.7003,-30.5088,100.9078,-8.3727,not supported,
+hanoi_network,b_adjusted_smaller,le_30_4_2024,-0.1236,-0.4884,0.1685,,not supported,
+hanoi_network,c_dose_order,tet > le > weekend,,,,,inconsistent,tet_2025:-7.0 le_30_4_2024:-19.7 weekend:0.6
+us_embassy,a_decrease,tet_2025,22.3854,-13.702,70.8887,-19.8399,not supported,
+us_embassy,b_adjusted_smaller,tet_2025,0.4074,0.0778,0.6593,,supported,
+us_embassy,a_decrease,le_30_4_2024,39.5681,-7.4442,112.4702,5.8128,not supported,
+us_embassy,b_adjusted_smaller,le_30_4_2024,-0.2307,-0.6545,0.1585,,not supported,
+us_embassy,c_dose_order,tet > le > weekend,,,,,inconsistent,tet_2025:-22.4 le_30_4_2024:-39.6 weekend:2.9

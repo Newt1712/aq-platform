@@ -4,10 +4,11 @@ Without installing: `PYTHONPATH=src python -m aqp <stage> <step>`.
 Every step takes the data root from --data-dir, else AQP_DATA_DIR, else <repo>/data (config.data_dir).
 
   aqp ingest    openaq-locations | openaq-archive (--hanoi | <id> ...) | openaq-inventory
-                     weather | cams | firms-area | firms-country | era5-blh [--check]
-  aqp profile   coverage | capture
-  aqp transform build-hourly | qc | daily | weather | fires
-  aqp integrate features | features-daily
+                     weather | cams | firms-area | firms-country | era5-blh [--check] | openaq-periods | history
+  aqp profile   coverage | capture | matchability | cross-source | timestamps | missingness
+  aqp transform build-hourly | qc | daily | weather | fires | history-qc
+  aqp integrate features | features-daily | history-features
+  aqp analysis  q1 | q2 | q3 | q4 | q6 | q4m-precision | q4m | deweathering | all-tests | synthesis | method-check
 """
 import argparse
 import importlib
@@ -20,6 +21,9 @@ STEPS = {
     ("ingest", "openaq-locations"): "ingest.openaq_locations",
     ("ingest", "openaq-archive"): "ingest.openaq_archive",
     ("ingest", "openaq-inventory"): "ingest.openaq_inventory",
+    ("ingest", "openaq-periods"): "ingest.openaq_periods",
+    ("ingest", "history"): "ingest.history",
+    ("profile", "timestamps"): "profiling.timestamps",
     ("ingest", "weather"): "ingest.weather",
     ("ingest", "cams"): "ingest.cams",
     ("ingest", "firms-area"): "ingest.firms_area",
@@ -27,13 +31,29 @@ STEPS = {
     ("ingest", "era5-blh"): "ingest.era5_blh_cds",
     ("profile", "coverage"): "profiling.coverage",
     ("profile", "capture"): "profiling.capture",
+    ("profile", "matchability"): "profiling.matchability",
+    ("profile", "cross-source"): "profiling.cross_source",
+    ("profile", "missingness"): "profiling.missingness",
     ("transform", "build-hourly"): "transform.build_hourly",
     ("transform", "qc"): "transform.qc",
     ("transform", "daily"): "transform.daily",
     ("transform", "weather"): "transform.weather",
     ("transform", "fires"): "transform.fires",
+    ("transform", "history-qc"): "transform.history_qc",
     ("integrate", "features"): "integrate.features",
     ("integrate", "features-daily"): "integrate.features_daily",
+    ("integrate", "history-features"): "integrate.history_features",
+    ("analysis", "q1"): "analysis.q1_cycles",
+    ("analysis", "q2"): "analysis.q2_weather",
+    ("analysis", "q3"): "analysis.q3_fires",
+    ("analysis", "q4"): "analysis.q4_holidays",
+    ("analysis", "q4m-precision"): "analysis.q4m_precision",
+    ("analysis", "q4m"): "analysis.q4m_tet_years",
+    ("analysis", "q6"): "analysis.q6_exceedance",
+    ("analysis", "deweathering"): "analysis.deweathering",
+    ("analysis", "all-tests"): "analysis.all_tests",
+    ("analysis", "synthesis"): "analysis.synthesis",
+    ("analysis", "method-check"): "analysis.method_check",
 }
 
 

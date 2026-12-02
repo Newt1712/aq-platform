@@ -1,0 +1,42 @@
+{
+  "version": "deweathering-m2-2026-12-02",
+  "features": [
+    "wind_speed",
+    "wind_u",
+    "wind_v",
+    "rain",
+    "blh_day",
+    "temperature",
+    "humidity",
+    "pressure",
+    "log_fires",
+    "doy_sin",
+    "doy_cos",
+    "year_frac",
+    "wind_speed_lag1",
+    "rain_lag1",
+    "blh_day_lag1",
+    "wind_speed_lag2",
+    "rain_lag2",
+    "blh_day_lag2",
+    "wind_speed_lag3",
+    "rain_lag3",
+    "blh_day_lag3",
+    "days_since_rain",
+    "blh_night",
+    "temperature_range"
+  ],
+  "gbm": {
+    "max_iter": 300,
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 20,
+    "l2_regularization": 1.0,
+    "random_state": 20261127
+  },
+  "train_days": 2198,
+  "first": "2016-01-01",
+  "last": "2025-04-09",
+  "commit": "",
+  "uncommitted_changes": false
+}

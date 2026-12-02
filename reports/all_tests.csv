@@ -1,0 +1,43 @@
+question,test,source,role,estimate,ci_low,ci_high,unit,verdict,scale,p_approx,q_bh_all,q_bh_primary,below_fdr_all
+Q1,winter_minus_summer,hanoi_network,primary,44.17,27.12,62.21,µg/m³,consistent,raw,1e-06,5e-06,2e-06,True
+Q1,weekday_minus_weekend,hanoi_network,primary,-3.21,-7.92,6.43,µg/m³,not supported,raw,0.380562,0.461287,0.443989,False
+Q1,winter_minus_summer,us_embassy,replication,50.81,24.5,71.83,µg/m³,consistent,raw,2.6e-05,0.000103,,True
+Q1,weekday_minus_weekend,us_embassy,replication,2.79,-6.5,8.71,µg/m³,not supported,raw,0.472116,0.539561,,False
+Q2,wind_blh_2groups,hanoi_network,primary,39.855,11.341,63.971,%,supported,log_pct,0.000682,0.002098,0.001363,True
+Q2,rain_1mm,hanoi_network,secondary,37.71,19.517,66.271,%,supported,log_pct,0.000145,0.000528,,True
+Q2,wind_blh_2groups,us_embassy,replication,32.127,6.469,49.225,%,supported,log_pct,0.001217,0.003478,,True
+Q2,rain_1mm,us_embassy,replication,46.329,23.92,74.86,%,supported,log_pct,1.5e-05,6.5e-05,,True
+Q3,fires north_mountains,hanoi_network,primary,0.17647,-0.01081,0.38044,r,not supported,raw,0.12794,0.196831,0.162833,False
+Q3,fires rrd,hanoi_network,primary,0.22729,-0.00683,0.33496,r,not supported,raw,0.05997,0.114229,0.093287,False
+Q3,fires rrd_june,hanoi_network,secondary,0.48724,0.0,0.71974,r,supported,raw,0.02699,0.056821,,False
+Q3,fires north_mountains,us_embassy,replication,0.28879,0.12027,0.45831,r,supported,raw,0.0035,0.00875,,True
+Q3,fires rrd,us_embassy,replication,0.19216,-0.01523,0.33414,r,not supported,raw,0.10195,0.169917,,False
+Q3,fires rrd_june,us_embassy,replication,0.43017,-0.05162,0.63923,r,not supported,raw,0.06897,0.1254,,False
+Q4,a_decrease tet_2025,hanoi_network,primary,7.0269,-26.0873,77.3788,%,not supported,log_pct,0.761058,0.801114,0.761058,False
+Q4,b_adjusted_smaller tet_2025,hanoi_network,primary,0.469,0.2068,0.7005,log,supported,raw,0.000196,0.000654,0.000458,True
+Q4,a_decrease le_30_4_2024,hanoi_network,secondary,19.7003,-30.5088,100.9078,%,not supported,log_pct,0.506719,0.563021,,False
+Q4,b_adjusted_smaller le_30_4_2024,hanoi_network,secondary,-0.1236,-0.4884,0.1685,log,not supported,raw,0.460782,0.539561,,False
+Q4,c_dose_order tet > le > weekend,hanoi_network,secondary,,,,,inconsistent,raw,,,,False
+Q4,a_decrease tet_2025,us_embassy,replication,22.3854,-13.702,70.8887,%,not supported,log_pct,0.246451,0.33036,,False
+Q4,b_adjusted_smaller tet_2025,us_embassy,replication,0.4074,0.0778,0.6593,log,supported,raw,0.006027,0.013393,,True
+Q4,a_decrease le_30_4_2024,us_embassy,replication,39.5681,-7.4442,112.4702,%,not supported,log_pct,0.115806,0.185289,,False
+Q4,b_adjusted_smaller le_30_4_2024,us_embassy,replication,-0.2307,-0.6545,0.1585,log,not supported,raw,0.265995,0.343219,,False
+Q4,c_dose_order tet > le > weekend,us_embassy,replication,,,,,inconsistent,raw,,,,False
+Q4M,effect,us_embassy,primary,4.4322,-17.7681,28.8857,%,not supported,log_pct,0.705212,0.762391,0.759459,False
+Q4M,diff (adjusted - raw),us_embassy,secondary,0.1112,-0.0432,0.2838,log,not supported,raw,0.182527,0.27041,,False
+Q6,majority_above_aqg 15,hanoi_network,primary,27.882,19.083,35.849,điểm %,consistent,raw,0.0,0.0,0.0,True
+Q6,winter_minus_season 15 spring,hanoi_network,primary,-3.448,-8.046,0.0,điểm %,not supported,raw,0.09299,0.161722,0.130187,False
+Q6,winter_minus_season 15 summer,hanoi_network,primary,47.532,30.403,64.611,điểm %,supported,raw,0.0,0.0,0.0,True
+Q6,winter_minus_season 15 autumn,hanoi_network,primary,15.156,1.769,30.333,điểm %,supported,raw,0.037534,0.075068,0.065685,False
+Q6,winter_minus_season 50 spring,hanoi_network,secondary,31.534,9.281,50.562,điểm %,supported,raw,0.00275,0.007333,,True
+Q6,winter_minus_season 50 summer,hanoi_network,secondary,40.23,22.615,57.471,điểm %,supported,raw,6e-06,3e-05,,True
+Q6,winter_minus_season 50 autumn,hanoi_network,secondary,27.439,7.648,45.493,điểm %,supported,raw,0.004482,0.010546,,True
+Q6,majority_above_aqg 15,us_embassy,replication,49.336,48.264,50.0,điểm %,consistent,raw,0.0,0.0,,True
+Q6,winter_minus_season 15 spring,us_embassy,replication,0.0,0.0,0.0,điểm %,not supported,raw,1.0,1.0,,False
+Q6,winter_minus_season 15 summer,us_embassy,replication,1.042,0.0,3.488,điểm %,not supported,raw,0.241585,0.33036,,False
+Q6,winter_minus_season 15 autumn,us_embassy,replication,1.282,0.0,4.348,điểm %,not supported,raw,0.24777,0.33036,,False
+Q6,winter_minus_season 50 spring,us_embassy,replication,12.295,-12.927,36.173,điểm %,not supported,raw,0.326307,0.407884,,False
+Q6,winter_minus_season 50 summer,us_embassy,replication,46.875,31.408,59.016,điểm %,supported,raw,0.0,0.0,,True
+Q6,winter_minus_season 50 autumn,us_embassy,replication,-2.564,-25.957,18.781,điểm %,not supported,raw,0.822246,0.84333,,False
+DW,D1_weather_beats_month_means,us_embassy,primary,0.3428,0.2788,0.4002,R²,supported,raw,0.0,0.0,0.0,True
+DW,D2_accumulation_and_inversion_help,us_embassy,primary,0.1441,0.1119,0.1803,R²,supported,raw,0.0,0.0,0.0,True
