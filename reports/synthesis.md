@@ -6,10 +6,10 @@
 
 **Câu hỏi chính:** ô nhiễm PM2.5 ở Hà Nội xảy ra khi nào, và bao nhiêu phần do thời tiết, bao nhiêu phần do hoạt động con người?
 
-- **Thời tiết: có tác động lớn, và kết quả vững.** Trong cùng mùa, ngày gió yếu và lớp biên thấp có PM2.5 cao hơn ngày ngược lại khoảng **40 %** (CI 11–64 %, mạng Hà Nội), lặp lại ở trạm Đại sứ quán, còn đứng sau hiệu chỉnh kiểm định nhiều lần và không đổi chiều qua các phương án. Ở trạm Đại sứ quán (2016–2025), thời tiết hôm nay, mấy ngày trước và ban đêm làm tổng bình phương sai số của ln PM2.5 giảm **49 %** so với chỉ biết tháng (R²_cv 0,49, CI 0,42–0,54), trên năm mô hình chưa thấy.
+- **Thời tiết: có tác động lớn, và kết quả vững.** Trong cùng mùa, ngày gió yếu và lớp biên thấp có PM2.5 cao hơn ngày ngược lại khoảng **40 %** (CI 11–64 %, mạng Hà Nội), lặp lại ở trạm Đại sứ quán, còn đứng sau hiệu chỉnh kiểm định nhiều lần và không đổi chiều qua các phương án. Ở trạm Đại sứ quán (2016–2025), thời tiết hôm nay, mấy ngày trước và ban đêm làm tổng bình phương sai số của ln PM2.5 giảm **54 %** so với chỉ biết tháng (R²_cv 0,54, CI 0,49–0,58), trên năm mô hình chưa thấy.
 - **So sánh thô làm sai lệch phần "con người".** Tết 2025: so thô cho thấy giảm 33 % (mạng Hà Nội) và 19 % (Đại sứ quán); sau khi ghép theo thời tiết thì không còn giảm. Chênh lệch giữa hai cách là `supported` ở cả hai nguồn: phần lớn mức giảm thô là do thời tiết. Chênh lệch này đổi dấu ở mạng Hà Nội khi đổi cách ghép (bảng mục 4). Khi gộp 5 năm (Q4M) chênh lệch cùng chiều nhưng CI chứa 0, nên đây là kết quả của một lần Tết.
-- **Hoạt động con người: không phát hiện được tác động ở mức dữ liệu cho phép.** Trung bình 5 lần Tết ở Đại sứ quán, mức giảm lớn hơn khoảng **18 %** không phù hợp với dữ liệu (cận xa nhất qua mọi phương án: 28 %); thiết kế chỉ phát hiện được mức giảm từ khoảng 19 % trở lên. Với một lần Tết (2025, mạng Hà Nội) cận yếu hơn nhiều: 26 % ở phương án chính, 68 % qua các cách ghép, vì ước lượng đổi dấu giữa các cách ghép. Ngày thường so với cuối tuần: từ thấp hơn 27 % đến cao hơn 22 %, không kết luận được chiều.
-- **Vì vậy câu "bao nhiêu phần do con người" không trả lời được bằng một tỷ lệ.** Dữ liệu chỉ cho phép nói: kỳ Tết (trung bình 5 năm) không làm PM2.5 giảm quá khoảng 18–28 %, nhỏ hơn mức chênh khoảng 40 % giữa ngày thời tiết xấu và tốt trong cùng mùa. Tác động của nguồn thải không giảm trong các đợt nghỉ (công nghiệp, đun nấu, nguồn nền) và của vận chuyển xa thì thiết kế này không đo được. Đốt sinh khối (Q3), dấu vân tay nguồn thải (Q5) và nội thành so với ngoại thành (Q7) chưa làm.
+- **Hoạt động con người: không phát hiện được tác động ở mức dữ liệu cho phép.** Trung bình 5 lần Tết ở Đại sứ quán, mức giảm lớn hơn khoảng **17 %** không phù hợp với dữ liệu (cận xa nhất qua mọi phương án: 27 %); thiết kế chỉ phát hiện được mức giảm từ khoảng 17 % trở lên. Với một lần Tết (2025, mạng Hà Nội) cận yếu hơn nhiều: 26 % ở phương án chính, 68 % qua các cách ghép, vì ước lượng đổi dấu giữa các cách ghép. Ngày thường so với cuối tuần: từ thấp hơn 27 % đến cao hơn 22 %, không kết luận được chiều.
+- **Vì vậy câu "bao nhiêu phần do con người" không trả lời được bằng một tỷ lệ.** Dữ liệu chỉ cho phép nói: kỳ Tết (trung bình 5 năm) không làm PM2.5 giảm quá khoảng 17–27 %, nhỏ hơn mức chênh khoảng 40 % giữa ngày thời tiết xấu và tốt trong cùng mùa. Tác động của nguồn thải không giảm trong các đợt nghỉ (công nghiệp, đun nấu, nguồn nền) và của vận chuyển xa thì thiết kế này không đo được. Đốt sinh khối (Q3), dấu vân tay nguồn thải (Q5) và nội thành so với ngoại thành (Q7) chưa làm.
 
 **Nhãn kết luận** (dùng chung cho mọi câu hỏi, `src/aqp/analysis/verdicts.py`): `supported` = cả CI và ước lượng nằm về phía giả thuyết; `not supported` = CI chứa 0 (không đủ bằng chứng, **không** có nghĩa là giả thuyết sai); `contradicted` = cả CI nằm về phía ngược lại. Tiêu chí chỉ dựa trên điểm ước lượng: `consistent` / `inconsistent`. Ngưỡng quyết định giữ nguyên như đã đăng ký; nhãn cũ "hypothesis rejected" được tách thành `not supported` và `contradicted` (2026-12-02).
 
@@ -25,8 +25,8 @@
 | weather | Ngày khô so với ngày mưa ≥ 1 mm (cùng mùa) | Đại sứ quán | 46.3 | 23.9 | 74.9 | % cao hơn | supported | 0.00 | Q2 |
 | weather | Nhóm thời tiết giải thích thêm so với trung bình mùa (R²_cv) | mạng Hà Nội | 0.28 | 0.16 | 0.37 | R² | mô tả | — | Q2 |
 | weather | Nhóm thời tiết giải thích thêm so với trung bình mùa (R²_cv) | Đại sứ quán | 0.32 | 0.20 | 0.41 | R² | mô tả | — | Q2 |
-| weather | Thời tiết cùng ngày, mùa, cháy so với trung bình tháng (R²_cv, để riêng từng năm) | Đại sứ quán | 0.34 | 0.28 | 0.40 | R² | supported | — | deweathering 2016–2025 |
-| weather | Thêm thời tiết 1–3 ngày trước và biến gần đúng cho nghịch nhiệt (R²_cv) | Đại sứ quán | 0.49 | 0.42 | 0.54 | R² | supported | — | deweathering 2016–2025 |
+| weather | Thời tiết cùng ngày, mùa, cháy so với trung bình tháng (R²_cv, để riêng từng năm) | Đại sứ quán | 0.38 | 0.32 | 0.44 | R² | supported | — | deweathering 2016–2025 |
+| weather | Thêm thời tiết 1–3 ngày trước và biến gần đúng cho nghịch nhiệt (R²_cv) | Đại sứ quán | 0.54 | 0.49 | 0.58 | R² | supported | — | deweathering 2016–2025 |
 
 ## 3. Phía hoạt động con người: đọc CI thành cận
 
@@ -40,7 +40,7 @@
 | Tết 2025, sau ghép theo thời tiết | Đại sứ quán | 22.4 | -13.7 | 70.9 | not supported | 13.7 | 70.9 | 28.4 | 31.2 | met | Q4 |
 | lễ 30/4–1/5/2024, sau ghép theo thời tiết | mạng Hà Nội | 19.7 | -30.5 | 100.9 | not supported | 30.5 | 100.9 | 40.4 | 62.7 | not met | Q4 |
 | lễ 30/4–1/5/2024, sau ghép theo thời tiết | Đại sứ quán | 39.6 | -7.44 | 112.5 | not supported | 7.44 | 112.5 | 34.3 | 56.3 | not met | Q4 |
-| Tết, trung bình 5 năm (2017, 2019, 2020, 2024, 2025) | Đại sứ quán | 4.43 | -17.8 | 28.9 | not supported | 17.8 | 28.9 | 19.0 | 28.4 | not met | Q4M |
+| Tết, trung bình 5 năm (2017, 2019, 2020, 2024, 2025) | Đại sứ quán | 4.43 | -16.6 | 25.2 | not supported | 16.6 | 25.2 | 16.6 | 26.9 | not met | Q4M |
 
 ## 4. So thô và sau ghép theo thời tiết
 
@@ -60,12 +60,12 @@ Phần dư ngày Tết của mô hình deweathering (làm sau Q4 và Q4M). Khác
 
 | year | tet_days | residual_pct | reference_windows | share_of_windows_lower |
 | --- | --- | --- | --- | --- |
-| 2017 | 8 | -27.4 | 132 | 0.05 |
-| 2019 | 8 | -14.9 | 102 | 0.32 |
-| 2020 | 8 | 7.17 | 68 | 0.47 |
-| 2024 | 8 | 8.02 | 114 | 0.59 |
-| 2025 | 8 | -19.1 | 102 | 0.17 |
-| mean | 40 | -10.4 | 10000 | 0.07 |
+| 2017 | 8 | -29.3 | 132 | 0.07 |
+| 2019 | 8 | -21.1 | 100 | 0.20 |
+| 2020 | 8 | -3.41 | 68 | 0.15 |
+| 2024 | 8 | 8.26 | 114 | 0.67 |
+| 2025 | 8 | -18.3 | 102 | 0.20 |
+| mean | 40 | -13.8 | 10000 | 0.03 |
 
 ## 6. Giới hạn khi đọc
 

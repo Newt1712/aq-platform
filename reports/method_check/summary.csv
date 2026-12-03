@@ -1,6 +1,6 @@
 periods,method,n,mean_pct,sd_log,rmse_log,corr_m_w,tet_gap_log,tet_matching_pct,tet_deweathering_pct,reference_q2_5,reference_median,reference_q97_5,share_of_draws_at_or_above,reading
-all placebo periods,matching,729.0,2.306078,0.256213,0.257051,0.36786,,,,,,,,
-all placebo periods,deweathering,729.0,3.253468,0.231127,0.233177,0.36786,,,,,,,,
-near Tet,matching,90.0,0.153585,0.226202,0.224947,-0.062209,,,,,,,,
-near Tet,deweathering,90.0,-4.422163,0.137966,0.144461,-0.062209,,,,,,,,
-tet gap,,,,,,,0.108686,4.432176,-6.323041,-0.156493,0.055357,0.217782,0.2849,typical for the time of year
+all placebo periods,matching,726.0,2.27758,0.234021,0.234941,0.309146,,,,,,,,
+all placebo periods,deweathering,726.0,2.021608,0.209306,0.210117,0.309146,,,,,,,,
+near Tet,matching,90.0,-0.903844,0.225563,0.22449,0.106157,,,,,,,,
+near Tet,deweathering,90.0,-6.614991,0.12578,0.142579,0.106157,,,,,,,,
+tet gap,,,,,,,0.14291,4.432176,-9.474846,-0.129176,0.064406,0.224568,0.1879,typical for the time of year

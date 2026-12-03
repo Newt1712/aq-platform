@@ -13,7 +13,7 @@ Rules
   HQ1 station   ids 7441 and 2539 are the same site: both become 7441 before the hourly mean
   HQ2 stage 1   rules B3, B6, B4, B5 of build_hourly.py; B1 with the window HISTORY local days up to the
                 first day of the study window (end exclusive)
-  HQ3 QC        Q1-Q4 of qc.py, and the spike rule Q7 WITHOUT a reference (no other station): every
+  HQ3 QC        Q1-Q4 and Q11 (runs of near-zero days) of qc.py, and the spike rule Q7 WITHOUT a reference (no other station): every
                 candidate spike stays unconfirmed, so it is "suspect" (kept in the main analysis)
   HQ4 missing   Q5, Q6 (comparison with other stations), Q8 (needs PM10) and Q10 cannot be applied
   HQ5 daily     rules D1-D4 of daily.py
@@ -33,7 +33,7 @@ from aqp.transform.daily import daily
 STATION = EMBASSY_IDS[0]
 START = pd.Timestamp("2016-01-01", tz=TZ)  # the first embassy files are from 2016
 END = STUDY_START
-APPLIED = ("Q1_negative", "Q2_range", "Q3_incomplete_hour", "Q4_stuck", "Q7_spike")
+APPLIED = ("Q1_negative", "Q2_range", "Q3_incomplete_hour", "Q4_stuck", "Q7_spike", "Q11_low_plateau")
 
 
 def read_raw(root: Path) -> pd.DataFrame:
@@ -97,6 +97,7 @@ def quality_control(hourly: pd.DataFrame, share_integer: float) -> tuple:
     x = x.reindex(pd.date_range(x.index.min(), x.index.max(), freq="h"))
     spikes = qc.spike_hours(x, pd.Series(float("nan"), index=x.index))
     flags["Q7_spike"] = h.utc.isin(spikes) & basic_ok
+    flags["Q11_low_plateau"] = qc.low_plateau_hours(h, basic_ok).to_numpy()
     flags = flags[list(APPLIED)].astype(bool)
     level = qc.RULES.set_index("rule").level
     invalid = flags[[r for r in APPLIED if level[r] == "invalid"]].any(axis=1)

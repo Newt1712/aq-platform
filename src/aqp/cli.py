@@ -8,7 +8,7 @@ Every step takes the data root from --data-dir, else AQP_DATA_DIR, else <repo>/d
   aqp profile   coverage | capture | matchability | cross-source | timestamps | missingness
   aqp transform build-hourly | qc | daily | weather | fires | history-qc
   aqp integrate features | features-daily | history-features
-  aqp analysis  q1 | q2 | q3 | q4 | q6 | q4m-precision | q4m | deweathering | all-tests | synthesis | method-check
+  aqp analysis  q1 | q2 | q3 | q4 | q6 | q4m-precision | q4m | deweathering | deweathering-eval | all-tests | synthesis | method-check
 """
 import argparse
 import importlib
@@ -51,6 +51,7 @@ STEPS = {
     ("analysis", "q4m"): "analysis.q4m_tet_years",
     ("analysis", "q6"): "analysis.q6_exceedance",
     ("analysis", "deweathering"): "analysis.deweathering",
+    ("analysis", "deweathering-eval"): "analysis.deweathering_eval",
     ("analysis", "all-tests"): "analysis.all_tests",
     ("analysis", "synthesis"): "analysis.synthesis",
     ("analysis", "method-check"): "analysis.method_check",

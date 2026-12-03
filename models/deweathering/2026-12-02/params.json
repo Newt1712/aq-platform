@@ -34,9 +34,9 @@
     "l2_regularization": 1.0,
     "random_state": 20261127
   },
-  "train_days": 2198,
+  "train_days": 2191,
   "first": "2016-01-01",
   "last": "2025-04-09",
-  "commit": "",
-  "uncommitted_changes": false
+  "commit": "72a71b78877088ac79b599ff72160d001bc8706a",
+  "uncommitted_changes": true
 }

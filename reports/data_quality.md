@@ -30,6 +30,7 @@ Phạm vi: Hà Nội, 01/11/2022 → 31/10/2026 (giờ địa phương), dữ li
 | Q8_pm25_gt_pm10 | suspect | cặp pm25/pm10 | PM2.5 > 1.1 × PM10 + 5 µg/m³ | PM2.5 là một phần của PM10; chênh nhỏ coi là nhiễu đo (một nửa số ca PM2.5 > PM10 chỉ chênh ≤ 4 µg/m³). Loại khỏi phân tích bụi thô (Q5 nghiên cứu) |
 | Q9_co_floor | invalid | co | CO < 50 µg/m³ | CO luôn có nồng độ nền trong không khí ngoài trời, nên 0 hoặc vài µg/m³ là mất tín hiệu hoặc sai đơn vị (trạm 2161306 báo khoảng 1,5 µg/m³ suốt 3–6/2025). Ngưỡng là phán đoán, đặt thấp hơn mức nền thường gặp; chưa trích tài liệu gốc cho mức nền |
 | Q10_gas_broken_station | suspect | no2, co, o3, so2 | mọi giờ khí của trạm không qua sàng lọc PM2.5 (r toàn kỳ < 0.5) | Trạm đã hỏng ở kênh PM2.5 (2161306) cũng có CO tới 77.685 µg/m³ và 16 % giờ NO₂ bằng 0; giữ trong phân tích chính nếu qua các quy tắc khác, bỏ trong sensitivity |
+| Q11_low_plateau | invalid | pm25 | ≥ 2 ngày liên tiếp có trung bình ngày ≤ 6 µg/m³ (từ 12 giờ dùng được) trong khi trung vị các ngày khác cách ±7 ngày ≥ 15 µg/m³ | Ba chuỗi ở trạm Đại sứ quán (11–13/3/2016, 4–7/4/2019, 7–9/7/2023) đo 2–5 µg/m³ giữa các ngày 12–60, có cả giờ âm; CAMS (realtime và reanalysis EAC4) cùng cho thấy không khí không sạch, tỷ lệ trạm/CAMS thấp hơn mức thường lệ 5–20 lần (data card 5.29). Chỉ xét chuỗi từ 2 ngày: ngày sạch đơn lẻ có thật (24/2/2024, 26/5/2024, 7/2/2025 được nhiều trạm cùng ghi). Ngưỡng là phán đoán, đặt theo ba ca đã biết nên phải kiểm trên trạm khác: trên mạng Hà Nội 2024–2026 quy tắc không bắt giờ nào |
 
 
 ## 3. Số giờ bị gắn cờ theo quy tắc và chất
@@ -49,6 +50,7 @@ Một giờ có thể vi phạm nhiều quy tắc, nên tổng theo quy tắc l�
 | Q8_pm25_gt_pm10 | 0 | 0 | 0 | 1,802 | 1,802 | 0 | 3,604 |
 | Q9_co_floor | 4,381 | 0 | 0 | 0 | 0 | 0 | 4,381 |
 | Q10_gas_broken_station | 7,698 | 2,543 | 8,944 | 0 | 0 | 5,947 | 25,132 |
+| Q11_low_plateau | 0 | 0 | 0 | 0 | 70 | 0 | 70 |
 
 
 **Kết quả theo mức:**
@@ -60,7 +62,7 @@ Một giờ có thể vi phạm nhiều quy tắc, nên tổng theo quy tắc l�
 | no2 | 5,647 | 126,482 | 2,135 |
 | o3 | 11,179 | 30,655 | 8,944 |
 | pm10 | 9,143 | 122,622 | 16,444 |
-| pm25 | 11,510 | 142,435 | 15,456 |
+| pm25 | 11,578 | 142,367 | 15,456 |
 | so2 | 6,738 | 27,640 | 5,947 |
 
 
@@ -184,7 +186,7 @@ Ngày hợp lệ = ngày có ≥ 18/24 giờ. TB = trung bình mọi giờ, µg/
 | source | giờ | invalid | suspect | ngày-trạm hợp lệ (trước QC) | (phân tích chính) | (sensitivity) | TB trước QC | TB phân tích chính |
 |---|---|---|---|---|---|---|---|---|
 | hanoi_network | 152,828 | 11,505 | 15,442 | 5,812 | 5,221 | 4,689 | 36.30 | 36.24 |
-| us_embassy | 16,573 | 5 | 14 | 689 | 689 | 689 | 46.07 | 46.08 |
+| us_embassy | 16,573 | 73 | 14 | 689 | 686 | 686 | 46.07 | 46.26 |
 
 
 ## 7. Vấn đề còn mở

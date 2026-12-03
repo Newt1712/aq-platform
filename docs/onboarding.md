@@ -224,7 +224,7 @@ Code và tài liệu gọi quy tắc bằng mã. Chữ cái cho biết quy tắc
 | Mã | Bước | File (tính từ `src/aqp/`) |
 |---|---|---|
 | B1–B6 | Raw → giờ | `transform/build_hourly.py` |
-| **Q1–Q10** | **Quy tắc QC** | `transform/qc.py` |
+| **Q1–Q11** | **Quy tắc QC** | `transform/qc.py` |
 | D1–D4 | Giờ → ngày | `transform/daily.py` |
 | W1–W5 | Thời tiết | `transform/weather.py` |
 | F1–F6 | Điểm cháy | `transform/fires.py` |

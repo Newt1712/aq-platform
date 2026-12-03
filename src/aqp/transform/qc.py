@@ -35,6 +35,7 @@ INVALID_R, SUSPECT_R = 0.3, 0.5
 INVALID_FACTOR, SUSPECT_FACTOR = 2.5, 1.5
 SPIKE_FACTOR, SPIKE_ABS, SPIKE_CONFIRM = 3.0, 50.0, 0.5
 PAIR_REL, PAIR_ABS = 1.1, 5.0
+LOW_DAY, LOW_CONTEXT, LOW_RUN, LOW_MIN_HOURS, LOW_WINDOW_DAYS = 6.0, 15.0, 2, 12, 7
 
 RULES = pd.DataFrame([
     ("Q1_negative", "invalid", "all", "value < 0",
@@ -73,6 +74,13 @@ RULES = pd.DataFrame([
      f"mọi giờ khí của trạm không qua sàng lọc PM2.5 (r toàn kỳ < {STATION_SCREEN_R})",
      "Trạm đã hỏng ở kênh PM2.5 (2161306) cũng có CO tới 77.685 µg/m³ và 16 % giờ NO₂ bằng 0; giữ trong phân tích "
      "chính nếu qua các quy tắc khác, bỏ trong sensitivity"),
+    ("Q11_low_plateau", "invalid", "pm25",
+     f"≥ {LOW_RUN} ngày liên tiếp có trung bình ngày ≤ {LOW_DAY:.0f} µg/m³ (từ {LOW_MIN_HOURS} giờ dùng được) trong khi trung vị "
+     f"các ngày khác cách ±{LOW_WINDOW_DAYS} ngày ≥ {LOW_CONTEXT:.0f} µg/m³",
+     "Ba chuỗi ở trạm Đại sứ quán (11–13/3/2016, 4–7/4/2019, 7–9/7/2023) đo 2–5 µg/m³ giữa các ngày 12–60, có cả giờ âm; "
+     "CAMS (realtime và reanalysis EAC4) cùng cho thấy không khí không sạch, tỷ lệ trạm/CAMS thấp hơn mức thường lệ 5–20 lần "
+     "(data card 5.29). Chỉ xét chuỗi từ 2 ngày: ngày sạch đơn lẻ có thật (24/2/2024, 26/5/2024, 7/2/2025 được nhiều trạm cùng ghi). "
+     "Ngưỡng là phán đoán, đặt theo ba ca đã biết nên phải kiểm trên trạm khác: trên mạng Hà Nội 2024–2026 quy tắc không bắt giờ nào"),
 ], columns=["rule", "level", "applies_to", "logic", "justification"])
 
 
@@ -162,6 +170,23 @@ def single_series_flags(h: pd.DataFrame) -> pd.DataFrame:
     return flags
 
 
+def low_plateau_hours(h: pd.DataFrame, usable: pd.Series) -> pd.Series:
+    """Q11 for one station and one parameter (PM2.5). `h` has utc and value; `usable` marks hours that passed
+    Q1-Q4. Returns, per row of `h`, whether it lies in a run of >= LOW_RUN consecutive local days whose mean is
+    <= LOW_DAY while the median of the other days within +-LOW_WINDOW_DAYS days is >= LOW_CONTEXT."""
+    day = h.utc.dt.tz_convert(TZ).dt.tz_localize(None).dt.normalize()
+    v = h.value.where(usable)
+    g = v.groupby(day)
+    mean = g.mean().where(g.count() >= LOW_MIN_HOURS)
+    mean = mean.reindex(pd.date_range(mean.index.min(), mean.index.max(), freq="D"))
+    context = mean.where(mean > LOW_DAY).rolling(2 * LOW_WINDOW_DAYS + 1, center=True, min_periods=6).median()
+    cand = ((mean <= LOW_DAY) & (context >= LOW_CONTEXT)).astype(int)
+    run_id = cand.ne(cand.shift()).cumsum()
+    run_len = cand.groupby(run_id).transform("size") * cand
+    low_days = run_len[run_len >= LOW_RUN].index
+    return day.isin(low_days).rename(None)
+
+
 def spike_hours(x: pd.Series, nb: pd.Series) -> pd.Index:
     """Q7 for one station: hours far above the 7-hour rolling median that the reference `nb` does not confirm.
     x is on a continuous hourly index; without a reference (nb all NaN) no spike can be confirmed."""
@@ -236,6 +261,11 @@ def run(root: Path) -> None:
     screen = sm[sm.parameter == "pm25"].drop_duplicates("location_id")
     broken = screen.location_id[screen.screen_r < STATION_SCREEN_R]
     flags["Q10_gas_broken_station"] = (h.location_id.isin(broken) & h.parameter.isin(GASES)).to_numpy()
+
+    # ---- Q11: runs of near-zero days at one station (PM2.5; needs no other station) ----
+    for _, idx in h[h.parameter == "pm25"].groupby("location_id").groups.items():
+        idx = list(idx)
+        flags.loc[idx, "Q11_low_plateau"] = low_plateau_hours(h.loc[idx], basic_ok[idx]).to_numpy()
 
     # ---- levels ----
     flags = flags.astype(bool)

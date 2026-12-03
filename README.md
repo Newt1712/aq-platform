@@ -18,7 +18,7 @@ Nền tảng dữ liệu chất lượng không khí xây trên kho lưu trữ c
 src/aqp/        package: config.py (khung thời gian, HANOI_BBOX, đường dẫn, secret), http.py, cli.py
   ingest/       tải dữ liệu gốc -> data/raw/ (bất biến)
   profiling/    độ phủ (kiểm tra khả thi), data capture và tầng trạm
-  transform/    build_hourly (raw -> theo giờ), qc (gắn cờ Q1-Q10), daily, weather, fires
+  transform/    build_hourly (raw -> theo giờ), qc (gắn cờ Q1-Q11), daily, weather, fires
   integrate/    ghép bảng cho phân tích: features (trạm × giờ), features_daily (trạm × ngày)
   analysis/     trả lời câu hỏi nghiên cứu: stats (block bootstrap), q1_cycles, q1_extras, q2_weather, q4_holidays, q6_exceedance
 platform/       nền tảng: spark/ (job batch + Dockerfile), seaweedfs/ (cấu hình); chạy bằng compose profile batch
@@ -72,6 +72,7 @@ aqp analysis q4                  # -> reports/q4_holidays.md, q4/*.csv, figures/
 aqp analysis q4m-precision       # Q4M bước 1: độ chính xác từ đợt placebo (ghi nhật ký trước bước 2)
 aqp analysis q4m                 # Q4M bước 2: Tết nhiều năm ở Đại sứ quán -> reports/q4m_tet_years.md
 aqp analysis deweathering        # phần ML: thời tiết dự đoán PM2.5 ở Đại sứ quán -> reports/deweathering.md (khoảng 2 phút)
+aqp analysis deweathering-eval   # phần ML, đánh giá bổ sung: nested CV, M2 so với Ridge, sai số theo µg/m³ -> reports/deweathering_eval.md (khoảng 10 phút)
 aqp analysis all-tests           # mọi kiểm định + hiệu chỉnh Benjamini–Hochberg + tiêu chí thành công -> reports/all_tests.md (chạy sau cùng)
 aqp analysis synthesis           # trả lời câu hỏi chính: thời tiết và hoạt động con người -> reports/synthesis.md (sau all-tests)
 aqp analysis method-check        # ghép và deweathering trên cùng các đợt không có sự kiện -> reports/method_check.md (vài phút)

@@ -1,5 +1,5 @@
 year,primary,tet_days_valid,matched_weather_only,matched_all_keys,control_days_valid,median_controls
-2016,False,5,5,3.0,30,7.0
+2016,False,5,5,3.0,28,7.0
 2017,True,8,8,7.0,73,25.0
 2018,False,6,6,6.0,30,5.0
 2019,True,8,8,7.0,74,7.0

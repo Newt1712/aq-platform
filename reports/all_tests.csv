@@ -23,8 +23,8 @@ Q4,b_adjusted_smaller tet_2025,us_embassy,replication,0.4074,0.0778,0.6593,log,s
 Q4,a_decrease le_30_4_2024,us_embassy,replication,39.5681,-7.4442,112.4702,%,not supported,log_pct,0.115806,0.185289,,False
 Q4,b_adjusted_smaller le_30_4_2024,us_embassy,replication,-0.2307,-0.6545,0.1585,log,not supported,raw,0.265995,0.343219,,False
 Q4,c_dose_order tet > le > weekend,us_embassy,replication,,,,,inconsistent,raw,,,,False
-Q4M,effect,us_embassy,primary,4.4322,-17.7681,28.8857,%,not supported,log_pct,0.705212,0.762391,0.759459,False
-Q4M,diff (adjusted - raw),us_embassy,secondary,0.1112,-0.0432,0.2838,log,not supported,raw,0.182527,0.27041,,False
+Q4M,effect,us_embassy,primary,4.4322,-16.566,25.1642,%,not supported,log_pct,0.675099,0.729837,0.72703,False
+Q4M,diff (adjusted - raw),us_embassy,secondary,0.1112,-0.0415,0.2849,log,not supported,raw,0.181724,0.269221,,False
 Q6,majority_above_aqg 15,hanoi_network,primary,27.882,19.083,35.849,điểm %,consistent,raw,0.0,0.0,0.0,True
 Q6,winter_minus_season 15 spring,hanoi_network,primary,-3.448,-8.046,0.0,điểm %,not supported,raw,0.09299,0.161722,0.130187,False
 Q6,winter_minus_season 15 summer,hanoi_network,primary,47.532,30.403,64.611,điểm %,supported,raw,0.0,0.0,0.0,True
@@ -39,5 +39,5 @@ Q6,winter_minus_season 15 autumn,us_embassy,replication,1.282,0.0,4.348,điểm 
 Q6,winter_minus_season 50 spring,us_embassy,replication,12.295,-12.927,36.173,điểm %,not supported,raw,0.326307,0.407884,,False
 Q6,winter_minus_season 50 summer,us_embassy,replication,46.875,31.408,59.016,điểm %,supported,raw,0.0,0.0,,True
 Q6,winter_minus_season 50 autumn,us_embassy,replication,-2.564,-25.957,18.781,điểm %,not supported,raw,0.822246,0.84333,,False
-DW,D1_weather_beats_month_means,us_embassy,primary,0.3428,0.2788,0.4002,R²,supported,raw,0.0,0.0,0.0,True
-DW,D2_accumulation_and_inversion_help,us_embassy,primary,0.1441,0.1119,0.1803,R²,supported,raw,0.0,0.0,0.0,True
+DW,D1_weather_beats_month_means,us_embassy,primary,0.3833,0.3228,0.4379,R²,supported,raw,0.0,0.0,0.0,True
+DW,D2_accumulation_and_inversion_help,us_embassy,primary,0.1539,0.1245,0.186,R²,supported,raw,0.0,0.0,0.0,True

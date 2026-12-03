@@ -1,0 +1,5 @@
+a,b,rule,delta_r2,ci_low,ci_high,reading
+M2,ridge,E2,0.0469,0.0186,0.0753,boosting better
+M2_tuned,ridge_tuned,E2,0.0459,0.0182,0.0727,boosting better
+M2_tuned,M2,E3,-0.0014,-0.0103,0.008,descriptive
+ridge_tuned,ridge,E3,-0.0005,-0.0031,0.002,descriptive

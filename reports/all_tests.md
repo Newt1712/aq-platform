@@ -36,8 +36,8 @@
 | Q4 | a_decrease le_30_4_2024 | us_embassy | replication | 39.57 | -7.44 | 112.47 | % | not supported | 0.116 | 0.185 | — | False |
 | Q4 | b_adjusted_smaller le_30_4_2024 | us_embassy | replication | -0.231 | -0.654 | 0.159 | log | not supported | 0.266 | 0.343 | — | False |
 | Q4 | c_dose_order tet > le > weekend | us_embassy | replication | — | — | — |  | inconsistent | — | — | — | False |
-| Q4M | effect | us_embassy | primary | 4.43 | -17.77 | 28.89 | % | not supported | 0.705 | 0.762 | 0.759 | False |
-| Q4M | diff (adjusted - raw) | us_embassy | secondary | 0.111 | -0.0432 | 0.284 | log | not supported | 0.183 | 0.27 | — | False |
+| Q4M | effect | us_embassy | primary | 4.43 | -16.57 | 25.16 | % | not supported | 0.675 | 0.73 | 0.727 | False |
+| Q4M | diff (adjusted - raw) | us_embassy | secondary | 0.111 | -0.0415 | 0.285 | log | not supported | 0.182 | 0.269 | — | False |
 | Q6 | majority_above_aqg 15 | hanoi_network | primary | 27.88 | 19.08 | 35.85 | điểm % | consistent | 7.08e-11 | 5.67e-10 | 3.31e-10 | True |
 | Q6 | winter_minus_season 15 spring | hanoi_network | primary | -3.45 | -8.05 | 0 | điểm % | not supported | 0.093 | 0.162 | 0.13 | False |
 | Q6 | winter_minus_season 15 summer | hanoi_network | primary | 47.53 | 30.40 | 64.61 | điểm % | supported | 5.13e-08 | 3.42e-07 | 1.8e-07 | True |
@@ -52,8 +52,8 @@
 | Q6 | winter_minus_season 50 spring | us_embassy | replication | 12.29 | -12.93 | 36.17 | điểm % | not supported | 0.326 | 0.408 | — | False |
 | Q6 | winter_minus_season 50 summer | us_embassy | replication | 46.88 | 31.41 | 59.02 | điểm % | supported | 2.82e-11 | 2.82e-10 | — | True |
 | Q6 | winter_minus_season 50 autumn | us_embassy | replication | -2.56 | -25.96 | 18.78 | điểm % | not supported | 0.822 | 0.843 | — | False |
-| DW | D1_weather_beats_month_means | us_embassy | primary | 0.343 | 0.279 | 0.4 | R² | supported | 1.78e-28 | 3.56e-27 | 2.49e-27 | True |
-| DW | D2_accumulation_and_inversion_help | us_embassy | primary | 0.144 | 0.112 | 0.18 | R² | supported | 1.48e-16 | 1.97e-15 | 1.04e-15 | True |
+| DW | D1_weather_beats_month_means | us_embassy | primary | 0.383 | 0.323 | 0.438 | R² | supported | 6.03e-39 | 1.21e-37 | 8.45e-38 | True |
+| DW | D2_accumulation_and_inversion_help | us_embassy | primary | 0.154 | 0.124 | 0.186 | R² | supported | 1.03e-22 | 1.37e-21 | 7.18e-22 | True |
 
 ## 2. Sau hiệu chỉnh
 
