@@ -204,6 +204,15 @@ def answer(w: pd.DataFrame, b: pd.DataFrame, rv: pd.DataFrame) -> str:
     ])
 
 
+def _dw_tet_vs_q4m(explore: pd.DataFrame, b: pd.DataFrame) -> str:
+    """Mean Tet residual of the deweathering model, set against the Q4M CI (read, not typed)."""
+    mean = explore.loc[explore.year.astype(str) == "mean", "residual_pct"].iloc[0]
+    q4m = b[b.origin == "Q4M"].iloc[0]
+    inside = q4m.ci_low <= mean <= q4m.ci_high
+    return (f"deweathering cho Tết trung bình {_f(mean, 1)} %, "
+            + ("vẫn nằm trong CI của Q4M." if inside else "nằm ngoài CI của Q4M."))
+
+
 def report(w: pd.DataFrame, b: pd.DataFrame, rv: pd.DataFrame, explore: pd.DataFrame) -> str:
     bshow = b.drop(columns=["hypothesis"]).rename(columns={
         "estimate": "ước lượng %", "largest_drop": "giảm lớn nhất còn phù hợp %", "largest_rise": "tăng lớn nhất %",
@@ -234,7 +243,7 @@ def report(w: pd.DataFrame, b: pd.DataFrame, rv: pd.DataFrame, explore: pd.DataF
         "dùng để minh họa rằng ước lượng phụ thuộc phương pháp.\n", _table(explore),
         "## 6. Giới hạn khi đọc\n",
         "- **Cận chỉ đúng với phương pháp đã dùng.** Cận của Q4M dựa trên ghép theo nhóm thời tiết thô (2 mức) và "
-        "giả định sai số giữa các năm độc lập; deweathering cho Tết trung bình −10 %, vẫn nằm trong cận.\n"
+        f"giả định sai số giữa các năm độc lập; {_dw_tet_vs_q4m(explore, b)}\n"
         "- **Một trạm cho chuỗi dài.** Các số 2016–2025 là của trạm Đại sứ quán.\n"
         "- **Thời tiết lấy từ một ô ERA5** cho cả thành phố; lớp biên là số của mô hình tái phân tích.\n"
         "- **Không có thí nghiệm.** \"Phần thời tiết\" là mức PM2.5 thay đổi cùng thời tiết, không phải nhân quả "

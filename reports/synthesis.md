@@ -69,7 +69,7 @@ Phần dư ngày Tết của mô hình deweathering (làm sau Q4 và Q4M). Khác
 
 ## 6. Giới hạn khi đọc
 
-- **Cận chỉ đúng với phương pháp đã dùng.** Cận của Q4M dựa trên ghép theo nhóm thời tiết thô (2 mức) và giả định sai số giữa các năm độc lập; deweathering cho Tết trung bình −10 %, vẫn nằm trong cận.
+- **Cận chỉ đúng với phương pháp đã dùng.** Cận của Q4M dựa trên ghép theo nhóm thời tiết thô (2 mức) và giả định sai số giữa các năm độc lập; deweathering cho Tết trung bình -13,8 %, vẫn nằm trong CI của Q4M.
 - **Một trạm cho chuỗi dài.** Các số 2016–2025 là của trạm Đại sứ quán.
 - **Thời tiết lấy từ một ô ERA5** cho cả thành phố; lớp biên là số của mô hình tái phân tích.
 - **Không có thí nghiệm.** "Phần thời tiết" là mức PM2.5 thay đổi cùng thời tiết, không phải nhân quả chặt chẽ (mục 1.4).
