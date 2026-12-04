@@ -1,0 +1,3 @@
+scale,days,bias,bias_ci_low,bias_ci_high,loa_low,loa_high,slope,slope_ci_low,slope_ci_high,ratio,ratio_ci_low,ratio_ci_high,ratio_loa_low,ratio_loa_high
+log,272,-0.4809,-0.5255,-0.4346,-0.872,-0.0899,0.1455,0.093,0.1983,0.6182,0.5912,0.6475,0.4181,0.9141
+ug_m3,272,-17.05,-19.3443,-14.7193,-37.8347,3.7346,-0.3769,-0.4572,-0.3181,,,,,

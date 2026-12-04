@@ -1,0 +1,5 @@
+tracer,variant,dropped_nonpositive,event_station_days,matched,matched_dates,matched_stations,effect,ci_low,ci_high,reading
+no2,main,0,818,541,71,19,-2.3965,-7.062,4.0801,no tracer drop seen
+no2,qc_ok,0,800,532,71,18,-2.4659,-7.1258,4.0236,no tracer drop seen
+co,main,0,813,543,71,19,-8.9563,-15.512,-1.5457,tracer drop measured
+co,qc_ok,0,803,538,71,18,-8.8812,-15.4908,-1.3864,tracer drop measured

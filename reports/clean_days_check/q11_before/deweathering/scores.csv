@@ -1,0 +1,6 @@
+model,r2_cv,ci_low,ci_high,days
+M1,0.3428,0.2788,0.4002,2198
+M2,0.4869,0.4177,0.5444,2198
+M2_without_accumulation,0.4268,0.3617,0.4824,2198
+M2_without_inversion_proxies,0.4578,0.3886,0.5174,2198
+ridge,0.4636,0.4073,0.5141,2198

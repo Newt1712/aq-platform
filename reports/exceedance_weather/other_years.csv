@@ -1,0 +1,17 @@
+season,wind_m2,blh_m2,days,share_above_50,ratio_50,share_above_75,ratio_75,ci_low_50,ci_high_50,source
+winter,1,1,252,71.4286,1.3061,42.4603,1.4452,,,us_embassy_other_years
+winter,1,2,73,86.3014,1.578,57.5342,1.9582,,,us_embassy_other_years
+winter,2,1,135,19.2593,0.3522,6.6667,0.2269,,,us_embassy_other_years
+winter,2,2,105,38.0952,0.6966,7.619,0.2593,,,us_embassy_other_years
+spring,1,1,96,43.75,1.4219,12.5,1.3843,,,us_embassy_other_years
+spring,1,2,69,50.7246,1.6486,17.3913,1.9259,,,us_embassy_other_years
+spring,2,1,61,8.1967,0.2664,1.6393,0.1815,,,us_embassy_other_years
+spring,2,2,73,13.6986,0.4452,2.7397,0.3034,,,us_embassy_other_years
+summer,1,1,125,4.8,0.9424,0.8,1.178,,,us_embassy_other_years
+summer,1,2,98,13.2653,2.6044,3.0612,4.5077,,,us_embassy_other_years
+summer,2,1,97,1.0309,0.2024,0.0,0.0,,,us_embassy_other_years
+summer,2,2,269,3.7175,0.7299,0.0,0.0,,,us_embassy_other_years
+autumn,1,1,180,35.0,1.0195,13.3333,0.9586,,,us_embassy_other_years
+autumn,1,2,67,67.1642,1.9564,40.2985,2.8974,,,us_embassy_other_years
+autumn,2,1,166,17.4699,0.5089,5.4217,0.3898,,,us_embassy_other_years
+autumn,2,2,155,37.4194,1.09,12.2581,0.8813,,,us_embassy_other_years

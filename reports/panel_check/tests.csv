@@ -1,0 +1,37 @@
+variant,question,test,estimate,ci_low,ci_high,verdict,reading
+main,Q1,winter_minus_summer,44.1702,27.1168,62.2066,consistent,
+main,Q1,weekday_minus_weekend,-3.2094,-7.9171,6.4276,not supported,
+main,Q6,majority_above_aqg,27.8816,19.0827,35.8486,consistent,
+main,Q6,winter_minus_spring_aqg,-3.4483,-8.046,0.0,not supported,
+main,Q6,winter_minus_summer_aqg,47.5321,30.4031,64.6114,supported,
+main,Q6,winter_minus_autumn_aqg,15.1564,1.7691,30.3331,supported,
+main,Q6,winter_minus_spring_50,31.5342,9.2811,50.5618,supported,
+main,Q6,winter_minus_summer_50,40.2299,22.6154,57.4713,supported,
+main,Q6,winter_minus_autumn_50,27.4392,7.6479,45.4932,supported,
+P1_core_panel,Q1,winter_minus_summer,46.9223,30.5221,65.9104,consistent,does not depend on the stations
+P1_core_panel,Q1,weekday_minus_weekend,-0.2573,-7.8272,8.4888,not supported,does not depend on the stations
+P1_core_panel,Q6,majority_above_aqg,29.5539,20.1959,37.9132,consistent,does not depend on the stations
+P1_core_panel,Q6,winter_minus_spring_aqg,0.0,0.0,0.0,not supported,depends on the stations
+P1_core_panel,Q6,winter_minus_summer_aqg,48.4536,31.9149,65.2174,supported,does not depend on the stations
+P1_core_panel,Q6,winter_minus_autumn_aqg,10.1266,1.4695,20.5894,supported,does not depend on the stations
+P1_core_panel,Q6,winter_minus_spring_50,47.4677,17.6006,73.0213,supported,does not depend on the stations
+P1_core_panel,Q6,winter_minus_summer_50,57.8125,36.5079,78.125,supported,does not depend on the stations
+P1_core_panel,Q6,winter_minus_autumn_50,40.091,15.887,63.2069,supported,does not depend on the stations
+P2_station_adjusted,Q1,winter_minus_summer,45.5411,28.5895,63.104,consistent,does not depend on the stations
+P2_station_adjusted,Q1,weekday_minus_weekend,-2.5533,-7.6154,6.4311,not supported,does not depend on the stations
+P2_station_adjusted,Q6,majority_above_aqg,27.2586,17.7869,35.933,consistent,does not depend on the stations
+P2_station_adjusted,Q6,winter_minus_spring_aqg,-2.2989,-6.7416,0.0,not supported,does not depend on the stations
+P2_station_adjusted,Q6,winter_minus_summer_aqg,51.6227,33.5401,68.2717,supported,does not depend on the stations
+P2_station_adjusted,Q6,winter_minus_autumn_aqg,16.3058,2.9031,31.8263,supported,does not depend on the stations
+P2_station_adjusted,Q6,winter_minus_spring_50,26.1619,-2.7667,49.3098,not supported,"direction holds, certainty changes"
+P2_station_adjusted,Q6,winter_minus_summer_50,40.3989,23.8475,56.6265,supported,does not depend on the stations
+P2_station_adjusted,Q6,winter_minus_autumn_50,25.1002,4.038,44.4513,supported,does not depend on the stations
+P3_panel_adjusted,Q1,winter_minus_summer,47.6984,29.5631,67.2531,consistent,does not depend on the stations
+P3_panel_adjusted,Q1,weekday_minus_weekend,-1.1,-7.7215,7.2827,not supported,does not depend on the stations
+P3_panel_adjusted,Q6,majority_above_aqg,26.5799,16.7803,35.7732,consistent,does not depend on the stations
+P3_panel_adjusted,Q6,winter_minus_spring_aqg,3.4483,0.0,10.3448,not supported,depends on the stations
+P3_panel_adjusted,Q6,winter_minus_summer_aqg,52.5773,35.4154,69.8133,supported,does not depend on the stations
+P3_panel_adjusted,Q6,winter_minus_autumn_aqg,13.9241,3.2967,26.9852,supported,does not depend on the stations
+P3_panel_adjusted,Q6,winter_minus_spring_50,40.8944,5.4235,70.317,supported,does not depend on the stations
+P3_panel_adjusted,Q6,winter_minus_summer_50,54.6875,31.746,76.5651,supported,does not depend on the stations
+P3_panel_adjusted,Q6,winter_minus_autumn_50,39.4976,13.5522,64.5215,supported,does not depend on the stations

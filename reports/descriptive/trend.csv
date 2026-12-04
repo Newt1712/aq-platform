@@ -1,0 +1,2 @@
+station,months_used,months_total,first,last,slope_log_per_year,pct_per_year,ci_low,ci_high
+us_embassy,84,112,2016-01,2025-04,-0.007,-0.6938,-4.7259,3.097

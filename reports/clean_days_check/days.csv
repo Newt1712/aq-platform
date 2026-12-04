@@ -1,0 +1,7 @@
+date,station_ug,eac4_ug,rain_mm,ratio,reference_days,reference_ratio_median,R,share_of_window_lower,lowest_in_window,E,reading
+2017-07-06,8.5,62.1962,8.1,0.1367,32,0.3302,0.4139,0.0,True,1.2953,"unusually low, unclear"
+2017-07-14,8.6917,51.6726,5.1,0.1682,25,0.327,0.5144,0.0,True,1.1663,"agrees with CAMS, most likely real"
+2017-08-24,7.1524,60.831,31.8,0.1176,31,0.3148,0.3736,0.0,True,0.8369,"unusually low, unclear"
+2017-10-17,8.2762,57.0033,0.3,0.1452,37,0.3315,0.4379,0.0541,False,0.4285,"unusually low, unclear"
+2017-10-18,10.3952,68.3779,3.9,0.152,36,0.3354,0.4533,0.0278,False,0.498,"unusually low, unclear"
+2019-01-09,5.913,100.0107,7.3,0.0591,39,0.3083,0.1918,0.0,True,0.6489,like the Q11 errors

@@ -76,6 +76,14 @@ aqp analysis deweathering-eval   # phần ML, đánh giá bổ sung: nested CV, 
 aqp analysis all-tests           # mọi kiểm định + hiệu chỉnh Benjamini–Hochberg + tiêu chí thành công -> reports/all_tests.md (chạy sau cùng)
 aqp analysis synthesis           # trả lời câu hỏi chính: thời tiết và hoạt động con người -> reports/synthesis.md (sau all-tests)
 aqp analysis method-check        # ghép và deweathering trên cùng các đợt không có sự kiện -> reports/method_check.md (vài phút)
+aqp analysis activity-check      # NO₂, CO có giảm trong các đợt của Q4 không -> reports/activity_check.md (sau q4)
+aqp analysis covid-check         # ngày Covid-19 cho Q4M và deweathering, giãn cách làm đối chứng dương -> reports/covid_check.md
+aqp analysis panel-check         # Q1, Q6 khi nhóm trạm cố định hoặc đã khử hiệu ứng trạm -> reports/panel_check.md (vài giây)
+aqp analysis multivariate        # thời tiết nhiều biến: Spearman, độ dốc theo thông gió, hồi quy kèm VIF -> reports/multivariate.md
+aqp analysis exceedance-weather  # tỷ lệ ngày > 50 µg/m³ theo mùa × gió × lớp biên, làm cơ sở cảnh báo -> reports/exceedance_weather.md
+aqp analysis descriptive         # phân bố, Bland–Altman giữa hai nguồn, xu hướng ở Đại sứ quán -> reports/descriptive.md, figures/descriptive_*.png
+aqp analysis missing-bounds      # tỷ lệ vượt ngưỡng của Q6 khi tính đến ngày thiếu: trọng số lịch, theo thời tiết, cận -> reports/missing_bounds.md
+aqp analysis clean-days-check    # sáu ngày sạch đơn lẻ so với CAMS EAC4 (cần aqp ingest cams-eac4), số trước/sau Q11 -> reports/clean_days_check.md
 aqp analysis q6                  # -> reports/q6_exceedance.md, q6/*.csv, figures/q6_exceedance.png
 
 # 4. Kiểm thử

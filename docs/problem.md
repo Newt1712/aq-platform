@@ -264,6 +264,188 @@ Giả thuyết được viết **trước khi phân tích**. Cột cuối nói r
 - **Bẫy đã biết:** lưới được chọn sau khi đã thấy điểm của mô hình cố định; lưới nhỏ, nên chỉ thử một vùng hẹp quanh cấu hình của DW; vẫn một trạm.
 - **Lưu:** `reports/deweathering_eval.md`, `reports/deweathering_eval/*.csv`, `reports/figures/deweathering_eval.png`.
 
+**Hoạt động có giảm thật không: kiểm bằng NO₂ và CO ("AC") — cách tính (ghi 2026-12-03, trước khi tổng hợp bất kỳ giá trị NO₂ hay CO nào theo ngày).**
+
+⚠️ Làm **sau** mọi kết quả; không đổi phán quyết nào của Q4. Không phải Q5: không tính quan hệ nào giữa các chất.
+
+*Đã thấy khi quyết định:* mọi kết quả Q1–Q6, Q4M, DW, DW-E, MC, Q3; **số** trạm và số giờ NO₂, CO hợp lệ trong giai đoạn chính (mạng Hà Nội, `qc == ok`: 27 trạm, khoảng 93 nghìn giờ mỗi chất; mục 4). *Chưa tính:* bất kỳ tổng hợp nào của NO₂ hay CO theo ngày, sự kiện, thứ hay thời tiết.
+
+- **Câu hỏi:** Q4 dùng Tết, lễ 5 ngày và cuối tuần làm "đợt hoạt động con người giảm". Trong các đợt đó, chất chỉ thị của đốt nhiên liệu có giảm không? NO₂ là chất chính, vì phần lớn đến từ giao thông. CO là chất phụ, vì cũng đến từ đốt sinh khối nên kém đặc hiệu hơn. Nếu chất chỉ thị không giảm thì điều kiện của thí nghiệm tự nhiên ở Q4 không xảy ra, và Q4 không kiểm được giả thuyết.
+- **Dữ liệu:** `daily.parquet`, NO₂ và CO, chỉ mạng Hà Nội (Đại sứ quán không đo khí). Ngày hợp lệ theo cùng quy tắc với PM2.5: ≥ 18 giờ, `qc != invalid`. Thời tiết và mức cháy lấy từ `features_daily.parquet` theo trạm-ngày. Ngày có giá trị ≤ 0 bị bỏ (ln không xác định) và được đếm trong báo cáo.
+- **Phép tính:** đúng thủ tục phương án chính của Q4 (mục 1.5, điểm 8; quy tắc H1–H4, H6 của `q4_holidays.py`): cùng ngày đặc biệt; cùng panel trạm của từng sự kiện (chọn theo PM2.5, mục 1.5 điểm 1, để so được với PM2.5 trên cùng trạm); khóa ghép chính; ±6 tuần; ≥ 3 ngày đối chứng; bỏ ngày Giao thừa. CI cho Tết 2025 và lễ 30/4/2024 bằng placebo theo thời gian; CI cho cuối tuần bằng block bootstrap tuần lịch. Chỉ thay ln PM2.5 bằng ln NO₂ hoặc ln CO. Báo kèm so thô, và PM2.5 của Q4 trên cùng dòng để đối chiếu.
+- **Cách đọc (chốt trước), cho từng chất × đợt:** CI nằm hẳn dưới 0 → "chất chỉ thị giảm đo được"; CI chứa 0 → "không thấy chất chỉ thị giảm"; CI nằm hẳn trên 0 → "chất chỉ thị tăng". **Hệ quả cho Q4, dựa trên NO₂:** nếu NO₂ giảm đo được mà PM2.5 của Q4 không giảm, thì hoạt động có giảm nhưng PM2.5 không giảm theo đến mức phát hiện được. Nếu NO₂ không giảm, Q4 ở đợt đó không kiểm được giả thuyết về giảm hoạt động.
+- **Không vào `all_tests`:** đây là kiểm tra điều kiện của thiết kế, không phải giả thuyết mới, nên không hiệu chỉnh BH.
+- **Sensitivity:** `qc == ok`.
+- **Giới hạn ghi sẵn:** QC khí yếu hơn QC PM (data card 5.14). NO₂ cũng phụ thuộc thời tiết và quang hóa; ghép thời tiết chỉ thô (2 mức). Trạm đặt gần đường thì NO₂ chủ yếu phản ánh giao thông tại chỗ.
+- **Lưu:** `reports/activity_check.md`, `reports/activity_check/{matching,weekend}.csv`. Lệnh `aqp analysis activity-check`.
+
+**Covid-19: ngày giãn cách và ngày trường đóng cửa ("CV") — cách tính (ghi 2026-12-03, trước khi tính).**
+
+⚠️ Làm **sau** mọi kết quả; không đổi phán quyết nào của Q4M hay DW. Giai đoạn chính (2/2024 – 1/2025) không có ngày Covid nào, nên Q1–Q6 không bị ảnh hưởng.
+
+*Đã thấy khi quyết định:* mọi kết quả, gồm Q4M từng năm (`reports/q4m/years.csv`; 2020 có trong phương án chính, sensitivity (b) bỏ 2020 cho +4,5 %), phần dư Tết của DW và MC; số ngày hợp lệ của Đại sứ quán trong 4/2020 (27) và 7–9/2021 (21, 26, 29). *Chưa tính:* phần dư hay ước lượng ghép nào trên các ngày Covid; mô hình nào học khi không có các ngày này.
+
+- **Lịch:** `data/external/covid_periods.csv`, mỗi dòng có văn bản và nguồn:
+  - `school_closure_2020`: 3/2 – 3/5/2020, học sinh Hà Nội nghỉ học tập trung;
+  - `lockdown_2020`: 1/4 – 22/4/2020, cách ly toàn xã hội theo Chỉ thị 16/CT-TTg; nằm trong khoảng trường đóng cửa;
+  - `lockdown_2021`: 24/7 – 20/9/2021, giãn cách theo Chỉ thị 16 (Chỉ thị 17/CT-UBND), đến khi chuyển sang Chỉ thị 22/CT-UBND từ 6 giờ ngày 21/9.
+
+  Gọi chung là **ngày Covid**. Các đợt nghỉ học khác năm 2021 không được đưa vào (ghi ở phần giới hạn).
+- **(CV1) Q4M:** thêm ngày Covid vào ngày đặc biệt (quy tắc T2): không làm ngày đối chứng, không nằm trong đợt placebo. Chọn lại năm theo quy tắc T3, **không** ép theo danh sách năm đã đăng ký; mọi phần khác như phương án chính. Báo các năm được chọn, hiệu ứng, CI, rồi so với sensitivity (b). Mô tả, không đổi phán quyết của Q4M. Lý do: sau Tết 2020 trường đóng cửa, nên các ngày đối chứng sau Tết 2020 không phải ngày bình thường.
+- **(CV2) DW:** coi ngày Covid như ngày đặc biệt của quy tắc W1, tức không học và không chấm trên các ngày này. Học lại M0, M1, M2 và Ridge theo leave-one-year-out. Báo R²_cv của từng mô hình, D1 và D2 (CI như DW), và phần dư Tết thăm dò (W7). Mô tả; phán quyết D1, D2 giữ nguyên, và `deweathered.parquet` không bị ghi đè.
+- **(CV3) Dùng giãn cách làm đối chứng dương:** dùng mô hình M2 của CV2, ở mỗi năm là mô hình không học năm đó. Tính phần dư trung bình (ln thực đo − ln dự đoán, trên các ngày hợp lệ) của ba đợt:
+  - `lockdown_2020`;
+  - `lockdown_2021`;
+  - phần còn lại của `school_closure_2020` (3/2 – 31/3 và 23/4 – 3/5/2020).
+
+  **Mốc so sánh:** mọi đoạn ngày liên tiếp cùng độ dài lịch, nằm trong cùng năm lịch, không chạm ngày đặc biệt hay ngày Covid nào, và có số ngày hợp lệ ≥ số ngày hợp lệ của đợt. Phần dư trung bình của mỗi đoạn tính trên các ngày hợp lệ. Báo tỷ lệ đoạn có phần dư thấp hơn đợt, và số đoạn. Đợt trường đóng cửa gồm hai đoạn rời nhau, nên mốc so sánh dùng đoạn liền dài bằng tổng số ngày lịch của đợt (69 ngày).
+
+  **Cách đọc (chốt trước):**
+  - tỷ lệ < 2,5 % → "phương pháp thấy được mức giảm cỡ giãn cách";
+  - 2,5–97,5 % → "không phân biệt được với dao động thường, dù hoạt động giảm mạnh";
+  - > 97,5 % → "cao bất thường".
+
+  Mỗi đợt chỉ có một lần, ở một trạm, nên đây là mô tả. Nếu kết quả là "không phân biệt được" thì cách đọc "Tết không phát hiện được" của Q4M và DW càng phải nói rõ: phương pháp không thấy cả mức giảm cỡ giãn cách.
+- **Vì sao CV3 không dùng ghép như Q4M:** cửa sổ ±6 tuần của giãn cách 2020 nằm gần trọn trong thời gian trường đóng cửa; đợt 2021 dài 59 ngày, nên cửa sổ ±6 tuần không đủ ngày đối chứng cùng mùa.
+- **Giới hạn ghi sẵn:** chỉ một trạm. Mức giảm hoạt động thật trong từng đợt không đo được ở trạm này, vì Đại sứ quán không đo NO₂. Kỳ Tết 2020 (21–29/1) rơi đúng lúc ca nhiễm đầu tiên ở Việt Nam (23/1). Ngày tháng lấy từ báo chí dẫn văn bản, chưa đối chiếu văn bản gốc.
+- **Lưu:** `reports/covid_check.md`, `reports/covid_check/{q4m,q4m_years,dw_scores,dw_tests,tet_residuals,periods}.csv`. Lệnh `aqp analysis covid-check`.
+
+**Nhóm trạm thay đổi theo thời gian: Q1, Q6 trên panel cố định và trên giá trị đã khử hiệu ứng trạm ("FP") — cách tính (ghi 2026-12-03, trước khi tính).**
+
+⚠️ Làm **sau** mọi kết quả, như sensitivity bổ sung cho Q1 và Q6 (tiêu chí 1.6.2). Không đổi phán quyết đã đăng ký và không vào `all_tests`. Chỉ áp dụng cho mạng Hà Nội; Đại sứ quán là một trạm nên không có vấn đề này.
+
+*Đã thấy khi quyết định:* mọi kết quả Q1–Q6, gồm phương án core của Q1, Q6; **số** ngày hợp lệ theo trạm × tháng của giai đoạn chính (chỉ cờ "có giá trị"). Trong số đó: không trạm nào có ≥ 14 ngày hợp lệ ở **mọi** tháng; 8 trạm core có đủ cả 8 trạm chỉ trên 129 ngày và không có ngày nào trong 8/2024; có ≥ 6/8 trạm trên 269 ngày, tháng ít nhất là 2/2024 (5 ngày). *Chưa tính:* giá trị PM2.5 nào theo các cách dưới đây.
+
+- **Vấn đề:** giá trị thành phố (quy tắc Y1) là trung vị của các trạm có số liệu hôm đó. Nhóm trạm đổi theo tháng (data card mục 5), nên một phần chênh lệch giữa các mùa có thể chỉ do đổi trạm. Phương án core đã giữ nhóm trạm ổn định hơn, nhưng vẫn không cố định.
+- **Định nghĩa core (đã có từ 2026-11-26, `profiling/capture.py`):** trạm hoạt động ≥ 300 ngày trong giai đoạn chính (từ giờ hợp lệ đầu tới giờ hợp lệ cuối) và có ≥ 70 % số giờ của cả giai đoạn là giờ dùng được. Hiện có 8 trạm PM2.5: 2161290, 2161292, 2161305, 2161309, 2161311, 2161312, 2161320, 2161323.
+- **(P1) Panel cố định:** chỉ 8 trạm core. Giá trị thành phố là trung vị của chúng, và chỉ tính vào những ngày có ≥ 6/8 trạm. Mức 6/8 chọn theo số ngày ở trên: 8/8 làm mất cả tháng 8.
+- **(P2) Khử hiệu ứng trạm, mọi trạm:** khớp ln PM2.5 ngày = a(trạm) + b(ngày) (least squares, lặp tới hội tụ) trên mọi trạm-ngày hợp lệ của giai đoạn chính. Chuẩn hóa để trung bình các a(trạm) bằng 0, không trọng số. Giá trị đã khử = PM2.5 × exp(−a(trạm)). Giá trị thành phố = trung vị của các giá trị đã khử, với ≥ 3 trạm như Y1. **Không** chia cho trung vị của chính trạm đó, vì trạm chỉ hoạt động vào mùa đông sẽ có trung vị cao do mùa, không phải do vị trí; mô hình hai chiều tách được điều này nhờ các ngày nhiều trạm cùng đo.
+- **(P3)** P2 nhưng chỉ trên các ngày của P1.
+- **Phép tính:** đúng các kiểm định đã đăng ký, cùng code:
+  - Q1: mùa đông − mùa hè (S) và ngày thường − cuối tuần (D);
+  - Q6: tỷ lệ ngày vượt AQG; mùa đông trừ từng mùa khác, ở AQG và ở 50 µg/m³.
+
+  CI như cũ (block bootstrap 7 ngày lịch). Hiệu ứng trạm **không** khớp lại trong mỗi lần lặp, nên CI không gồm độ bất định của a(trạm). Ngưỡng Q6 so trên giá trị đã khử, tức mức của một trạm "trung bình" về vị trí.
+- **Cách đọc (chốt trước):** với từng kiểm định, so P1, P2, P3 với phương án chính:
+  - cùng dấu và cùng nhãn → "không phụ thuộc nhóm trạm";
+  - cùng dấu nhưng khác nhãn → "chiều giữ, độ chắc đổi";
+  - khác dấu → "phụ thuộc nhóm trạm".
+
+  Báo số ngày có giá trị theo mùa của từng phương án.
+- **Lưu:** `reports/panel_check.md`, `reports/panel_check/{tests,station_effects,days}.csv`. Lệnh `aqp analysis panel-check`.
+
+**Thời tiết nhiều biến cùng lúc ("MV") — cách tính (ghi 2026-12-03, trước khi tính).**
+
+⚠️ Phân tích **mô tả làm sau** mọi kết quả, bổ sung cho Q2. Không có phán quyết, không đổi phán quyết của Q2, không vào `all_tests`.
+
+*Đã thấy khi quyết định:* mọi kết quả Q1–Q6, DW, DW-E (gồm permutation importance của từng biến thời tiết), Q2 (gồm pollution rose 8 hướng × mùa và phương sai giải thích được bởi nhóm thời tiết); câu trong bản nháp báo cáo, dẫn GAINS: "khoảng 1/3 PM2.5 ở Hà Nội đến từ nguồn tại chỗ". *Chưa tính:* tương quan giữa các biến thời tiết, hồi quy nhiều biến, độ dốc theo thông gió.
+
+- **Đơn vị:** một ngày của thành phố, như Q2: PM2.5 theo quy tắc Y1 (mạng Hà Nội là kết quả chính, Đại sứ quán để lặp lại), giai đoạn chính, thời tiết của ô ERA5 trung tâm. **Thông gió** V = tốc độ gió trung bình ngày × độ cao lớp biên 9–17 giờ (m²/s). Điểm cháy: `fires_up_day` (đầu gió, hai vùng Q3); ngày `fire_missing` bỏ khỏi phép tính có biến cháy.
+- **(V1) Ma trận Spearman** giữa ln PM2.5, gió, lớp biên, V, mưa, `wind_steadiness`, ln(1 + điểm cháy), cho cả năm và từng mùa. Chỉ mô tả.
+- **(V2) Độ dốc theo thông gió (mô hình hộp).** Trong mỗi mùa, khớp OLS ln PM2.5 = α + β·ln V. Giả định mô hình hộp: C = C_nền + Q/V, với C_nền và Q không đổi trong mùa. Khi đó −β = phần do nguồn tại chỗ trong nồng độ, tại mức trung bình. CI 95 % bằng block bootstrap vòng 7 ngày, lấy lại trong từng đoạn lịch liền nhau của mùa, 2.000 lần, khớp lại mỗi lần. **Cách đọc** (so với 1/3 của GAINS, chỉ mô tả):
+  - CI của −β chứa 1/3 → "khớp";
+  - CI nằm hẳn trên 1/3 → "cao hơn";
+  - CI nằm hẳn dưới 1/3 → "thấp hơn".
+
+  Báo kèm số ngày và R² của từng mùa.
+- **(V3) Hồi quy nhiều biến:** ln PM2.5 = mùa + ln gió + ln lớp biên + mưa ≥ 1 mm + ln(1 + điểm cháy) + hướng gió 4 góc (gốc NE). Báo:
+  - hệ số; với biến log, đổi sang % khi biến tăng gấp đôi;
+  - CI bằng block bootstrap 7 ngày trên cả lịch, khớp lại mỗi lần;
+  - R²;
+  - **VIF** của từng biến (biến giả của mùa và hướng tính riêng từng cột). VIF > 5 được ghi là "đa cộng tuyến đáng kể".
+
+  Hệ số là **gắn với khi giữ các biến khác cố định**, không phải nhân quả. Bản thứ hai: thay ln gió + ln lớp biên bằng ln V.
+- **PM2.5 theo hướng gió:** đã có ở Q2 (pollution rose 8 hướng × mùa, `reports/q2/rose.csv`), nên không tính lại; hướng gió chỉ vào V3 như biến kiểm soát.
+- **Giới hạn ghi sẵn:**
+  - V2 bỏ qua việc thời tiết tù đọng trên cả vùng cũng làm tăng phần lan truyền, và việc hạt thứ cấp hình thành nhanh hơn khi tù đọng. Vì vậy −β gộp cả phần không tại chỗ nhưng cũng tăng khi thông gió kém; đây chỉ là một gần đúng thô.
+  - Thời tiết lấy từ một ô ERA5.
+  - Các ngày liền nhau không độc lập.
+- **Lưu:** `reports/multivariate.md`, `reports/multivariate/{spearman,ventilation,regression,vif}.csv`. Lệnh `aqp analysis multivariate`.
+
+**Xác suất vượt ngưỡng theo kiểu thời tiết, làm cơ sở cảnh báo ("EX") — cách tính (ghi 2026-12-03, trước khi tính).**
+
+⚠️ Mô tả, làm **sau** mọi kết quả. Không có phán quyết, không vào `all_tests`.
+
+*Đã thấy khi quyết định:* mọi kết quả, gồm bảng tổ hợp mùa × gió × mưa × lớp biên của Q2 (số ngày và **trung vị** PM2.5), MV, Q6 theo mùa. *Chưa tính:* tỷ lệ vượt ngưỡng theo nhóm thời tiết, và mọi số của năm cũ ở Đại sứ quán theo nhóm thời tiết.
+
+- **Đơn vị:** một ngày của thành phố như Q6 (quy tắc Y1; mạng Hà Nội là kết quả chính, Đại sứ quán để lặp lại), giai đoạn chính. Nhóm thời tiết `wind_m2`, `blh_m2` (2 mức theo trung vị của mùa, mục 2.3) và `rain_1mm`.
+- **Bảng chính:** mùa × gió (2) × lớp biên (2):
+  - số ngày;
+  - tỷ lệ ngày > 50 µg/m³ (QCVN 05:2023 trong giai đoạn chính, cũng là WHO IT-2) và > 75 µg/m³ (IT-1);
+  - **tỷ số** = tỷ lệ của ô / tỷ lệ của cả mùa.
+
+  CI 95 % của tỷ lệ > 50: block bootstrap 7 ngày lịch, lấy lại trong từng đoạn lịch liền nhau của mùa, 2.000 lần. Ô có dưới 10 ngày không ghi tỷ lệ. **Bảng phụ:** thêm mưa (mùa × gió × lớp biên × mưa), cùng quy tắc.
+- **Kiểm trên năm khác (chỉ Đại sứ quán):** cùng bảng trên các ngày của Đại sứ quán **ngoài** giai đoạn chính (2016 – 1/2024 và 2/2025 – 4/2025, `data/extension/` và khung nghiên cứu). Ngưỡng nhóm giữ nguyên số của giai đoạn chính, như Q4M. So tỷ lệ > 50 của từng ô giữa giai đoạn chính và năm khác, trên các ô đủ ≥ 10 ngày ở cả hai: tương quan Spearman ρ và chênh lệch trung bình. **Cách đọc (chốt trước):** ρ ≥ 0,7 → "thứ tự các ô giữ được qua các năm, dùng được làm cơ sở cảnh báo"; ρ < 0,7 → "không ổn định qua các năm".
+- **Giới hạn ghi sẵn:**
+  - Nhóm thời tiết ở đây là thời tiết **đã đo** của ngày đó. Để cảnh báo trước thì phải dùng dự báo thời tiết, và sai số của dự báo không có trong bảng này.
+  - Thời tiết lấy từ một ô ERA5.
+  - Một năm cho mạng Hà Nội.
+- **Lưu:** `reports/exceedance_weather.md`, `reports/exceedance_weather/{cells,cells_rain,other_years,stability}.csv`. Lệnh `aqp analysis exceedance-weather`.
+
+**Mô tả bổ sung: phân bố, Bland–Altman giữa hai nguồn, xu hướng ở Đại sứ quán ("DS") — cách tính (ghi 2026-12-03, trước khi tính).**
+
+⚠️ Mô tả, làm **sau** mọi kết quả. Không có phán quyết, không vào `all_tests`. Chu kỳ ngày có CI và trung vị theo thứ **đã có** ở Q1 phần hai (`reports/q1/diurnal_ci.csv`, `by_weekday.csv`, hình `q1_diurnal.png`, `q1_weekday.png`), nên không tính lại.
+
+*Đã thấy khi quyết định:* mọi kết quả, gồm calendar heatmap 11/2022–10/2026, tỷ lệ theo giờ giữa từng trạm mạng và Đại sứ quán (`reports/cross_source.csv`, trung vị khoảng 0,77), số ngày hợp lệ theo năm của Đại sứ quán (2016–2025, ít nhất 2022: 127 ngày). *Chưa tính:* phân bố giá trị ngày, so hai nguồn theo ngày của thành phố, mọi tổng hợp PM2.5 theo năm hoặc theo tháng của 2016–2023.
+
+- **(S1) Phân bố:** giá trị ngày của thành phố (Y1), giai đoạn chính, từng nguồn: các phân vị 5/25/50/75/95 %, trung bình, độ lệch (skewness) trên thang gốc và thang ln, số ngày theo các bậc WHO 24 giờ. Histogram trên thang ln.
+- **(S2) Bland–Altman:** những ngày của giai đoạn chính có giá trị ở cả hai nguồn. Vì chênh lệch tỷ lệ với mức nồng độ (tỷ số khoảng 0,77), phép so chính làm trên **thang log**:
+  - d = ln(mạng) − ln(Đại sứ quán), m = trung bình của hai ln;
+  - độ lệch = trung bình d; giới hạn đồng thuận = trung bình d ± 1,96 × độ lệch chuẩn của d; đổi ra tỷ số mạng / Đại sứ quán;
+  - độ lệch theo mức nồng độ: độ dốc OLS của d theo m.
+
+  CI 95 % của độ lệch và của độ dốc bằng block bootstrap 7 ngày lịch. Bản phụ trên thang µg/m³. Có hình.
+- **(S3) Xu hướng đã khử mùa, chỉ trạm Đại sứ quán, 2016-01 – 2025-04:**
+  - tháng được dùng khi có ≥ 15 ngày hợp lệ; y = ln(trung vị ngày của tháng);
+  - khử mùa: trừ trung bình y của cùng tháng lịch qua các năm;
+  - độ dốc Theil–Sen theo thời gian (năm), báo là % mỗi năm;
+  - CI 95 % bằng block bootstrap vòng trên chuỗi tháng, khối 12 tháng, 2.000 lần, seed cố định;
+  - kèm trung vị theo năm (chỉ năm có ≥ 6 tháng được dùng) và hình.
+
+  **Đây là đổi phạm vi so với mục 1.4** ("xu hướng nhiều năm" đã ghi ngoài phạm vi vì dữ liệu không liên tục giữa các nguồn). Ở đây chỉ dùng **một trạm** nên không nối chuỗi giữa nguồn; kết quả chỉ mô tả, ghi rõ chỉ một trạm. Không khử thời tiết: mô hình DW có biến xu hướng, nên phần dư của nó không dùng được để tìm xu hướng.
+- **Giới hạn ghi sẵn:** QC dữ liệu cũ yếu hơn (data card 5.26); năm 2022 thiếu nhiều; khối bootstrap vòng nối cuối chuỗi với đầu chuỗi.
+- **Lưu:** `reports/descriptive.md`, `reports/descriptive/{distribution,who_bins,bland_altman,trend_months,trend,trend_years}.csv`, `reports/figures/descriptive_{histogram,bland_altman,trend}.png`. Lệnh `aqp analysis descriptive`.
+
+**Ngày thiếu và tỷ lệ vượt ngưỡng của Q6: trọng số lịch, hiệu chỉnh theo thời tiết, cận ("MB") — cách tính (ghi 2026-12-04, trước khi tính).**
+
+⚠️ Sensitivity **làm sau** mọi kết quả, cho Q6. Không đổi phán quyết đã đăng ký, không vào `all_tests`.
+
+*Đã thấy khi quyết định:* mọi kết quả Q6 (tỷ lệ theo mùa và theo tháng, số ngày có và thiếu); kiểm ngày cả mạng mất dữ liệu E3 (45 ngày; gió yếu hơn rõ, CI −0,62 đến −0,07 m/s; PM2.5 Đại sứ quán không lệch, +4,0, CI −11,1 đến +10,5); kiểm chỗ trống theo trạm ("không kết luận được"). *Chưa tính:* các tỷ lệ dưới đây.
+
+- **Vì sao cần:** tỷ lệ của Q6 lấy trên ngày có giá trị. Ngày thiếu phân bố không đều theo tháng (ví dụ 2–3/2024), và theo E3 thì rơi vào ngày gió yếu hơn, tức kiểu thời tiết bẩn hơn. Như vậy dữ liệu khuyết **không** hoàn toàn ngẫu nhiên (không MCAR), và tỷ lệ chưa hiệu chỉnh có thể thấp hơn thực tế.
+- **Ngưỡng:** AQG 15 và 50 µg/m³ (như Q6). Đơn vị và nguồn như Q6 (Y1; mạng Hà Nội chính, Đại sứ quán lặp lại), giai đoạn chính (366 ngày lịch).
+- **(B1) Trọng số lịch:** tỷ lệ của từng tháng tính trên ngày có giá trị; tỷ lệ cả năm (hoặc cả mùa) = trung bình các tháng, mỗi tháng trọng số bằng số ngày lịch. Tháng có dưới 5 ngày có giá trị không có tỷ lệ riêng và lấy tỷ lệ của mùa chứa nó (ghi tên tháng).
+- **(B2) Hiệu chỉnh theo thời tiết (giả định MAR theo thời tiết):** trong mỗi mùa, ô = gió (2) × lớp biên (2), theo mục 2.3; mọi ngày lịch đều có thời tiết. Tỷ lệ của mùa = Σ (tỷ lệ của ô × số ngày lịch của ô) / số ngày lịch của mùa. Ô có dưới 3 ngày có giá trị lấy tỷ lệ của mùa. Cả năm = trung bình các mùa, trọng số số ngày lịch. Giả định: trong cùng mùa và cùng ô thời tiết, ngày thiếu giống ngày có.
+- **(B3) Cận không cần giả định:** cận dưới = số ngày vượt / số ngày lịch (mọi ngày thiếu coi như không vượt); cận trên = (số ngày vượt + số ngày thiếu) / số ngày lịch. Làm cho cả năm và từng mùa.
+- **CI** của B1, B2: block bootstrap 7 ngày lịch, lấy lại trong từng đoạn lịch liền nhau của mùa, 2.000 lần.
+- **Cách đọc (chốt trước):**
+  - nếu **cận dưới** của tỷ lệ cả năm ở AQG ≥ 50 % → "kết luận đa số ngày vượt AQG không phụ thuộc vào ngày thiếu";
+  - nếu không, ghi khoảng cận.
+
+  Với B1, B2: báo chênh lệch so với tỷ lệ của Q6 (điểm %).
+- **Lưu:** `reports/missing_bounds.md`, `reports/missing_bounds/{shares,months}.csv`. Lệnh `aqp analysis missing-bounds`.
+
+**Sáu ngày sạch đơn lẻ ở Đại sứ quán so với CAMS EAC4 ("CK"), và số trước/sau Q11 — cách tính (ghi 2026-12-04, trước khi tải hay xem số CAMS nào của các ngày này).**
+
+⚠️ Kiểm tra dữ liệu **làm sau** mọi kết quả. **Không đổi quy tắc QC nào** dù kết quả ra sao; chỉ báo cáo.
+
+*Đã thấy khi quyết định:* 10 ngày sai nhiều nhất của DW-E sau Q11 (`reports/deweathering_eval/largest_errors.csv`), trong đó có 6 ngày sạch đơn lẻ (6–10 µg/m³): 6/7, 14/7, 24/8, 17/10, 18/10/2017 và 9/1/2019; cách đối chiếu EAC4 đã dùng cho Q11 (data card 5.29). *Chưa xem:* CAMS của các cửa sổ quanh 6 ngày này.
+
+- **Dữ liệu:** CAMS reanalysis EAC4 (ADS), PM2.5 bề mặt, 3 giờ, ô lưới gần trạm nhất, như data card 5.29. Tải về `data/raw/cams_eac4/` qua lệnh `aqp ingest cams-eac4`. Ngày của EAC4 = trung bình các giá trị 3 giờ có ngày giờ Việt Nam là ngày đó (đủ 8 giá trị).
+- **Cửa sổ:** mỗi ngày ± 21 ngày. Tỷ số r = trung bình ngày đo ở trạm / EAC4 ngày. Mốc là r của các ngày hợp lệ khác của trạm trong cửa sổ, bỏ 6 ngày này và các ngày Q11 `invalid`.
+- **Thống kê cho từng ngày:**
+  - **R** = r / trung vị r của mốc;
+  - thứ hạng (tỷ lệ ngày mốc có r thấp hơn);
+  - **E** = EAC4 của ngày / trung vị EAC4 các ngày mốc. E cho biết bản thân nguồn độc lập có thấy ngày sạch không.
+- **Cách đọc (chốt trước), theo các ca Q11 (thấp hơn thường lệ 5–20 lần):**
+  - R ≤ 0,2 và thấp nhất cửa sổ → "giống ca lỗi của Q11";
+  - 0,2 < R ≤ 0,5 → "thấp bất thường, chưa rõ";
+  - R > 0,5 → "khớp với CAMS, nhiều khả năng là ngày sạch thật".
+
+  Báo kèm E và lượng mưa.
+- **Số trước và sau Q11:** bảng đối chiếu mọi dòng của `reports/all_tests.csv` và các số của DW, DW-E, Q4M trước Q11 (bản lưu lúc chạy lại sau Q11) và sau Q11. Không tính gì mới.
+- **Lưu:** `reports/clean_days_check.md`, `reports/clean_days_check/{days,before_after_q11}.csv`. Lệnh `aqp analysis clean-days-check`.
+
 ### 2.2 Độ bất định và kiểm định
 
 - **Block bootstrap**, khối 7 ngày, 2.000 lần lặp: dữ liệu theo giờ tự tương quan mạnh, nên bootstrap từng giờ sẽ cho CI quá hẹp.
@@ -411,3 +593,17 @@ Nếu bỏ deweathering thì phần ML chuyển thành: feature table + một ba
 | 2026-12-02 | **Q5, Q7 không làm** (mục 4, "Đã áp dụng"; mục 1.4): theo thứ tự ưu tiên đã đăng ký; ghi kèm số đếm cho thấy dữ liệu đủ và xác nhận chưa tính phép so nào của hai câu | Trước đây chỉ có thứ tự thu hẹp, chưa ghi đã áp dụng và vì sao |
 | 2026-12-02 | Sửa chữ cho khớp với cách tính "DW" đã chốt: dòng Deweathering ở mục 2.1 (đơn vị "Trạm-giờ" → trạm-ngày, một trạm, 2016 – 4/2025; vai trò thật: D1, D2, phần dư Tết chỉ khám phá, MC); mục 1.4 nói rõ "dự báo" là dự đoán giá trị tương lai, còn phần ML là dự đoán theo thời tiết đã đo để tách phần do thời tiết; mục 2.4 nêu bảng theo ngày. Không đổi phép tính nào | Dòng cũ viết trước khi chốt "DW", mâu thuẫn với khối "DW" và với mục 1.4 |
 | 2026-12-02 | **Thêm quy tắc QC Q11 sau khi đã thấy kết quả DW-E** (vòng ngược, không phải phép tính đăng ký trước): phân tích sai số E4 cho thấy 7/10 ngày sai nhiều nhất là ba chuỗi ngày 2–5 µg/m³ (data card 5.29); đối chiếu CAMS realtime và CAMS reanalysis EAC4 cho thấy không khí không sạch ở cả ba chuỗi. Q11 (`invalid`): ≥ 2 ngày liên tiếp có trung bình ngày ≤ 6 µg/m³ giữa các ngày ≥ 15 (trung vị ±7 ngày), từ 12 giờ dùng được; ngưỡng chọn theo ba ca đã biết, không có tập kiểm độc lập, chỉ kiểm được là không bắt giờ nào ở mạng Hà Nội. Chạy lại history-qc, history-features, qc, daily, features, features-daily, deweathering, deweathering-eval. **Số đổi** (2.198 → 2.191 ngày chấm): R²_cv M1 0,343 → 0,383, M2 0,487 → 0,537 (CI 0,487–0,581), Ridge 0,464 → 0,490; MAE M2 11,2 → 11,1 µg/m³; D1 0,343 → 0,383 và D2 0,144 → 0,154, vẫn supported. **Kết luận đổi:** M2 − Ridge +0,023 (CI −0,007 đến 0,051, không phân biệt được) → +0,047 (0,019 đến 0,075, boosting tốt hơn; sau tinh chỉnh +0,046); tinh chỉnh +0,007 → −0,001 (không giúp). Kết luận "boosting không hơn tuyến tính" của lần chạy trước là do các ngày lỗi. Tự tương quan phần dư 0,56 → 0,53; 10 ngày sai nhiều nhất không còn là chuỗi gần 0 (còn các ngày sạch đơn lẻ có mưa và vài ngày bẩn bị đoán thấp). Q1–Q6, Q4M, all-tests, synthesis, method-check chạy lại trên bảng mới: không phán quyết và không trạng thái FDR nào đổi; Q4M hiệu ứng chính +4,4 % với CI −17,8…28,9 → −16,6…25,2 (mức giảm nhỏ nhất phát hiện được 19,0 → 16,6 %) | Kết quả: `reports/deweathering.md`, `reports/deweathering_eval.md`, `reports/qc/` |
+| 2026-12-03 | **Đăng ký hai kiểm tra làm sau mọi kết quả** (mục 2.1), trước khi tính: **"AC"**, kiểm xem NO₂ và CO có giảm trong các đợt của Q4 không (cùng thủ tục ghép, cùng panel); **"CV"**, ngày giãn cách và ngày trường đóng cửa vì Covid-19 (`data/external/covid_periods.csv`), dùng cho Q4M (CV1) và DW (CV2) như ngày đặc biệt, và dùng giãn cách làm đối chứng dương cho phần dư của DW (CV3). Không phán quyết nào đổi; không dòng nào vào `all_tests` | Q4 chưa kiểm được hoạt động có giảm thật không; sau Tết 2020 trường đóng cửa, nên ngày đối chứng của Q4M năm 2020 và các ngày giãn cách trong tập học của DW không phải ngày bình thường. *Đã thấy:* mọi kết quả; số trạm và số giờ khí; số ngày hợp lệ của Đại sứ quán trong các đợt Covid |
+| 2026-12-03 | Chạy `aqp analysis activity-check` và `aqp analysis covid-check` với cách tính "AC", "CV" (mục 2.1); không đổi gì sau khi thấy kết quả. **AC** (mạng Hà Nội, phương án chính): Tết 2025 NO₂ −11,4 % (CI −31,2 đến +40,2, không thấy giảm), CO −35,2 % (−51,3 đến −16,2, giảm đo được); lễ 30/4/2024 NO₂ −10,3 % (−31,8 đến +23,8), CO +47,7 % (+5,5 đến +106,6, tăng); cuối tuần NO₂ −2,4 % (−7,1 đến +4,1), CO −9,0 % (−15,5 đến −1,5, giảm đo được). **CV1:** thêm ngày Covid thì 2020 không còn đạt T3 (4 ngày đối chứng sau Tết), các năm còn lại cho đúng sensitivity (b): +4,5 % (−18,8 đến +27,4). **CV2:** 2.059 ngày chấm; R²_cv M1 0,395, M2 0,542 (CI 0,491–0,586); D1, D2 vẫn supported; phần dư Tết trung bình −13,5 %. **CV3:** giãn cách 2021 −25,7 % (0/44 đoạn thường thấp hơn, thấy được); giãn cách 2020 −4,3 % (31 % đoạn thấp hơn, không phân biệt được); phần còn lại của thời gian trường đóng cửa 2020 +2,9 % (86 %) | Kết quả: `reports/activity_check.md`, `reports/covid_check.md` |
+| 2026-12-03 | **Đăng ký "FP"** (mục 2.1), trước khi tính: Q1 (S, D) và Q6 (tỷ lệ vượt AQG, mùa đông so với mùa khác) trên panel 8 trạm core với ≥ 6/8 trạm mỗi ngày (P1), trên giá trị đã khử hiệu ứng trạm bằng mô hình hai chiều trạm + ngày (P2), và cả hai (P3); ghi định nghĩa core. Sensitivity, không đổi phán quyết | Giá trị thành phố là trung vị của nhóm trạm đổi theo tháng. *Đã thấy:* mọi kết quả; số ngày hợp lệ theo trạm × tháng |
+| 2026-12-03 | Chạy `aqp analysis panel-check` với cách tính "FP" (mục 2.1); không đổi gì sau khi thấy kết quả. Dòng `main` khớp từng số với Q1, Q6 đã đăng ký. **Q1 mùa đông − mùa hè:** main +44,2 µg/m³; P1 +46,9 (30,5–65,9); P2 +45,5; P3 +47,7. **Ngày thường − cuối tuần:** −3,2; −0,3; −2,6; −1,1, mọi CI chứa 0. **Q6 tỷ lệ vượt AQG:** 77,9 %; 79,6 %; 77,3 %; 76,6 %. **Mùa đông − mùa khác ở AQG:** mùa hè và mùa thu `supported` ở mọi phương án; mùa xuân −3,5 điểm ở main, 0,0 ở P1 (cả hai mùa 100 %), −2,3 ở P2, +3,4 ở P3, đều `not supported`. **Ở 50 µg/m³ (kết quả phụ):** mọi phương án `supported`, trừ mùa đông − mùa xuân ở P2 (+26,2; −2,8 đến 49,3). Tức chiều giữ nhưng không còn chắc, nên phán quyết phụ của P2 là `not supported` | Kết quả: `reports/panel_check.md` |
+| 2026-12-03 | **Đăng ký "MV"** (mục 2.1), trước khi tính: ma trận Spearman giữa các biến thời tiết và cháy; độ dốc ln PM2.5 theo ln(gió × lớp biên) trong từng mùa (mô hình hộp, so với 1/3 của GAINS); hồi quy nhiều biến kèm VIF. Mô tả, không phán quyết | Q2 chia nhóm từng biến, chưa xét các biến cùng lúc. *Đã thấy:* mọi kết quả, gồm pollution rose của Q2 |
+| 2026-12-03 | Chạy `aqp analysis multivariate` với cách tính "MV" (mục 2.1); không đổi phép tính nào sau khi thấy kết quả. **V2** (mạng Hà Nội; −β theo mùa, CI): đông 0,14 (−0,19 đến 0,46), xuân 0,19 (−0,03 đến 0,40), hè 0,08 (−0,11 đến 0,25), thu 0,35 (0,12 đến 0,54); R² 0,01–0,12; "khớp 1/3" trừ mùa hè ("thấp hơn"). Đại sứ quán 0,07–0,23. **V3** (mạng Hà Nội, R² 0,70, 303 ngày): gió gấp đôi −41,9 % (−47,8 đến −34,6); lớp biên gấp đôi +26,3 % (+7,7 đến +47,4); ngày mưa −18,3 %; điểm cháy +2,4 % (−0,1 đến +4,8); hướng gió đều có CI chứa 0. Mọi VIF ≤ 2,4. Bản có ln V: −19,2 % mỗi lần V gấp đôi, tức −β ≈ 0,31 (0,21–0,41); Đại sứ quán 0,25 (0,15–0,35). **Ghi sau khi thấy kết quả (không phải phép tính đăng ký):** −β theo mùa nhỏ hơn hẳn bản nhiều biến. Lớp biên thấp đi cùng ngày mưa (Spearman −0,57), mà ngày mưa thì sạch, nên độ dốc một biến bị kéo về 0. Hệ số dương của lớp biên ban ngày khi đã giữ gió và mưa cố định được ghi như dữ kiện, không giải thích thêm | Kết quả: `reports/multivariate.md` |
+| 2026-12-03 | **Đăng ký "EX"** (mục 2.1), trước khi tính: tỷ lệ ngày > 50 và > 75 µg/m³ theo mùa × gió × lớp biên (thêm mưa ở bảng phụ), kèm CI và tỷ số so với cả mùa; kiểm thứ tự các ô trên các năm khác của Đại sứ quán (ρ ≥ 0,7). Mô tả, làm cơ sở cho khuyến nghị cảnh báo | Khuyến nghị trong báo cáo chưa dựa trên số. *Đã thấy:* mọi kết quả, gồm trung vị theo tổ hợp thời tiết của Q2 |
+| 2026-12-03 | Chạy `aqp analysis exceedance-weather` với cách tính "EX" (mục 2.1); không đổi phép tính nào sau khi thấy kết quả. Mạng Hà Nội, % ngày > 50 µg/m³ (gió/lớp biên, 1 = ≤ trung vị): **mùa đông** gió yếu + lớp biên cao 84 % (CI 60–100, 25 ngày), gió yếu + lớp biên thấp 50 %, gió mạnh 4–21 %; **mùa thu** gió yếu 25 %, gió mạnh 0–3 %; **mùa xuân** ≤ 14 %; **mùa hè** 0 % ở mọi ô. Đại sứ quán cùng thứ tự. **Năm khác** của Đại sứ quán (2016 – 1/2024, 2/2025 – 4/2025): ρ = 0,92 trên 15 ô → "thứ tự các ô giữ được qua các năm"; chênh lệch trung bình −3,9 điểm %. Mùa đông, gió yếu: 71 % (lớp biên thấp) và 86 % (lớp biên cao) | Kết quả: `reports/exceedance_weather.md` |
+| 2026-12-03 | **Đăng ký "DS"** (mục 2.1), trước khi tính: phân bố giá trị ngày, Bland–Altman trên thang log giữa mạng Hà Nội và Đại sứ quán, xu hướng đã khử mùa ở Đại sứ quán 2016–2025 (Theil–Sen, CI khối 12 tháng). **Đổi phạm vi mục 1.4:** xu hướng nhiều năm được làm, nhưng chỉ trên một trạm và chỉ mô tả | Phần mô tả của báo cáo còn thiếu. *Đã thấy:* mọi kết quả, tỷ số theo giờ giữa hai nguồn, số ngày theo năm |
+| 2026-12-04 | Chạy `aqp analysis descriptive` với cách tính "DS" (mục 2.1); sau khi thấy kết quả chỉ sửa nhãn trục của hình (số thường thay cho dạng lũy thừa, hai histogram dùng chung trục tung), không đổi phép tính nào. **S1:** trung vị ngày mạng Hà Nội 27,8 µg/m³ (5–95 %: 10,1–78,8; 321 ngày), Đại sứ quán 40,9 (20,1–99,3; 301 ngày); độ lệch trên thang ln gần 0 (0,13; 0,24). **S2** (272 ngày có cả hai nguồn): tỷ số mạng / Đại sứ quán 0,62 (CI 0,59–0,65), giới hạn đồng thuận 0,42–0,91; độ dốc theo mức trên thang log +0,15 (0,09–0,20), tức tỷ số tiến gần 1 hơn khi ô nhiễm cao. **S3** (Đại sứ quán, 84/112 tháng): −0,7 %/năm (CI −4,7 đến +3,1), không thấy xu hướng; trung vị năm 30,5–43,5 µg/m³ | Kết quả: `reports/descriptive.md` |
+| 2026-12-04 | **Đăng ký "MB"** (mục 2.1), trước khi tính: tỷ lệ vượt AQG và 50 µg/m³ của Q6 với trọng số số ngày lịch theo tháng (B1), hiệu chỉnh theo thời tiết trong mùa với giả định MAR (B2), và cận không cần giả định (B3); cách đọc theo cận dưới của tỷ lệ cả năm | Tỷ lệ của Q6 lấy trên ngày có giá trị; ngày thiếu không đều theo tháng và rơi vào ngày gió yếu (E3), nên dữ liệu khuyết không MCAR. *Đã thấy:* mọi kết quả Q6, E3, kiểm chỗ trống theo trạm |
+| 2026-12-04 | Chạy `aqp analysis missing-bounds` với cách tính "MB" (mục 2.1); không đổi gì sau khi thấy kết quả. Mạng Hà Nội, cả năm, AQG: Q6 77,9 %; trọng số lịch 77,7 % (CI 72,6–82,0); theo thời tiết 78,2 % (72,4–84,1); cận 68,3–80,6 % → "kết luận đa số ngày vượt AQG không phụ thuộc vào ngày thiếu". Ở 50 µg/m³: 15,6 %; 14,6 %; 14,6 %; cận 13,7–26,0 %. Đại sứ quán, AQG: 99,3 % (cận 81,7–99,5); 50 µg/m³: 33,2 % (cận 27,3–45,1). Mọi hiệu chỉnh đổi tỷ lệ cả năm ≤ 1 điểm %; theo mùa, lớn nhất là mùa đông của Đại sứ quán ở 50 µg/m³ (50,0 → 55,1 theo trọng số lịch). Không tháng nào dưới 5 ngày có giá trị | Kết quả: `reports/missing_bounds.md` |
+| 2026-12-04 | **Đăng ký "CK"** (mục 2.1), trước khi tải CAMS của các ngày này: so 6 ngày sạch đơn lẻ của Đại sứ quán (2017, 1/2019) với CAMS EAC4 theo cách của data card 5.29, có cách đọc chốt trước; không đổi QC dù kết quả ra sao. Bảng số trước và sau Q11 | Bản nháp báo cáo ghi các ngày này "chưa kiểm". *Đã thấy:* 10 ngày sai nhiều nhất của DW-E, cách đối chiếu của Q11 |
+| 2026-12-04 | Tải CAMS EAC4 cho hai cửa sổ (`aqp ingest cams-eac4`: 6–11/2017, 12/2018–1/2019) và chạy `aqp analysis clean-days-check` với cách tính "CK" (mục 2.1). Sau lần chạy đầu sửa hai lỗi code trong bảng trước/sau Q11: NaN so với NaN bị đếm là "đổi" ở cột FDR và cột ước lượng. Phần so CAMS không đổi gì. **6 ngày** (R = tỷ số trạm/EAC4 so với trung vị cửa sổ; E = EAC4 so với trung vị cửa sổ): 6/7/2017 R 0,41 (E 1,30), 14/7 R 0,51 (E 1,17), 24/8 R 0,37 (E 0,84), 17/10 R 0,44 (E 0,43), 18/10 R 0,45 (E 0,50): bốn ngày "thấp bất thường, chưa rõ", 14/7 "khớp với CAMS". Năm ngày này đều có mưa 0,3–31,8 mm. **9/1/2019:** trạm 5,9 µg/m³, EAC4 100, R 0,19, thấp nhất cửa sổ, E 0,65 → "giống ca lỗi của Q11". Q11 không bắt vì chỉ là một ngày lẻ; theo đăng ký, **không đổi QC**. **Trước/sau Q11:** 56 dòng, 18 dòng đổi số (DW D1, D2 và mọi R²_cv; CI của Q4M và 9 phương án), 0 dòng đổi phán quyết, 0 dòng đổi trạng thái FDR | Kết quả: `reports/clean_days_check.md` |

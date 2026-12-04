@@ -1,0 +1,57 @@
+table,item,estimate_before,estimate_after,ci_before,ci_after,verdict_before,verdict_after,fdr_before,fdr_after,changed,verdict_changed,fdr_changed
+all_tests,DW D1_weather_beats_month_means us_embassy primary,0.3428,0.3833,0.279 … 0.4,0.323 … 0.438,supported,supported,True,True,True,False,False
+all_tests,DW D2_accumulation_and_inversion_help us_embassy primary,0.1441,0.1539,0.112 … 0.18,0.124 … 0.186,supported,supported,True,True,True,False,False
+all_tests,Q1 weekday_minus_weekend hanoi_network primary,-3.21,-3.21,-7.92 … 6.43,-7.92 … 6.43,not supported,not supported,False,False,False,False,False
+all_tests,Q1 weekday_minus_weekend us_embassy replication,2.79,2.79,-6.5 … 8.71,-6.5 … 8.71,not supported,not supported,False,False,False,False,False
+all_tests,Q1 winter_minus_summer hanoi_network primary,44.17,44.17,27.1 … 62.2,27.1 … 62.2,consistent,consistent,True,True,False,False,False
+all_tests,Q1 winter_minus_summer us_embassy replication,50.81,50.81,24.5 … 71.8,24.5 … 71.8,consistent,consistent,True,True,False,False,False
+all_tests,Q2 rain_1mm hanoi_network secondary,37.71,37.71,19.5 … 66.3,19.5 … 66.3,supported,supported,True,True,False,False,False
+all_tests,Q2 rain_1mm us_embassy replication,46.329,46.329,23.9 … 74.9,23.9 … 74.9,supported,supported,True,True,False,False,False
+all_tests,Q2 wind_blh_2groups hanoi_network primary,39.855,39.855,11.3 … 64,11.3 … 64,supported,supported,True,True,False,False,False
+all_tests,Q2 wind_blh_2groups us_embassy replication,32.127,32.127,6.47 … 49.2,6.47 … 49.2,supported,supported,True,True,False,False,False
+all_tests,Q3 fires north_mountains hanoi_network primary,0.1765,0.1765,-0.0108 … 0.38,-0.0108 … 0.38,not supported,not supported,False,False,False,False,False
+all_tests,Q3 fires north_mountains us_embassy replication,0.2888,0.2888,0.12 … 0.458,0.12 … 0.458,supported,supported,True,True,False,False,False
+all_tests,Q3 fires rrd hanoi_network primary,0.2273,0.2273,-0.00683 … 0.335,-0.00683 … 0.335,not supported,not supported,False,False,False,False,False
+all_tests,Q3 fires rrd us_embassy replication,0.1922,0.1922,-0.0152 … 0.334,-0.0152 … 0.334,not supported,not supported,False,False,False,False,False
+all_tests,Q3 fires rrd_june hanoi_network secondary,0.4872,0.4872,0 … 0.72,0 … 0.72,supported,supported,False,False,False,False,False
+all_tests,Q3 fires rrd_june us_embassy replication,0.4302,0.4302,-0.0516 … 0.639,-0.0516 … 0.639,not supported,not supported,False,False,False,False,False
+all_tests,Q4 a_decrease le_30_4_2024 hanoi_network secondary,19.7003,19.7003,-30.5 … 101,-30.5 … 101,not supported,not supported,False,False,False,False,False
+all_tests,Q4 a_decrease le_30_4_2024 us_embassy replication,39.5681,39.5681,-7.44 … 112,-7.44 … 112,not supported,not supported,False,False,False,False,False
+all_tests,Q4 a_decrease tet_2025 hanoi_network primary,7.0269,7.0269,-26.1 … 77.4,-26.1 … 77.4,not supported,not supported,False,False,False,False,False
+all_tests,Q4 a_decrease tet_2025 us_embassy replication,22.3854,22.3854,-13.7 … 70.9,-13.7 … 70.9,not supported,not supported,False,False,False,False,False
+all_tests,Q4 b_adjusted_smaller le_30_4_2024 hanoi_network secondary,-0.1236,-0.1236,-0.488 … 0.169,-0.488 … 0.169,not supported,not supported,False,False,False,False,False
+all_tests,Q4 b_adjusted_smaller le_30_4_2024 us_embassy replication,-0.2307,-0.2307,-0.654 … 0.159,-0.654 … 0.159,not supported,not supported,False,False,False,False,False
+all_tests,Q4 b_adjusted_smaller tet_2025 hanoi_network primary,0.469,0.469,0.207 … 0.701,0.207 … 0.701,supported,supported,True,True,False,False,False
+all_tests,Q4 b_adjusted_smaller tet_2025 us_embassy replication,0.4074,0.4074,0.0778 … 0.659,0.0778 … 0.659,supported,supported,True,True,False,False,False
+all_tests,Q4 c_dose_order tet > le > weekend hanoi_network secondary,,,nan … nan,nan … nan,inconsistent,inconsistent,False,False,False,False,False
+all_tests,Q4 c_dose_order tet > le > weekend us_embassy replication,,,nan … nan,nan … nan,inconsistent,inconsistent,False,False,False,False,False
+all_tests,Q4M diff (adjusted - raw) us_embassy secondary,0.1112,0.1112,-0.0432 … 0.284,-0.0415 … 0.285,not supported,not supported,False,False,True,False,False
+all_tests,Q4M effect us_embassy primary,4.4322,4.4322,-17.8 … 28.9,-16.6 … 25.2,not supported,not supported,False,False,True,False,False
+all_tests,Q6 majority_above_aqg 15 hanoi_network primary,27.882,27.882,19.1 … 35.8,19.1 … 35.8,consistent,consistent,True,True,False,False,False
+all_tests,Q6 majority_above_aqg 15 us_embassy replication,49.336,49.336,48.3 … 50,48.3 … 50,consistent,consistent,True,True,False,False,False
+all_tests,Q6 winter_minus_season 15 autumn hanoi_network primary,15.156,15.156,1.77 … 30.3,1.77 … 30.3,supported,supported,False,False,False,False,False
+all_tests,Q6 winter_minus_season 15 autumn us_embassy replication,1.282,1.282,0 … 4.35,0 … 4.35,not supported,not supported,False,False,False,False,False
+all_tests,Q6 winter_minus_season 15 spring hanoi_network primary,-3.448,-3.448,-8.05 … 0,-8.05 … 0,not supported,not supported,False,False,False,False,False
+all_tests,Q6 winter_minus_season 15 spring us_embassy replication,0.0,0.0,0 … 0,0 … 0,not supported,not supported,False,False,False,False,False
+all_tests,Q6 winter_minus_season 15 summer hanoi_network primary,47.532,47.532,30.4 … 64.6,30.4 … 64.6,supported,supported,True,True,False,False,False
+all_tests,Q6 winter_minus_season 15 summer us_embassy replication,1.042,1.042,0 … 3.49,0 … 3.49,not supported,not supported,False,False,False,False,False
+all_tests,Q6 winter_minus_season 50 autumn hanoi_network secondary,27.439,27.439,7.65 … 45.5,7.65 … 45.5,supported,supported,True,True,False,False,False
+all_tests,Q6 winter_minus_season 50 autumn us_embassy replication,-2.564,-2.564,-26 … 18.8,-26 … 18.8,not supported,not supported,False,False,False,False,False
+all_tests,Q6 winter_minus_season 50 spring hanoi_network secondary,31.534,31.534,9.28 … 50.6,9.28 … 50.6,supported,supported,True,True,False,False,False
+all_tests,Q6 winter_minus_season 50 spring us_embassy replication,12.295,12.295,-12.9 … 36.2,-12.9 … 36.2,not supported,not supported,False,False,False,False,False
+all_tests,Q6 winter_minus_season 50 summer hanoi_network secondary,40.23,40.23,22.6 … 57.5,22.6 … 57.5,supported,supported,True,True,False,False,False
+all_tests,Q6 winter_minus_season 50 summer us_embassy replication,46.875,46.875,31.4 … 59,31.4 … 59,supported,supported,True,True,False,False,False
+deweathering,R2_cv M1 (2198 -> 2191 days),0.3428,0.3833,0.279 … 0.4,0.323 … 0.438,,,,,True,False,False
+deweathering,R2_cv M2 (2198 -> 2191 days),0.4869,0.5372,0.418 … 0.544,0.487 … 0.581,,,,,True,False,False
+deweathering,R2_cv M2_without_accumulation (2198 -> 2191 days),0.4268,0.4608,0.362 … 0.482,0.403 … 0.509,,,,,True,False,False
+deweathering,R2_cv M2_without_inversion_proxies (2198 -> 2191 days),0.4578,0.5139,0.389 … 0.517,0.461 … 0.561,,,,,True,False,False
+deweathering,R2_cv ridge (2198 -> 2191 days),0.4636,0.4903,0.407 … 0.514,0.442 … 0.535,,,,,True,False,False
+q4m,Tết main,4.4322,4.4322,-17.8 … 28.9,-16.6 … 25.2,not supported,not supported,,,True,False,False
+q4m,Tết a_unseen_years,-1.713,-1.713,-28.4 … 37.1,-26.9 … 28.7,not supported,not supported,,,True,False,False
+q4m,Tết b_without_2020,4.4848,4.4848,-20.4 … 33.1,-18.8 … 27.4,not supported,not supported,,,True,False,False
+q4m,Tết c_without_2025,0.3715,0.3715,-23.5 … 30.1,-22.2 … 24.2,not supported,not supported,,,True,False,False
+q4m,Tết d_with_partial_years,3.2247,3.2247,-17.3 … 21.8,-16.8 … 20.4,not supported,not supported,,,True,False,False
+q4m,Tết e_window_21,1.9846,1.9846,-21.9 … 30.9,-19.4 … 24.5,not supported,not supported,,,True,False,False
+q4m,Tết f_no_fire_key,-3.4492,-3.4492,-24 … 18.7,-23.5 … 16.8,not supported,not supported,,,True,False,False
+q4m,Tết g_qc_ok,4.4759,4.4759,-17.7 … 29.4,-16.4 … 25.1,not supported,not supported,,,True,False,False
+q4m,Tết h_steady_wind,6.8758,6.8758,-16.3 … 33.4,-15.1 … 30.1,not supported,not supported,,,True,False,False

@@ -1,0 +1,13 @@
+source,band,days,share
+hanoi_network,≤ 15,71,22.1184
+hanoi_network,15–25,73,22.7414
+hanoi_network,"25–37,5",79,24.6106
+hanoi_network,"37,5–50",48,14.9533
+hanoi_network,50–75,31,9.6573
+hanoi_network,> 75,19,5.919
+us_embassy,≤ 15,2,0.6645
+us_embassy,15–25,52,17.2757
+us_embassy,"25–37,5",73,24.2525
+us_embassy,"37,5–50",74,24.5847
+us_embassy,50–75,54,17.9402
+us_embassy,> 75,46,15.2824

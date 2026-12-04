@@ -1,0 +1,3 @@
+test,estimate,ci_low,ci_high,verdict
+D1_weather_beats_month_means,0.3951,0.334,0.4461,supported
+D2_accumulation_and_inversion_help,0.147,0.1173,0.1802,supported

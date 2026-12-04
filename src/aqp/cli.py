@@ -4,11 +4,13 @@ Without installing: `PYTHONPATH=src python -m aqp <stage> <step>`.
 Every step takes the data root from --data-dir, else AQP_DATA_DIR, else <repo>/data (config.data_dir).
 
   aqp ingest    openaq-locations | openaq-archive (--hanoi | <id> ...) | openaq-inventory
-                     weather | cams | firms-area | firms-country | era5-blh [--check] | openaq-periods | history
+                     weather | cams | cams-eac4 | firms-area | firms-country | era5-blh [--check] | openaq-periods | history
   aqp profile   coverage | capture | matchability | cross-source | timestamps | missingness
   aqp transform build-hourly | qc | daily | weather | fires | history-qc
   aqp integrate features | features-daily | history-features
   aqp analysis  q1 | q2 | q3 | q4 | q6 | q4m-precision | q4m | deweathering | deweathering-eval | all-tests | synthesis | method-check
+                activity-check | covid-check | panel-check | multivariate | exceedance-weather
+                descriptive | missing-bounds | clean-days-check
 """
 import argparse
 import importlib
@@ -26,6 +28,7 @@ STEPS = {
     ("profile", "timestamps"): "profiling.timestamps",
     ("ingest", "weather"): "ingest.weather",
     ("ingest", "cams"): "ingest.cams",
+    ("ingest", "cams-eac4"): "ingest.cams_eac4",
     ("ingest", "firms-area"): "ingest.firms_area",
     ("ingest", "firms-country"): "ingest.firms_country",
     ("ingest", "era5-blh"): "ingest.era5_blh_cds",
@@ -55,6 +58,14 @@ STEPS = {
     ("analysis", "all-tests"): "analysis.all_tests",
     ("analysis", "synthesis"): "analysis.synthesis",
     ("analysis", "method-check"): "analysis.method_check",
+    ("analysis", "activity-check"): "analysis.activity_check",
+    ("analysis", "covid-check"): "analysis.covid_check",
+    ("analysis", "panel-check"): "analysis.panel_check",
+    ("analysis", "multivariate"): "analysis.multivariate",
+    ("analysis", "exceedance-weather"): "analysis.exceedance_weather",
+    ("analysis", "descriptive"): "analysis.descriptive",
+    ("analysis", "missing-bounds"): "analysis.missing_bounds",
+    ("analysis", "clean-days-check"): "analysis.clean_days_check",
 }
 
 

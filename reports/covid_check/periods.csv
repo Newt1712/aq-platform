@@ -1,0 +1,4 @@
+period,calendar_days,valid_days,residual_pct,reference_runs,share_of_runs_lower,reading
+lockdown_2020,22,21,-4.2718,86,0.314,not distinguishable from normal runs
+lockdown_2021,59,47,-25.6843,44,0.0,drop of lockdown size seen
+school_closure_2020_rest,69,64,2.8868,49,0.8571,not distinguishable from normal runs

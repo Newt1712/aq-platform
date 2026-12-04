@@ -1,0 +1,2 @@
+variant,years,effect,ci_low,ci_high,raw_effect,verdict_rule,note
+covid_days_special,2017 2019 2024 2025,4.4848,-18.836,27.4376,-3.459,not supported,
