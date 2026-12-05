@@ -87,6 +87,7 @@ Hiện hai phần **chưa nối với nhau**: phần phân tích tự tải dữ
 | ✅ Lớp biên ban đêm (NB): tách gió khỏi lớp biên, phép so trên ngày khô, ô thời tiết cho cảnh báo | `reports/night_blh.md` |
 | ⬜ Dashboard | Chưa có |
 | ✅ Nền tảng: lưu trữ S3 (SeaweedFS local hoặc Cloudflare R2), nạp hàng loạt vào landing, Spark landing → curated, đo file nhỏ trước/sau | Đã chạy cho VN, LA, KH, TH 2019–2026; xem mục 9 |
+| 🚧 Nền tảng: nạp điểm cháy FIRMS vào landing | Có code và test (6/6), chưa commit; **chưa nạp được** vì tại 2026-12-05 mạng hiện tại không vào được máy chủ FIRMS; xem mục 9 |
 | ⬜ Nền tảng: batch view, chạy trên kho 20 nước châu Á | Chưa có |
 | ⬜ Nền tảng: luồng live (Kafka, streaming, Redis) | Chưa có |
 | ⬜ CI/CD | Chưa có workflow; image Docker và test không cần dữ liệu đã sẵn (mục 7) |
@@ -298,8 +299,9 @@ Code và tài liệu gọi quy tắc bằng mã; nội dung đầy đủ nằm t
 | N0–N6 | NB · lớp biên ban đêm: tương quan, hồi quy, Q2 phụ (cả trên ngày khô), ô cảnh báo | `analysis/night_blh.py` |
 | N1–N5 | Chuẩn hóa ở nền tảng | `platform/spark/normalize.py` |
 | I1–I4 | Nạp hàng loạt ở nền tảng | `platform/ingest/s3_bulk.py` |
+| F1–F4 | Nạp FIRMS vào landing ở nền tảng | `platform/ingest/firms_landing.py` |
 
-> ⚠️ **Mã trùng nhau.** Một mã chỉ có nghĩa **trong file của nó**: F3 có thể là quy tắc điểm cháy (`fires.py`), quy tắc của Q3 (`q3_fires.py`) hay của `panel_check.py`; tương tự B, D, E, I, M, S, T, V, W, X. Khi viết hay trao đổi, luôn ghi kèm file hoặc tên ngắn, ví dụ "`fires.py` F3" hay "FP F3".
+> ⚠️ **Mã trùng nhau.** Một mã chỉ có nghĩa **trong file của nó**: F3 có thể là quy tắc điểm cháy (`fires.py`), quy tắc của Q3 (`q3_fires.py`), của `panel_check.py` hay của `firms_landing.py`; tương tự B, D, E, I, M, S, T, V, W, X. Khi viết hay trao đổi, luôn ghi kèm file hoặc tên ngắn, ví dụ "`fires.py` F3" hay "FP F3".
 
 > ⚠️ **Dễ nhầm nhất:** `Q1`–`Q7` còn là **câu hỏi nghiên cứu** trong `problem.md`. "Q5" trong `qc.py` là quy tắc kiểm tra theo tháng; "Q5" trong `problem.md` là câu hỏi về dấu vân tay nguồn thải. Hãy nói rõ "quy tắc QC Q5" hay "câu hỏi Q5".
 
@@ -354,7 +356,7 @@ python -m pytest -q
 | Biến trong `.env` | Lấy ở đâu | Ghi chú |
 |---|---|---|
 | `OPENAQ_API_KEY` | Tài khoản OpenAQ | Cho metadata trạm |
-| `FIRMS_MAP_KEY` | NASA FIRMS (map key) | Cho điểm cháy |
+| `FIRMS_MAP_KEY` | NASA FIRMS (map key) | Cho điểm cháy; nền tảng cũng dùng key này (mục 9). `FIRMS_API` không bắt buộc, chỉ để chọn máy chủ FIRMS dự phòng |
 | `CDSAPI_URL`, `CDSAPI_KEY` | Tài khoản Copernicus CDS | Phải chấp nhận licence ERA5 trên web một lần. Cùng key dùng được cho ADS (CAMS EAC4), nhưng licence EAC4 cũng phải chấp nhận trên web ADS |
 | `S3_ACCESS_KEY`, `S3_SECRET_KEY` | **Tự đặt** | Chỉ dùng cho nền tảng (mục 9) |
 
@@ -512,10 +514,13 @@ Vì sao cần Spark: kho OpenAQ của 20 nước châu Á được đo là kho�
 | `platform/spark/normalize.py` | `landing` → `curated`, quy tắc N1–N5, chạy lại cho cùng kết quả; `--verify` đọc lại và in checksum |
 | `platform/spark/small_files.py` | Đo cùng một truy vấn trên `landing` và trên `curated` (kịch bản S10) |
 
+🚧 **Đang làm:** `platform/ingest/firms_landing.py` nạp điểm cháy FIRMS (VIIRS S-NPP và MODIS, hộp 97–110 E, 5–24 N, phủ VN, LA, KH, TH, 2019-01 → 2026-10) thẳng vào `s3://landing/firms/area/<sensor>/`, không lưu bản sao trên máy. Mỗi lần gọi API lấy 5 ngày; phần đã có bản chuẩn (SP) và phần gần thời gian thực (NRT) không trộn trong một lần gọi. Quy tắc F1–F4: bucket là checkpoint (chạy lại không tải lại), chỉ ghi khi câu trả lời đúng là CSV FIRMS, dừng sau 5 lần gọi hỏng liên tiếp, và không bao giờ in URL vì URL chứa key. Dùng chung image và service `bulk-ingest`. Test chạy không cần mạng (`tests/unit/test_firms_landing.py`, 6/6). **Chưa nạp được:** ngày 2026-12-05, mạng đang dùng không vào được máy chủ FIRMS qua cổng 443 (`--dry-run` báo `URLError`); chạy từ mạng khác. Dữ liệu FIRMS đã có trong `data/raw/firms_area` của phần phân tích **không dùng thay được**: hộp của nó (100–111 E, 16–26 N) không chứa trạm nào ở KH và chỉ 82/656 trạm ở TH.
+
 ```bash
 # cần Docker, và S3_ACCESS_KEY / S3_SECRET_KEY trong .env
 docker compose --profile batch up -d --wait seaweed-filer
 docker compose --profile batch run --rm bulk-ingest --countries VN,LA,KH,TH --from 2019-01 --to 2026-10 --workers 64
+docker compose --profile batch run --rm --entrypoint python bulk-ingest firms_landing.py --dry-run   # FIRMS; bỏ --dry-run để nạp
 docker compose --profile batch run --rm spark normalize.py --verify
 docker compose --profile batch run --rm --entrypoint python3 spark -m pytest -q tests/platform
 ```
@@ -591,7 +596,7 @@ docker compose --profile batch run --rm --entrypoint python3 spark -m pytest -q 
 
 ---
 
-## 12. Chỗ tài liệu và code chưa khớp (tại 2026-12-04)
+## 12. Chỗ tài liệu và code chưa khớp (tại 2026-12-05)
 
 > ❓ **Mục này trả lời:** Chỗ nào chưa nên tin hoàn toàn?
 
