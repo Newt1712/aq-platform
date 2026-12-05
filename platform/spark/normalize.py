@@ -8,7 +8,12 @@ Writes  <curated>/country=*/year=*/month=*/part-*.parquet  one row = sensor x ti
 Rules (row counts per rule are printed as one JSON line starting with NORMALIZE_STATS)
   N1 timestamp   `datetime` (local time with offset) -> ts_utc; rows without sensor or time are dropped
   N2 units       one spelling per unit: the archive writes µg/m³ with broken bytes (U+FFFD)
-  N3 country     from the catalog by location_id; not in the catalog -> "unknown" (kept, counted)
+  N3 country     from the catalog by station_id = the folder's locationid (the id the files were fetched
+                 by); a folder not in the catalog -> "unknown" (kept, counted). Not by the CSV's own
+                 location_id: in N1, 16 TH folders hold 78 other location_ids (87,393 rows, 2021-2023,
+                 names ending "-36xxxx"), none of them in the catalog
+  N6 station     station_id is kept as a column: the station a row belongs to. location_id stays as the
+                 archive wrote it; rows where the two differ are counted
   N4 duplicates  one row per (sensors_id, ts_utc): the archive and the live API both repeat records.
                  The kept row is chosen by a total order, so a rerun keeps the same row
   N5 qc_flag     missing / sentinel (value <= -50, e.g. -999) / negative / ok. Nothing else is dropped:
@@ -21,8 +26,8 @@ partition overwrite cannot be used there: the default S3A committer (magic, Hado
 Rerunning on the same landing gives the same rows; --verify prints a checksum per partition.
 
 Usage: spark-submit normalize.py [--landing URI] [--catalog URI] [--curated URI] [--months 2024-01,...] [--verify]
-Storage is S3 (SeaweedFS) through S3A; endpoint and keys come from S3_ENDPOINT, AWS_ACCESS_KEY_ID,
-AWS_SECRET_ACCESS_KEY. Any Hadoop URI works (file://, hdfs://), so storage stays swappable.
+Storage is any S3 API through S3A; S3_ENDPOINT, S3_REGION, LANDING_BUCKET, CURATED_BUCKET,
+AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY set it (defaults: the local SeaweedFS). Any Hadoop URI works (file://, hdfs://), so storage stays swappable.
 """
 import argparse
 import json
@@ -32,9 +37,11 @@ from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 from pyspark.sql.types import DoubleType, LongType, StringType, StructField, StructType
 
-LANDING = "s3a://landing/openaq/"
-CATALOG = "s3a://landing/openaq_meta/locations_asia.json"
-CURATED = "s3a://curated/openaq/"
+LANDING_BUCKET = os.environ.get("LANDING_BUCKET") or "landing"
+CURATED_BUCKET = os.environ.get("CURATED_BUCKET") or "curated"
+LANDING = f"s3a://{LANDING_BUCKET}/openaq/"
+CATALOG = f"s3a://{LANDING_BUCKET}/openaq_meta/locations_asia.json"
+CURATED = f"s3a://{CURATED_BUCKET}/openaq/"
 
 SENTINEL_MAX = -50.0
 PARTITIONS = ["country", "year", "month"]
@@ -46,16 +53,31 @@ CSV_SCHEMA = StructType([
     StructField("parameter", StringType()), StructField("units", StringType()),
     StructField("value", DoubleType()),
 ])
-COLUMNS = ["location_id", "sensors_id", "location", "lat", "lon", "parameter", "units", "value",
+COLUMNS = ["station_id", "location_id", "sensors_id", "location", "lat", "lon", "parameter", "units", "value",
            "ts_utc", "datetime_local", "qc_flag", "country", "year", "month"]
 
 
+def s3a_settings(env) -> dict[str, str]:
+    """Where the S3 store is. TLS follows the endpoint's scheme. A stalled request fails and is retried
+    within minutes (Hadoop defaults: 200 s socket timeout, 5 attempts). Input stream "classic": with the
+    default here ("analytics", Hadoop 3.5) every opened file leaves its statistics on the heap (3,675 of
+    3,675 after one read of KH; 505,614 files filled a 6 GB driver), "classic" leaves 0."""
+    endpoint = env.get("S3_ENDPOINT") or "http://seaweed-filer:8333"
+    return {"spark.hadoop.fs.s3a.endpoint": endpoint,
+            "spark.hadoop.fs.s3a.connection.ssl.enabled": str(endpoint.startswith("https://")).lower(),
+            "spark.hadoop.fs.s3a.endpoint.region": env.get("S3_REGION") or "us-east-1",
+            "spark.hadoop.fs.s3a.connection.timeout": "60s",
+            "spark.hadoop.fs.s3a.connection.request.timeout": "120s",
+            "spark.hadoop.fs.s3a.attempts.maximum": "3",
+            "spark.hadoop.fs.s3a.input.stream.type": "classic"}
+
+
 def session(app: str) -> SparkSession:
-    return (SparkSession.builder.appName(app)
-            .config("spark.hadoop.fs.s3a.endpoint", os.environ.get("S3_ENDPOINT", "http://seaweed-filer:8333"))
+    builder = SparkSession.builder.appName(app)
+    for name, value in s3a_settings(os.environ).items():
+        builder = builder.config(name, value)
+    return (builder
             .config("spark.hadoop.fs.s3a.path.style.access", "true")
-            .config("spark.hadoop.fs.s3a.connection.ssl.enabled", "false")
-            .config("spark.hadoop.fs.s3a.endpoint.region", "us-east-1")
             .config("spark.hadoop.fs.s3a.aws.credentials.provider",
                     "software.amazon.awssdk.auth.credentials.EnvironmentVariableCredentialsProvider")
             .config("spark.hadoop.fs.s3a.committer.name", "partitioned")
@@ -71,10 +93,11 @@ def session(app: str) -> SparkSession:
 
 
 def read_landing(spark: SparkSession, landing: str, months: list[str] | None = None) -> DataFrame:
-    """Raw rows + year/month of the file they came from (partition discovery on the landing path)."""
+    """Raw rows + station_id/year/month of the file they came from (partition discovery on the path)."""
     raw = (spark.read.option("header", "true").option("basePath", landing).schema(CSV_SCHEMA)
            .csv(landing))
-    return only_months(raw, months).drop("locationid")
+    return (only_months(raw, months)
+            .withColumn("station_id", F.col("locationid").cast("long")).drop("locationid"))
 
 
 def only_months(df: DataFrame, months: list[str] | None) -> DataFrame:
@@ -89,11 +112,12 @@ def only_months(df: DataFrame, months: list[str] | None) -> DataFrame:
 
 
 def read_catalog(spark: SparkSession, path: str) -> DataFrame:
-    """location_id -> country from the API's /locations dump (small: parsed on the driver)."""
+    """station_id (an API location id) -> country from the API's /locations dump (small: parsed on the
+    driver)."""
     text = spark.sparkContext.wholeTextFiles(path).first()[1]
     rows = [(int(loc["id"]), (loc.get("country") or {}).get("code") or code)
             for code, locs in json.loads(text).items() for loc in locs]
-    return spark.createDataFrame(rows, "location_id long, country string").dropDuplicates(["location_id"])
+    return spark.createDataFrame(rows, "station_id long, country string").dropDuplicates(["station_id"])
 
 
 def parse(raw: DataFrame, catalog: DataFrame) -> DataFrame:
@@ -114,14 +138,14 @@ def label(raw: DataFrame, catalog: DataFrame) -> DataFrame:
                .withColumn("units", units)
                .withColumn("parameter", F.lower(F.trim("parameter")))
                .withColumn("qc_flag", qc)
-               .join(F.broadcast(catalog), "location_id", "left")
+               .join(F.broadcast(catalog), "station_id", "left")
                .withColumn("country", F.coalesce("country", F.lit("unknown"))))
 
 
 def dedupe(df: DataFrame) -> DataFrame:
     """N4: keep one row per key. Total order (valid value first, then every column) -> deterministic."""
     order = [F.col("value").desc_nulls_last(), *(F.col(c).asc_nulls_last() for c in
-             ("location_id", "location", "lat", "lon", "parameter", "units", "datetime_local", "year", "month"))]
+             ("station_id", "location_id", "location", "lat", "lon", "parameter", "units", "datetime_local", "year", "month"))]
     w = Window.partitionBy(*KEY).orderBy(*order)
     return df.withColumn("_rn", F.row_number().over(w)).where("_rn = 1").drop("_rn")
 
@@ -133,7 +157,7 @@ def normalize(raw: DataFrame, catalog: DataFrame) -> DataFrame:
 def write(df: DataFrame, curated: str) -> None:
     """One file per partition, rows sorted. Replaces only the partitions in `df` (see module docstring:
     on s3a the committer replaces them, so the mode is append; elsewhere Spark's dynamic overwrite)."""
-    w = (df.repartition(*PARTITIONS).sortWithinPartitions(*PARTITIONS, "location_id", "sensors_id", "ts_utc")
+    w = (df.repartition(*PARTITIONS).sortWithinPartitions(*PARTITIONS, "station_id", "sensors_id", "ts_utc")
            .write.partitionBy(*PARTITIONS))
     w.mode("append" if curated.startswith("s3a://") else "overwrite").parquet(curated)
 
@@ -158,12 +182,14 @@ def run(spark: SparkSession, landing: str, catalog_path: str, curated: str,
         F.count("*").alias("rows_in"), F.sum(keyed.cast("int")).alias("keyed"),
         F.count_distinct(F.when(keyed, F.struct(*KEY))).alias("keys"),
         F.sum((keyed & (F.col("country") == "unknown")).cast("int")).alias("unknown"),
+        F.sum((keyed & ~F.col("location_id").eqNullSafe(F.col("station_id"))).cast("int")).alias("moved"),
         *[F.sum((keyed & (F.col("qc_flag") == q)).cast("int")).alias(q) for q in flags],
     ).first()
     keyed_n = c["keyed"] or 0
     stats = {"rows_in": c["rows_in"], "N1_unkeyed": c["rows_in"] - keyed_n,
              "N3_unknown_country": c["unknown"] or 0, "N4_duplicates": keyed_n - c["keys"],
-             "rows_out": c["keys"], "N5_qc_flag_before_dedupe": {q: c[q] or 0 for q in flags}}
+             "rows_out": c["keys"], "N6_location_id_not_station": c["moved"] or 0,
+             "N5_qc_flag_before_dedupe": {q: c[q] or 0 for q in flags}}
     write(dedupe(labelled.where("_keyed").drop("_keyed")).select(COLUMNS), curated)
     labelled.unpersist()
     if verify:

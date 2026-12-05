@@ -32,14 +32,15 @@ def spark():
 
 
 def raw(spark, rows):
-    """rows: (location_id, sensors_id, datetime, parameter, units, value, year, month)"""
-    full = [(loc, sen, "Site", dt, 21.0, 105.8, par, uni, val, y, m) for loc, sen, dt, par, uni, val, y, m in rows]
-    return spark.createDataFrame(full, N.CSV_SCHEMA.simpleString()[7:-1] + ",year:int,month:int")
+    """rows: (location_id, sensors_id, datetime, parameter, units, value, year, month[, station_id]);
+    station_id = the landing folder, by default the same as location_id."""
+    full = [(r[0], r[1], "Site", r[2], 21.0, 105.8, *r[3:8], r[8] if len(r) > 8 else r[0]) for r in rows]
+    return spark.createDataFrame(full, N.CSV_SCHEMA.simpleString()[7:-1] + ",year:int,month:int,station_id:long")
 
 
 @pytest.fixture
 def catalog(spark):
-    return spark.createDataFrame([(1, "VN"), (2, "TH")], "location_id long, country string")
+    return spark.createDataFrame([(1, "VN"), (2, "TH")], "station_id long, country string")
 
 
 def rows_of(df):
@@ -63,6 +64,13 @@ def test_rules(spark, catalog):
     assert (pm.units, pm.parameter, pm.qc_flag, pm.country) == ("µg/m³", "pm25", "ok", "VN")
     assert [got[(11, f"2024-01-05 0{h}:00:00")].qc_flag for h in (0, 1, 2)] == ["sentinel", "negative", "missing"]
     assert (got[(90, "2024-01-05 00:00:00")].country, got[(90, "2024-01-05 00:00:00")].units) == ("unknown", "ppb")
+
+
+def test_country_comes_from_the_folder_not_the_csv_location_id(spark, catalog):
+    """N1: folder locationid=353741 (TH, in the catalog) holds rows whose CSV location_id is 353749 (not)."""
+    out = N.normalize(raw(spark, [(353749, 70, "2022-10-14T01:00:00+07:00", "pm25", BROKEN, 9.0, 2022, 10, 2)]),
+                      catalog).collect()
+    assert [(r.country, r.station_id, r.location_id) for r in out] == [("TH", 2, 353749)]
 
 
 def test_dedupe_keeps_valid_value_whatever_the_order(spark, catalog):
@@ -100,5 +108,17 @@ def test_catalog_from_api_dump(spark, tmp_path):
     f = tmp_path / "locations.json"
     f.write_text(json.dumps({"VN": [{"id": 1, "country": {"code": "VN"}}], "TH": [{"id": 2}, {"id": 2}]}),
                  encoding="utf-8", newline="\n")
-    cat = {r.location_id: r.country for r in N.read_catalog(spark, f.as_uri()).collect()}
+    cat = {r.station_id: r.country for r in N.read_catalog(spark, f.as_uri()).collect()}
     assert cat == {1: "VN", 2: "TH"}
+
+
+def test_tls_and_region_follow_the_environment():
+    local = N.s3a_settings({})
+    assert local["spark.hadoop.fs.s3a.connection.ssl.enabled"] == "false"
+    assert local["spark.hadoop.fs.s3a.endpoint.region"] == "us-east-1"
+    remote = N.s3a_settings({"S3_ENDPOINT": "https://example.invalid", "S3_REGION": "auto"})
+    assert remote["spark.hadoop.fs.s3a.endpoint"] == "https://example.invalid"
+    assert remote["spark.hadoop.fs.s3a.connection.ssl.enabled"] == "true"
+    assert remote["spark.hadoop.fs.s3a.endpoint.region"] == "auto"
+    assert remote["spark.hadoop.fs.s3a.connection.timeout"] == "60s"  # a stalled request must not hang the job
+    assert remote["spark.hadoop.fs.s3a.input.stream.type"] == "classic"  # "analytics" keeps per-file stats
