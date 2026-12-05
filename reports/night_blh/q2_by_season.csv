@@ -1,0 +1,17 @@
+season,bad_days,good_days,enough,rain_share_bad,rain_share_good,bad_median,bad_q25,bad_q75,good_median,good_q25,good_q75,difference,percent,ci_low_percent,ci_high_percent,empty_replicates,contrast,source
+winter,36,35,True,0.0,0.3429,73.2167,53.5897,88.4938,30.2083,25.4721,38.2802,43.0083,142.3724,72.8092,187.9758,0.0,wind_blhnight_2groups,hanoi_network
+spring,13,20,True,0.2308,0.3,44.0262,34.2384,47.9292,29.3899,25.8833,34.1225,14.6363,49.8003,7.7458,75.2438,0.0,wind_blhnight_2groups,hanoi_network
+summer,33,41,True,0.8788,0.7317,18.6382,15.6833,23.6833,12.5569,11.0125,15.8312,6.0813,48.4294,21.4503,85.7297,0.0,wind_blhnight_2groups,hanoi_network
+autumn,30,35,True,0.2667,0.5714,43.0375,27.7503,50.55,15.775,12.75,23.9385,27.2625,172.8209,66.9938,239.0059,0.0,wind_blhnight_2groups,hanoi_network
+winter,36,23,True,0.0,0.0,73.2167,53.5897,88.4938,31.8208,26.0979,39.2365,41.3958,130.0903,65.7389,173.6121,0.0,wind_blhnight_2groups_dry,hanoi_network
+spring,10,14,True,0.0,0.0,45.0402,40.3668,49.1893,29.3899,26.1885,36.0339,15.6502,53.2504,-1.9084,85.4083,1.0,wind_blhnight_2groups_dry,hanoi_network
+summer,4,11,False,0.0,0.0,,,,,,,,,,,,wind_blhnight_2groups_dry,hanoi_network
+autumn,22,15,True,0.0,0.0,43.8073,34.6459,51.0062,23.3208,17.9354,29.0761,20.4865,87.8462,34.0085,169.616,0.0,wind_blhnight_2groups_dry,hanoi_network
+winter,22,31,True,0.0,0.4194,91.7111,78.0729,111.1562,37.9583,31.0616,45.2292,53.7527,141.6098,89.9364,210.2233,0.0,wind_blhnight_2groups,us_embassy
+spring,21,21,True,0.3333,0.2857,58.2917,49.4167,70.2174,38.2917,35.6522,41.8333,20.0,52.2307,25.0777,85.6989,0.0,wind_blhnight_2groups,us_embassy
+summer,27,42,True,0.7407,0.7619,36.25,28.3542,45.25,22.6761,20.25,28.7677,13.5739,59.8597,12.4171,91.5414,0.0,wind_blhnight_2groups,us_embassy
+autumn,30,29,True,0.2333,0.5172,76.9792,54.4932,85.375,32.2727,26.875,43.625,44.7064,138.527,59.0187,184.5689,0.0,wind_blhnight_2groups,us_embassy
+winter,22,18,True,0.0,0.0,91.7111,78.0729,111.1562,41.1458,34.9688,51.1477,50.5652,122.8927,65.2076,173.75,0.0,wind_blhnight_2groups_dry,us_embassy
+spring,14,15,True,0.0,0.0,64.1875,52.2396,74.6168,40.5417,37.0299,43.6621,23.6458,58.3248,18.1358,88.5686,0.0,wind_blhnight_2groups_dry,us_embassy
+summer,7,10,False,0.0,0.0,,,,,,,,,,,,wind_blhnight_2groups_dry,us_embassy
+autumn,23,14,True,0.0,0.0,79.3333,67.4792,87.6667,43.2083,35.875,46.1782,36.125,83.6066,29.5683,125.4698,0.0,wind_blhnight_2groups_dry,us_embassy

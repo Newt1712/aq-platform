@@ -74,7 +74,6 @@ aqp analysis q4m                 # Q4M bước 2: Tết nhiều năm ở Đại 
 aqp analysis deweathering        # phần ML: thời tiết dự đoán PM2.5 ở Đại sứ quán -> reports/deweathering.md (khoảng 2 phút)
 aqp analysis deweathering-eval   # phần ML, đánh giá bổ sung: nested CV, M2 so với Ridge, sai số theo µg/m³ -> reports/deweathering_eval.md (khoảng 10 phút)
 aqp analysis all-tests           # mọi kiểm định + hiệu chỉnh Benjamini–Hochberg + tiêu chí thành công -> reports/all_tests.md (chạy sau cùng)
-aqp analysis synthesis           # trả lời câu hỏi chính: thời tiết và hoạt động con người -> reports/synthesis.md (sau all-tests)
 aqp analysis method-check        # ghép và deweathering trên cùng các đợt không có sự kiện -> reports/method_check.md (vài phút)
 aqp analysis activity-check      # NO₂, CO có giảm trong các đợt của Q4 không -> reports/activity_check.md (sau q4)
 aqp analysis covid-check         # ngày Covid-19 cho Q4M và deweathering, giãn cách làm đối chứng dương -> reports/covid_check.md
@@ -84,7 +83,9 @@ aqp analysis exceedance-weather  # tỷ lệ ngày > 50 µg/m³ theo mùa × gi�
 aqp analysis descriptive         # phân bố, Bland–Altman giữa hai nguồn, xu hướng ở Đại sứ quán -> reports/descriptive.md, figures/descriptive_*.png
 aqp analysis missing-bounds      # tỷ lệ vượt ngưỡng của Q6 khi tính đến ngày thiếu: trọng số lịch, theo thời tiết, cận -> reports/missing_bounds.md
 aqp analysis clean-days-check    # sáu ngày sạch đơn lẻ so với CAMS EAC4 (cần aqp ingest cams-eac4), số trước/sau Q11 -> reports/clean_days_check.md
+aqp analysis night-blh           # lớp biên ban đêm: Spearman, hồi quy, Q2 phụ, tỷ lệ vượt 50 theo gió × lớp biên đêm, bảng khuyến nghị -> reports/night_blh.md
 aqp analysis q6                  # -> reports/q6_exceedance.md, q6/*.csv, figures/q6_exceedance.png
+aqp analysis synthesis           # trả lời câu hỏi chính -> reports/synthesis.md (chạy sau cùng: đọc kết quả của mọi phân tích trên)
 
 # 4. Kiểm thử
 python -m pytest -q                   # test cần dữ liệu tự skip khi không có data/ (CI)

@@ -1,0 +1,5 @@
+contrast,percent,ci_low,ci_high,seasons,bad_days,good_days,empty_replicates,verdict,source
+wind_blhnight_2groups,95.8161,62.2717,113.4947,winter spring summer autumn,112,131,0,supported,hanoi_network
+wind_blhnight_2groups_dry,87.8022,53.4876,115.6375,winter spring autumn,68,52,1,supported,hanoi_network
+wind_blhnight_2groups,93.5189,63.1386,108.7789,winter spring summer autumn,100,123,0,supported,us_embassy
+wind_blhnight_2groups_dry,86.4279,57.6104,107.6831,winter spring autumn,59,47,0,supported,us_embassy

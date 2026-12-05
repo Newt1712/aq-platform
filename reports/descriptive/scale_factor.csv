@@ -1,0 +1,5 @@
+item,network,embassy,factor,ci_low,ci_high
+predicted from Bland-Altman slope,,,1.1569,1.0975,1.2201
+Q1 winter / summer medians,1.4799,1.1104,1.3327,,
+Q2 weak wind + low BLH,0.3354,0.2786,1.204,,
+Q2 dry vs rain,0.32,0.3807,0.8405,,

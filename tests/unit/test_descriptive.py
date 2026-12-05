@@ -54,3 +54,12 @@ def test_distribution_bands_add_up():
     dist, bins = D.distribution({"hanoi_network": c})
     assert dist.days.iloc[0] == 6 and bins.days.sum() == 6
     assert bins.set_index("band").days.tolist() == [1, 1, 1, 1, 1, 1]
+
+
+def test_scale_factor_from_slope_and_from_effect_pairs():
+    ba = pd.DataFrame({"scale": ["log"], "slope": [0.146], "slope_ci_low": [0.093], "slope_ci_high": [0.198]})
+    q2 = pd.DataFrame({"source": ["hanoi_network", "us_embassy"], "variant": "main", "contrast": "wind_blh_2groups",
+                       "percent": [39.855, 32.127]})
+    f = D.scale_factor(ba, None, q2).set_index("item")
+    assert f.loc["predicted from Bland-Altman slope", "factor"] == pytest.approx(1.157, abs=0.002)
+    assert f.loc["Q2 weak wind + low BLH", "factor"] == pytest.approx(np.log(1.39855) / np.log(1.32127))

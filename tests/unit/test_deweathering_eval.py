@@ -82,6 +82,46 @@ def test_error_tables_by_level_season_and_year():
     assert e["autocorrelation_pairs"] == int(dw.scored(d).sum()) - 2  # the special run breaks the chain once
 
 
+def _calibration_case(k: float, seed: int = 0) -> tuple:
+    """A signal s the model knows, y = 3 + s + noise; the prediction is 3 + k * s."""
+    rng = np.random.default_rng(seed)
+    idx = pd.date_range("2016-01-01", periods=900)
+    s = rng.normal(0, 0.5, len(idx))
+    d = pd.DataFrame({"y": 3.0 + s + rng.normal(0, 0.3, len(idx)), "special": False}, index=idx)
+    pred = pd.DataFrame({"M2": 3.0 + k * s, "ridge": 3.0 + k * s}, index=idx)
+    return d, pred
+
+
+def test_calibration_slope_reads_calibrated_shrunk_and_spread_predictions():
+    for k, reading in ((1.0, "calibrated"), (0.5, "pulled towards the middle"), (2.0, "spread too far")):
+        d, pred = _calibration_case(k)
+        _, slope = ev.calibration(d, pred, reps=200)
+        row = slope.set_index("model").loc["M2"]
+        assert row.reading == reading and row.slope == pytest.approx(1 / k, rel=0.1)
+
+
+def test_calibration_groups_by_prediction_not_by_observation():
+    d, pred = _calibration_case(1.0)
+    bins, _ = ev.calibration(d, pred, reps=50)
+    m2 = bins[bins.model == "M2"]
+    assert len(m2) == ev.LEVELS and m2.days.sum() == len(d)
+    assert m2.predicted_from.is_monotonic_increasing
+    # a calibrated model: no level is biased, while grouping by the observation shows regression to the mean
+    assert m2.mean_residual_pct.abs().max() < 8
+    res = d.y - pred.M2
+    by_obs = res.groupby(pd.qcut(d.y, ev.LEVELS, labels=False)).mean()
+    assert ev.pct(by_obs.iloc[0]) < -15 and ev.pct(by_obs.iloc[-1]) > 15
+
+
+def test_calibration_leaves_out_special_days():
+    d, pred = _calibration_case(1.0)
+    d.loc[d.index[:100], "special"] = True
+    d.loc[d.index[:100], "y"] += 3.0  # wildly off, but not scored
+    bins, slope = ev.calibration(d, pred, reps=50)
+    assert slope.set_index("model").loc["M2"].days == len(d) - 100
+    assert bins[bins.model == "M2"].mean_residual_pct.abs().max() < 8
+
+
 def test_the_winter_shown_is_the_one_with_most_scored_days():
     d = _table()
     d.loc["2017-12-01":"2018-02-28", "y"] = np.nan

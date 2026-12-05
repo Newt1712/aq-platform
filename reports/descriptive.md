@@ -39,6 +39,19 @@ Thang log: `bias` = trung bình ln(mạng) − ln(Đại sứ quán); `ratio` = 
 
 Hình: `reports/figures/descriptive_bland_altman.png`.
 
+### Độ lớn của một hiệu ứng phụ thuộc nguồn đo (DS2)
+
+Độ dốc dương ở trên nghĩa là sai lệch giữa hai nguồn **không thuần dạng nhân**: tỷ số mạng / Đại sứ quán tăng theo mức nồng độ. Hệ quả: một chênh lệch trên thang log đo bằng mạng gấp khoảng k = (1 + b/2)/(1 − b/2) lần chênh lệch đo bằng Đại sứ quán. `network`, `embassy`: ln của tỷ số hai nhóm ở mỗi nguồn; `factor` = network / embassy.
+
+| item | network | embassy | factor | ci_low | ci_high |
+| --- | --- | --- | --- | --- | --- |
+| predicted from Bland-Altman slope | — | — | 1.2 | 1.1 | 1.2 |
+| Q1 winter / summer medians | 1.5 | 1.1 | 1.3 | — | — |
+| Q2 weak wind + low BLH | 0.335 | 0.279 | 1.2 | — | — |
+| Q2 dry vs rain | 0.320 | 0.381 | 0.841 | — | — |
+
+Cách đọc: độ dốc này **củng cố việc không nối chuỗi** hai nguồn. Nó **không** cho phép coi "so bằng %" là đã khử sai lệch giữa hai nguồn: % của cùng một hiệu ứng có thể khác nhau giữa hai nguồn. Vì vậy so **chiều** của hiệu ứng giữa hai nguồn thì được, so **độ lớn** thì không, và không nguồn nào là chuẩn.
+
 ## 3. Xu hướng đã khử mùa, trạm Đại sứ quán (một trạm)
 
 Tháng có ≥ 15 ngày hợp lệ; ln(trung vị tháng) trừ trung bình của cùng tháng lịch; độ dốc Theil–Sen; CI bằng block bootstrap vòng, khối 12 tháng. Không khử thời tiết.
@@ -69,3 +82,4 @@ Hình: `reports/figures/descriptive_trend.png`.
 - **Xu hướng chỉ của một trạm**; không khử thời tiết, nên năm có thời tiết khác thường vẫn ảnh hưởng. Mục 1.4 của `docs/problem.md` từng để xu hướng ngoài phạm vi vì không nối được chuỗi giữa các nguồn; ở đây không nối chuỗi nào.
 - **QC dữ liệu cũ yếu hơn** (data card 5.26); **2022 thiếu nhiều tháng**.
 - **Hai nguồn đo khác nhau** (thiết bị, vị trí, cách tổng hợp thành phố), nên chênh lệch ở mục 2 gồm cả khác biệt vị trí, không chỉ sai số đo.
+- **Độ lớn (%) của một hiệu ứng phụ thuộc nguồn đo** (mục 2, DS2); chỉ so được chiều giữa hai nguồn.

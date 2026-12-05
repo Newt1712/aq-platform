@@ -4,7 +4,7 @@ Descriptive, made AFTER every result; no verdict, changes nothing in Q2, not in 
 Method fixed in docs/problem.md 2.1 ("MV") before any number below was computed.
 
 Reads   <data>/processed/{daily, weather_hourly, features_daily}.parquet, reports/weather_groups.csv
-Writes  reports/multivariate/{spearman, ventilation, regression, vif}.csv, reports/multivariate.md
+Writes  reports/multivariate/{spearman, ventilation, regression, vif, local_share}.csv, reports/multivariate.md
 
 Rules
   V0 days      city days of the main period (Q1 rule Y1; network main, embassy replication), central ERA5 cell
@@ -13,7 +13,10 @@ Rules
   V1 spearman  ln PM2.5, wind, blh, V, rain, wind_steadiness, ln(1 + fires): whole year and per season.
   V2 box       per season OLS ln PM2.5 = a + b ln V; local share at the mean = -b (C = C_bg + Q / V).
                CI: 7-day circular block bootstrap inside each calendar stretch of the season, refitted.
-               Reading against GAINS' 1/3: CI contains it "matches", above "higher", below "lower".
+               Reading against GAINS' 1/3 (corrected 2026-12-05, "NB"): CI holds 1/3 and not 0 "matches";
+               holds both 0 and 1/3 "undetermined"; wholly above "higher"; below 1/3 and above 0 "lower";
+               below 1/3 and holding 0 "lower, not distinguished from 0". The main local share is -b of the
+               V3 ventilation model (local_share table); the per-season slopes are secondary.
   V3 regress   ln PM2.5 = season + ln wind + ln blh + rain >= 1 mm + ln(1 + fires) + wind quadrant (base NE);
                second model with ln V instead of ln wind + ln blh. Coefficients (log terms also as % per
                doubling), CI by a 7-day block bootstrap of the whole calendar (refitted), R2, VIF per column;
@@ -37,6 +40,7 @@ VIF_HIGH = 5.0
 SEASONS = ("winter", "spring", "summer", "autumn")
 QUADRANTS = ("NE", "SE", "SW", "NW")
 MATCHES, HIGHER, LOWER = "matches 1/3", "higher than 1/3", "lower than 1/3"
+UNDETERMINED, LOWER_ZERO = "undetermined (CI holds 0 and 1/3)", "lower than 1/3, not distinguished from 0"
 OUT = "multivariate"
 
 
@@ -80,7 +84,11 @@ def _slope(y: np.ndarray, x: np.ndarray) -> float:
 def box_reading(low: float, high: float, target: float = LOCAL_SHARE_GAINS) -> str:
     if np.isnan(low) or np.isnan(high):
         return "no interval"
-    return LOWER if high < target else HIGHER if low > target else MATCHES
+    if low <= target <= high:
+        return MATCHES if low > 0 else UNDETERMINED
+    if low > target:
+        return HIGHER
+    return LOWER if low > 0 else LOWER_ZERO
 
 
 def ventilation(d: pd.DataFrame, reps: int = REPS) -> pd.DataFrame:
@@ -102,16 +110,18 @@ def ventilation(d: pd.DataFrame, reps: int = REPS) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def design(d: pd.DataFrame, pooled_ventilation: bool = False) -> tuple:
-    """V3 -> (X without intercept as a DataFrame, y), complete days only."""
+def design(d: pd.DataFrame, pooled_ventilation: bool = False, blh: tuple = ("blh_day",),
+           vent: str = "ventilation") -> tuple:
+    """V3 -> (X without intercept as a DataFrame, y), complete days only. blh, vent: columns (NB adds others)."""
     X = pd.DataFrame(index=d.index)
     for s in SEASONS[1:]:
         X[f"season_{s}"] = (d.season == s).astype(float)
     if pooled_ventilation:
-        X["log_ventilation"] = np.log(d.ventilation)
+        X["log_ventilation"] = np.log(d[vent])
     else:
         X["log_wind"] = np.log(d.wind_speed)
-        X["log_blh"] = np.log(d.blh_day)
+        for b in blh:
+            X["log_blh" if b == "blh_day" else f"log_{b}"] = np.log(d[b])
     X["rain_1mm"] = d.rain_1mm.astype(float)
     X["log_fires"] = d.log_fires
     for q in QUADRANTS[1:]:
@@ -137,9 +147,11 @@ def vif(X: pd.DataFrame) -> pd.Series:
     return pd.Series(out)
 
 
-def regression(d: pd.DataFrame, pooled_ventilation: bool = False, reps: int = REPS) -> tuple:
+def regression(d: pd.DataFrame, pooled_ventilation: bool = False, reps: int = REPS, blh: tuple = ("blh_day",),
+               vent: str = "ventilation", model: str | None = None) -> tuple:
     """V3 -> (coefficient table, VIF table)."""
-    X, y = design(d, pooled_ventilation)
+    X, y = design(d, pooled_ventilation, blh, vent)
+    model = model or ("ventilation" if pooled_ventilation else "wind_and_blh")
     cols = list(X.columns)
     beta = _fit(X.to_numpy(), y.to_numpy())
     pred = np.column_stack([np.ones(len(X)), X.to_numpy()]) @ beta
@@ -160,7 +172,7 @@ def regression(d: pd.DataFrame, pooled_ventilation: bool = False, reps: int = RE
         lo, hi = bootstrap_ci(one(k), [tuple(arrays)], reps=reps)
         log_term = c.startswith("log_")
         per = (lambda b: 100 * (2 ** b - 1)) if log_term else (lambda b: 100 * np.expm1(b))
-        rows.append({"model": "ventilation" if pooled_ventilation else "wind_and_blh", "term": c,
+        rows.append({"model": model, "term": c,
                      "coef": beta[k + 1], "ci_low": lo, "ci_high": hi,
                      "pct": per(beta[k + 1]), "pct_ci_low": per(lo), "pct_ci_high": per(hi),
                      "pct_meaning": "per doubling" if log_term else "vs base", "r2": r2, "days": len(y)})
@@ -168,6 +180,15 @@ def regression(d: pd.DataFrame, pooled_ventilation: bool = False, reps: int = RE
     v["model"] = rows[0]["model"]
     v["notable"] = v.vif > VIF_HIGH
     return pd.DataFrame(rows), v
+
+
+def local_share(reg: pd.DataFrame) -> pd.DataFrame:
+    """Main local share: -b of log_ventilation in the V3 ventilation models, with the corrected reading."""
+    r = reg[reg.term == "log_ventilation"]
+    out = pd.DataFrame({"source": r.source, "model": r.model, "local_share": -r.coef, "ci_low": -r.ci_high,
+                        "ci_high": -r.ci_low, "r2": r.r2, "days": r.days})
+    out["reading"] = [box_reading(lo, hi) for lo, hi in zip(out.ci_low, out.ci_high)]
+    return out.reset_index(drop=True)
 
 
 def analyse(daily: pd.DataFrame, weather: pd.DataFrame, fires: pd.DataFrame, reps: int = REPS) -> dict:
@@ -180,7 +201,9 @@ def analyse(daily: pd.DataFrame, weather: pd.DataFrame, fires: pd.DataFrame, rep
             r, v = regression(d, pooled, reps)
             out["regression"].append(r.assign(source=source))
             out["vif"].append(v.assign(source=source))
-    return {k: pd.concat(v, ignore_index=True) for k, v in out.items()}
+    res = {k: pd.concat(v, ignore_index=True) for k, v in out.items()}
+    res["local_share"] = local_share(res["regression"])
+    return res
 
 
 # ---- report --------------------------------------------------------------------------------------------
@@ -211,9 +234,15 @@ Một ngày của thành phố, giai đoạn chính; thời tiết của ô ERA5
 
 Đủ mọi cặp và Đại sứ quán: `reports/multivariate/spearman.csv`.
 
-## 2. Độ dốc theo thông gió (mô hình hộp)
+## 2. Phần tại chỗ theo mô hình hộp
 
-`local_share` = −β trong ln PM2.5 = α + β·ln(thông gió), từng mùa. Theo mô hình hộp C = C_nền + Q/V, −β là phần do nguồn tại chỗ trong nồng độ, tại mức trung bình của mùa. So với "khoảng 1/3 là nguồn tại chỗ" (GAINS, dẫn trong báo cáo): CI chứa 1/3 → "{MATCHES}"; trên → "{HIGHER}"; dưới → "{LOWER}".
+Theo mô hình hộp C = C_nền + Q/V, −β trong ln PM2.5 = α + β·ln(thông gió) là phần do nguồn tại chỗ trong nồng độ, tại mức trung bình. So với "khoảng 1/3 là nguồn tại chỗ" (GAINS, dẫn trong báo cáo). Quy tắc đọc (sửa 2026-12-05, sửa một lỗi logic sau khi đã thấy kết quả; `docs/problem.md` "NB"): CI chứa 1/3 và không chứa 0 → "{MATCHES}"; chứa cả 0 và 1/3 → "{UNDETERMINED}"; hẳn trên 1/3 → "{HIGHER}"; dưới 1/3 và trên 0 → "{LOWER}"; dưới 1/3 và chứa 0 → "{LOWER_ZERO}".
+
+**Số chính:** −β của hồi quy nhiều biến có thông gió (mục 3, giữ mùa, mưa, cháy và hướng gió cố định).
+
+{_table(res["local_share"])}
+
+**Phụ:** độ dốc một biến trong từng mùa. Mưa đi cùng lớp biên thấp và làm sạch không khí, nên độ dốc một biến bị kéo về 0.
 
 {_table(res["ventilation"])}
 

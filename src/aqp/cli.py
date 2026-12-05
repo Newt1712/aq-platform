@@ -10,7 +10,7 @@ Every step takes the data root from --data-dir, else AQP_DATA_DIR, else <repo>/d
   aqp integrate features | features-daily | history-features
   aqp analysis  q1 | q2 | q3 | q4 | q6 | q4m-precision | q4m | deweathering | deweathering-eval | all-tests | synthesis | method-check
                 activity-check | covid-check | panel-check | multivariate | exceedance-weather
-                descriptive | missing-bounds | clean-days-check
+                descriptive | missing-bounds | clean-days-check | night-blh
 """
 import argparse
 import importlib
@@ -66,6 +66,7 @@ STEPS = {
     ("analysis", "descriptive"): "analysis.descriptive",
     ("analysis", "missing-bounds"): "analysis.missing_bounds",
     ("analysis", "clean-days-check"): "analysis.clean_days_check",
+    ("analysis", "night-blh"): "analysis.night_blh",
 }
 
 

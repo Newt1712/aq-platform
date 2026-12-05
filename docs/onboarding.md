@@ -82,8 +82,9 @@ Hiện hai phần **chưa nối với nhau**: phần phân tích tự tải dữ
 | ✅ Gộp mọi kiểm định, hiệu chỉnh kiểm định nhiều lần, tiêu chí thành công | `reports/all_tests.md` |
 | ✅ Trả lời câu hỏi chính (chỉ đọc số đã có, không ước lượng mới) | `reports/synthesis.md` |
 | ✅ So hai phương pháp trên cùng các đợt không có sự kiện | `reports/method_check.md` |
-| 🚧 Kiểm bổ sung: NO₂/CO trong các đợt nghỉ, ngày Covid, nhóm trạm cố định, thời tiết nhiều biến, vượt ngưỡng theo thời tiết, mô tả bổ sung, ngày thiếu của Q6 | Đã đăng ký trong `problem.md` mục 2.1, có test và đã chạy trên dữ liệu thật; chưa commit tại 2026-12-04. Báo cáo: `reports/activity_check.md`, `covid_check.md`, `panel_check.md`, `multivariate.md`, `exceedance_weather.md`, `descriptive.md`, `missing_bounds.md` |
-| 🚧 Kiểm ngày đo đáng ngờ bằng CAMS EAC4, kèm số trước/sau Q11 | Đã đăng ký, có test và đã chạy; chưa commit tại 2026-12-04. Báo cáo: `reports/clean_days_check.md` |
+| ✅ Kiểm bổ sung: NO₂/CO trong các đợt nghỉ, ngày Covid, nhóm trạm cố định, thời tiết nhiều biến, vượt ngưỡng theo thời tiết, mô tả bổ sung, ngày thiếu của Q6 | Báo cáo: `reports/activity_check.md`, `covid_check.md`, `panel_check.md`, `multivariate.md`, `exceedance_weather.md`, `descriptive.md`, `missing_bounds.md` |
+| ✅ Kiểm ngày đo đáng ngờ bằng CAMS EAC4, kèm số trước/sau Q11 | `reports/clean_days_check.md` |
+| ✅ Lớp biên ban đêm (NB): tách gió khỏi lớp biên, phép so trên ngày khô, ô thời tiết cho cảnh báo | `reports/night_blh.md` |
 | ⬜ Dashboard | Chưa có |
 | ✅ Nền tảng: lưu trữ S3 (SeaweedFS local hoặc Cloudflare R2), nạp hàng loạt vào landing, Spark landing → curated, đo file nhỏ trước/sau | Đã chạy cho VN, LA, KH, TH 2019–2026; xem mục 9 |
 | ⬜ Nền tảng: batch view, chạy trên kho 20 nước châu Á | Chưa có |
@@ -294,6 +295,7 @@ Code và tài liệu gọi quy tắc bằng mã; nội dung đầy đủ nằm t
 | S1–S3 | DS · mô tả bổ sung | `analysis/descriptive.py` |
 | B0–B3 | MB · ngày thiếu của Q6 | `analysis/missing_bounds.py` |
 | K1–K4 | CK · ngày sạch đơn lẻ so với CAMS EAC4; số trước/sau Q11 | `analysis/clean_days_check.py` |
+| N0–N6 | NB · lớp biên ban đêm: tương quan, hồi quy, Q2 phụ (cả trên ngày khô), ô cảnh báo | `analysis/night_blh.py` |
 | N1–N5 | Chuẩn hóa ở nền tảng | `platform/spark/normalize.py` |
 | I1–I4 | Nạp hàng loạt ở nền tảng | `platform/ingest/s3_bulk.py` |
 
@@ -402,7 +404,6 @@ aqp analysis q4m                         # Q4M bước 2: các lần Tết
 aqp analysis deweathering                # khoảng 2 phút
 aqp analysis deweathering-eval           # khoảng 10 phút
 aqp analysis all-tests                   # gộp mọi kiểm định
-aqp analysis synthesis                   # sau all-tests
 aqp analysis method-check
 aqp analysis activity-check              # sau q4
 aqp analysis covid-check                 # sau q4m và deweathering
@@ -413,7 +414,9 @@ aqp analysis descriptive
 aqp analysis missing-bounds
 aqp ingest cams-eac4                     # chỉ cho bước sau; cần key và licence EAC4 trên ADS
 aqp analysis clean-days-check            # ngày sạch đơn lẻ so với CAMS EAC4
+aqp analysis night-blh                   # lớp biên ban đêm
 aqp analysis q6
+aqp analysis synthesis                   # chạy sau cùng: đọc kết quả của mọi phân tích trên
 
 python -m pytest -q
 ```
@@ -468,7 +471,7 @@ src/aqp/
     all_tests.py, synthesis.py       gộp kiểm định; trả lời câu hỏi chính
     method_check.py, activity_check.py, covid_check.py, panel_check.py,
     multivariate.py, exceedance_weather.py, descriptive.py, missing_bounds.py,
-    clean_days_check.py              kiểm bổ sung
+    clean_days_check.py, night_blh.py   kiểm bổ sung
 platform/          nền tảng: ingest/ (nạp hàng loạt), spark/ (job batch), seaweedfs/ (cấu hình)
 tests/unit/        chạy không cần dữ liệu (dữ liệu giả nhỏ)
 tests/data/        kiểm tra trên dữ liệu thật hoặc file lập tay

@@ -94,6 +94,28 @@ def bland_altman(net: pd.Series, emb: pd.Series, reps: int = REPS) -> tuple:
     return pd.DataFrame(rows), pairs[both.to_numpy()].rename_axis("date").reset_index()
 
 
+def scale_factor(ba: pd.DataFrame, q1: pd.DataFrame | None, q2: pd.DataFrame | None) -> pd.DataFrame:
+    """DS2: k = (1 + b/2)/(1 - b/2) from the log-scale slope, against observed log-effect ratios network/embassy."""
+    b = ba.set_index("scale").loc["log"]
+    k = lambda x: (1 + x / 2) / (1 - x / 2)  # noqa: E731
+    rows = [{"item": "predicted from Bland-Altman slope", "network": np.nan, "embassy": np.nan,
+             "factor": k(b.slope), "ci_low": k(b.slope_ci_low), "ci_high": k(b.slope_ci_high)}]
+    if q1 is not None:
+        t = q1[(q1.variant == "main") & (q1.test == "winter_minus_summer")].set_index("source")
+        r = {s: np.log(t.loc[s, "a_median"] / t.loc[s, "b_median"]) for s in SOURCES}
+        rows.append({"item": "Q1 winter / summer medians", "network": r["hanoi_network"],
+                     "embassy": r["us_embassy"], "factor": r["hanoi_network"] / r["us_embassy"]})
+    if q2 is not None:
+        for contrast, label in (("wind_blh_2groups", "Q2 weak wind + low BLH"), ("rain_1mm", "Q2 dry vs rain")):
+            t = q2[(q2.variant == "main") & (q2.contrast == contrast)].set_index("source")
+            if not set(SOURCES) <= set(t.index):
+                continue
+            r = {s: np.log1p(t.loc[s, "percent"] / 100) for s in SOURCES}
+            rows.append({"item": label, "network": r["hanoi_network"], "embassy": r["us_embassy"],
+                         "factor": r["hanoi_network"] / r["us_embassy"]})
+    return pd.DataFrame(rows)
+
+
 # ---- S3 ------------------------------------------------------------------------------------------------
 def theil_sen(t: np.ndarray, y: np.ndarray) -> float:
     ok = ~np.isnan(t) & ~np.isnan(y)
@@ -264,6 +286,14 @@ Thang log: `bias` = trung bình ln(mạng) − ln(Đại sứ quán); `ratio` = 
 
 Hình: `reports/figures/descriptive_bland_altman.png`.
 
+### Độ lớn của một hiệu ứng phụ thuộc nguồn đo (DS2)
+
+Độ dốc dương ở trên nghĩa là sai lệch giữa hai nguồn **không thuần dạng nhân**: tỷ số mạng / Đại sứ quán tăng theo mức nồng độ. Hệ quả: một chênh lệch trên thang log đo bằng mạng gấp khoảng k = (1 + b/2)/(1 − b/2) lần chênh lệch đo bằng Đại sứ quán. `network`, `embassy`: ln của tỷ số hai nhóm ở mỗi nguồn; `factor` = network / embassy.
+
+{_table(res["scale_factor"])}
+
+Cách đọc: độ dốc này **củng cố việc không nối chuỗi** hai nguồn. Nó **không** cho phép coi "so bằng %" là đã khử sai lệch giữa hai nguồn: % của cùng một hiệu ứng có thể khác nhau giữa hai nguồn. Vì vậy so **chiều** của hiệu ứng giữa hai nguồn thì được, so **độ lớn** thì không, và không nguồn nào là chuẩn.
+
 ## 3. Xu hướng đã khử mùa, trạm Đại sứ quán (một trạm)
 
 Tháng có ≥ {MIN_MONTH_DAYS} ngày hợp lệ; ln(trung vị tháng) trừ trung bình của cùng tháng lịch; độ dốc Theil–Sen; CI bằng block bootstrap vòng, khối {TREND_BLOCK} tháng. Không khử thời tiết.
@@ -281,19 +311,23 @@ Hình: `reports/figures/descriptive_trend.png`.
 - **Xu hướng chỉ của một trạm**; không khử thời tiết, nên năm có thời tiết khác thường vẫn ảnh hưởng. Mục 1.4 của `docs/problem.md` từng để xu hướng ngoài phạm vi vì không nối được chuỗi giữa các nguồn; ở đây không nối chuỗi nào.
 - **QC dữ liệu cũ yếu hơn** (data card 5.26); **2022 thiếu nhiều tháng**.
 - **Hai nguồn đo khác nhau** (thiết bị, vị trí, cách tổng hợp thành phố), nên chênh lệch ở mục 2 gồm cả khác biệt vị trí, không chỉ sai số đo.
+- **Độ lớn (%) của một hiệu ứng phụ thuộc nguồn đo** (mục 2, DS2); chỉ so được chiều giữa hai nguồn.
 """
 
 
 def run(root: Path) -> None:
     daily = pd.read_parquet(root / "processed" / "daily.parquet")
     res = analyse(daily, Q4M.load(root))
+    q1p, q2p = REPORTS_DIR / "q1" / "tests.csv", REPORTS_DIR / "q2" / "contrasts.csv"
+    res["scale_factor"] = scale_factor(res["bland_altman"], pd.read_csv(q1p) if q1p.exists() else None,
+                                       pd.read_csv(q2p) if q2p.exists() else None)
     out = REPORTS_DIR / OUT
     out.mkdir(parents=True, exist_ok=True)
-    for name in ("distribution", "who_bins", "bland_altman", "trend_months", "trend", "trend_years"):
+    for name in ("distribution", "who_bins", "bland_altman", "trend_months", "trend", "trend_years", "scale_factor"):
         df = res[name]
         df = df.round({c: 4 for c in df.select_dtypes("number").columns})
         df.to_csv(out / f"{name}.csv", index=False, lineterminator="\n")
     (REPORTS_DIR / f"{OUT}.md").write_text(report(res), encoding="utf-8", newline="\n")
     figures(res, REPORTS_DIR / "figures")
-    for name in ("distribution", "bland_altman", "trend", "trend_years"):
+    for name in ("distribution", "bland_altman", "trend", "trend_years", "scale_factor"):
         print(res[name].round(3).to_string(index=False))

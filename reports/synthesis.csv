@@ -1,21 +1,48 @@
-side,item,source,estimate,ci_low,ci_high,unit,verdict,q_bh,origin,table,largest_drop,largest_rise,smallest_detectable_drop,largest_drop_any_variant,variants_kept_sign,hypothesis,raw_effect,adjusted_effect,diff,diff_ci_low,diff_ci_high,diff_kept_sign
-weather,Ngày gió yếu và lớp biên thấp so với ngày ngược lại (cùng mùa),hanoi_network,39.855,11.341,63.971,% cao hơn,supported,0.0021,Q2,weather,,,,,,,,,,,,
-weather,Ngày khô so với ngày mưa ≥ 1 mm (cùng mùa),hanoi_network,37.71,19.517,66.271,% cao hơn,supported,0.0005,Q2,weather,,,,,,,,,,,,
-weather,Ngày gió yếu và lớp biên thấp so với ngày ngược lại (cùng mùa),us_embassy,32.127,6.469,49.225,% cao hơn,supported,0.0035,Q2,weather,,,,,,,,,,,,
-weather,Ngày khô so với ngày mưa ≥ 1 mm (cùng mùa),us_embassy,46.329,23.92,74.86,% cao hơn,supported,0.0001,Q2,weather,,,,,,,,,,,,
-weather,Nhóm thời tiết giải thích thêm so với trung bình mùa (R²_cv),hanoi_network,0.28,0.162,0.369,R²,mô tả,,Q2,weather,,,,,,,,,,,,
-weather,Nhóm thời tiết giải thích thêm so với trung bình mùa (R²_cv),us_embassy,0.317,0.195,0.415,R²,mô tả,,Q2,weather,,,,,,,,,,,,
-weather,"Thời tiết cùng ngày, mùa, cháy so với trung bình tháng (R²_cv, để riêng từng năm)",us_embassy,0.3833,0.3228,0.4379,R²,supported,,deweathering 2016–2025,weather,,,,,,,,,,,,
-weather,Thêm thời tiết 1–3 ngày trước và biến gần đúng cho nghịch nhiệt (R²_cv),us_embassy,0.5372,0.4868,0.5811,R²,supported,,deweathering 2016–2025,weather,,,,,,,,,,,,
-,Ngày thường so với cuối tuần,hanoi_network,-11.0843,-27.3481,22.203,,not supported,,"Q1 (% xấp xỉ, chia cho trung vị cuối tuần)",bounds,27.3481,22.203,,27.3481,met,higher,,,,,,
-,Ngày thường so với cuối tuần,us_embassy,7.3018,-17.0113,22.7951,,not supported,,"Q1 (% xấp xỉ, chia cho trung vị cuối tuần)",bounds,17.0113,22.7951,,17.1159,met,higher,,,,,,
-,"Tết 2025, sau ghép theo thời tiết",hanoi_network,7.0269,-26.0873,77.3788,,not supported,,Q4,bounds,26.0873,77.3788,39.6615,67.7165,not met,lower,,,,,,
-,"Tết 2025, sau ghép theo thời tiết",us_embassy,22.3854,-13.702,70.8887,,not supported,,Q4,bounds,13.702,70.8887,28.3812,31.1776,met,lower,,,,,,
-,"lễ 30/4–1/5/2024, sau ghép theo thời tiết",hanoi_network,19.7003,-30.5088,100.9078,,not supported,,Q4,bounds,30.5088,100.9078,40.4221,62.6604,not met,lower,,,,,,
-,"lễ 30/4–1/5/2024, sau ghép theo thời tiết",us_embassy,39.5681,-7.4442,112.4702,,not supported,,Q4,bounds,7.4442,112.4702,34.3098,56.3167,not met,lower,,,,,,
-,"Tết, trung bình 5 năm (2017, 2019, 2020, 2024, 2025)",us_embassy,4.4322,-16.566,25.1642,,not supported,,Q4M,bounds,16.566,25.1642,16.5638,26.9014,not met,lower,,,,,,
-,Tết 2025,hanoi_network,,,,,supported,,Q4 (b),raw_vs_adjusted,,,,,,,-33.0407,7.0269,0.469,0.2068,0.7005,not met
-,Tết 2025,us_embassy,,,,,supported,,Q4 (b),raw_vs_adjusted,,,,,,,-18.5668,22.3854,0.4074,0.0778,0.6593,met
-,lễ 30/4–1/5/2024,hanoi_network,,,,,not supported,,Q4 (b),raw_vs_adjusted,,,,,,,35.4539,19.7003,-0.1236,-0.4884,0.1685,met
-,lễ 30/4–1/5/2024,us_embassy,,,,,not supported,,Q4 (b),raw_vs_adjusted,,,,,,,75.7879,39.5681,-0.2307,-0.6545,0.1585,met
-,"Tết, trung bình 5 năm",us_embassy,,,,,not supported,,Q4M (kết quả phụ),raw_vs_adjusted,,,,,,,-6.5606,4.4322,0.1112,-0.0415,0.2849,not met
+side,item,source,estimate,ci_low,ci_high,unit,verdict,q_bh,origin,table,largest_drop,largest_rise,smallest_detectable_drop,largest_drop_any_variant,variants_kept_sign,hypothesis,raw_effect,adjusted_effect,diff,diff_ci_low,diff_ci_high,diff_kept_sign,lag_hours,threshold,reference_runs,runs_not_lower,reading
+weather,Ngày gió yếu và lớp biên ban ngày thấp so với ngày ngược lại (cùng mùa),hanoi_network,39.855,11.341,63.971,% cao hơn,supported,0.0021,Q2,weather,,,,,,,,,,,,,,,,,
+weather,Ngày khô so với ngày mưa ≥ 1 mm (cùng mùa),hanoi_network,37.71,19.517,66.271,% cao hơn,supported,0.0005,Q2,weather,,,,,,,,,,,,,,,,,
+weather,Ngày gió yếu và lớp biên ban ngày thấp so với ngày ngược lại (cùng mùa),us_embassy,32.127,6.469,49.225,% cao hơn,supported,0.0035,Q2,weather,,,,,,,,,,,,,,,,,
+weather,Ngày khô so với ngày mưa ≥ 1 mm (cùng mùa),us_embassy,46.329,23.92,74.86,% cao hơn,supported,0.0001,Q2,weather,,,,,,,,,,,,,,,,,
+weather,"Ngày gió yếu và lớp biên ban đêm thấp so với ngày ngược lại (cùng mùa; tính cả ngày mưa, nên gồm cả khác biệt về mưa)",hanoi_network,95.8161,62.2717,113.4947,% cao hơn,supported,,"NB (làm sau, không thay Q2)",weather,,,,,,,,,,,,,,,,,
+weather,"Ngày gió yếu và lớp biên ban đêm thấp so với ngày ngược lại, chỉ trên ngày khô (cùng mùa)",hanoi_network,87.8022,53.4876,115.6375,% cao hơn,supported,,"NB (làm sau, không thay Q2)",weather,,,,,,,,,,,,,,,,,
+weather,"Ngày gió yếu và lớp biên ban đêm thấp so với ngày ngược lại (cùng mùa; tính cả ngày mưa, nên gồm cả khác biệt về mưa)",us_embassy,93.5189,63.1386,108.7789,% cao hơn,supported,,"NB (làm sau, không thay Q2)",weather,,,,,,,,,,,,,,,,,
+weather,"Ngày gió yếu và lớp biên ban đêm thấp so với ngày ngược lại, chỉ trên ngày khô (cùng mùa)",us_embassy,86.4279,57.6104,107.6831,% cao hơn,supported,,"NB (làm sau, không thay Q2)",weather,,,,,,,,,,,,,,,,,
+weather,"Gió, mỗi lần tăng gấp đôi (cùng mô hình có lớp biên ngày và đêm)",hanoi_network,-23.6559,-33.6445,-11.8748,% thay đổi,mô tả,,NB,weather,,,,,,,,,,,,,,,,,
+weather,"Lớp biên ban ngày, mỗi lần tăng gấp đôi (cùng mô hình)",hanoi_network,13.8489,-2.6424,32.3176,% thay đổi,mô tả,,NB,weather,,,,,,,,,,,,,,,,,
+weather,"Lớp biên ban đêm, mỗi lần tăng gấp đôi (cùng mô hình)",hanoi_network,-13.373,-17.4075,-9.3048,% thay đổi,mô tả,,NB,weather,,,,,,,,,,,,,,,,,
+weather,Mưa ≥ 1 mm so với ngày khô (cùng mô hình),hanoi_network,-18.0273,-25.9599,-7.1768,% thay đổi,mô tả,,NB,weather,,,,,,,,,,,,,,,,,
+weather,"Gió, mỗi lần tăng gấp đôi (cùng mô hình có lớp biên ngày và đêm)",us_embassy,-20.2957,-29.3137,-10.3571,% thay đổi,mô tả,,NB,weather,,,,,,,,,,,,,,,,,
+weather,"Lớp biên ban ngày, mỗi lần tăng gấp đôi (cùng mô hình)",us_embassy,11.4176,-2.205,26.0257,% thay đổi,mô tả,,NB,weather,,,,,,,,,,,,,,,,,
+weather,"Lớp biên ban đêm, mỗi lần tăng gấp đôi (cùng mô hình)",us_embassy,-13.6174,-17.0452,-10.0815,% thay đổi,mô tả,,NB,weather,,,,,,,,,,,,,,,,,
+weather,Mưa ≥ 1 mm so với ngày khô (cùng mô hình),us_embassy,-18.2476,-25.5117,-9.4736,% thay đổi,mô tả,,NB,weather,,,,,,,,,,,,,,,,,
+weather,Nhóm thời tiết giải thích thêm so với trung bình mùa (R²_cv),hanoi_network,0.28,0.162,0.369,R²,mô tả,,Q2,weather,,,,,,,,,,,,,,,,,
+weather,Nhóm thời tiết giải thích thêm so với trung bình mùa (R²_cv),us_embassy,0.317,0.195,0.415,R²,mô tả,,Q2,weather,,,,,,,,,,,,,,,,,
+weather,"Thời tiết cùng ngày, mùa, cháy so với trung bình tháng (R²_cv, để riêng từng năm)",us_embassy,0.3833,0.3228,0.4379,R²,supported,,deweathering 2016–2025,weather,,,,,,,,,,,,,,,,,
+weather,Thêm thời tiết 1–3 ngày trước và biến gần đúng cho nghịch nhiệt (R²_cv),us_embassy,0.5372,0.4868,0.5811,R²,supported,,deweathering 2016–2025,weather,,,,,,,,,,,,,,,,,
+,Ngày thường so với cuối tuần,hanoi_network,-11.0843,-27.3481,22.203,,not supported,,"Q1 (% xấp xỉ, chia cho trung vị cuối tuần)",bounds,27.3481,22.203,,27.3481,met,higher,,,,,,,,,,,
+,Ngày thường so với cuối tuần,us_embassy,7.3018,-17.0113,22.7951,,not supported,,"Q1 (% xấp xỉ, chia cho trung vị cuối tuần)",bounds,17.0113,22.7951,,17.1159,met,higher,,,,,,,,,,,
+,"Tết 2025, sau ghép theo thời tiết",hanoi_network,7.0269,-26.0873,77.3788,,not supported,,Q4,bounds,26.0873,77.3788,39.6615,67.7165,not met,lower,,,,,,,,,,,
+,"Tết 2025, sau ghép theo thời tiết",us_embassy,22.3854,-13.702,70.8887,,not supported,,Q4,bounds,13.702,70.8887,28.3812,31.1776,met,lower,,,,,,,,,,,
+,"lễ 30/4–1/5/2024, sau ghép theo thời tiết",hanoi_network,19.7003,-30.5088,100.9078,,not supported,,Q4,bounds,30.5088,100.9078,40.4221,62.6604,not met,lower,,,,,,,,,,,
+,"lễ 30/4–1/5/2024, sau ghép theo thời tiết",us_embassy,39.5681,-7.4442,112.4702,,not supported,,Q4,bounds,7.4442,112.4702,34.3098,56.3167,not met,lower,,,,,,,,,,,
+,"Tết, trung bình 5 năm (2017, 2019, 2020, 2024, 2025)",us_embassy,4.4322,-16.566,25.1642,,not supported,,Q4M,bounds,16.566,25.1642,16.5638,26.9014,not met,lower,,,,,,,,,,,
+,Tết 2025,hanoi_network,,,,,supported,,Q4 (b),raw_vs_adjusted,,,,,,,-33.0407,7.0269,0.469,0.2068,0.7005,not met,,,,,
+,Tết 2025,us_embassy,,,,,supported,,Q4 (b),raw_vs_adjusted,,,,,,,-18.5668,22.3854,0.4074,0.0778,0.6593,met,,,,,
+,lễ 30/4–1/5/2024,hanoi_network,,,,,not supported,,Q4 (b),raw_vs_adjusted,,,,,,,35.4539,19.7003,-0.1236,-0.4884,0.1685,met,,,,,
+,lễ 30/4–1/5/2024,us_embassy,,,,,not supported,,Q4 (b),raw_vs_adjusted,,,,,,,75.7879,39.5681,-0.2307,-0.6545,0.1585,met,,,,,
+,"Tết, trung bình 5 năm",us_embassy,,,,,not supported,,Q4M (kết quả phụ),raw_vs_adjusted,,,,,,,-6.5606,4.4322,0.1112,-0.0415,0.2849,not met,,,,,
+,"NO₂ trong Tết 2025, sau ghép",hanoi_network,-11.4382,-31.1826,40.2155,% thay đổi,,,AC,evidence,,,,,,,,,,,,,,,,,no tracer drop seen
+,"NO₂ trong lễ 30/4–1/5/2024, sau ghép",hanoi_network,-10.2764,-31.8413,23.7949,% thay đổi,,,AC,evidence,,,,,,,,,,,,,,,,,no tracer drop seen
+,"CO trong Tết 2025, sau ghép",hanoi_network,-35.2374,-51.2501,-16.2415,% thay đổi,,,AC,evidence,,,,,,,,,,,,,,,,,tracer drop measured
+,"CO trong lễ 30/4–1/5/2024, sau ghép",hanoi_network,47.6974,5.5251,106.5676,% thay đổi,,,AC,evidence,,,,,,,,,,,,,,,,,tracer rise
+,Giãn cách 1–22/4/2020: PM2.5 so với dự đoán của deweathering,us_embassy,-4.2718,,,% so với dự đoán,,,CV,evidence,,,,,,,,,,,,,,,86.0,27.0,not distinguishable from normal runs
+,Giãn cách 2021: PM2.5 so với dự đoán của deweathering,us_embassy,-25.6843,,,% so với dự đoán,,,CV,evidence,,,,,,,,,,,,,,,44.0,0.0,drop of lockdown size seen
+,Phần còn lại của đợt nghỉ học 2020: PM2.5 so với dự đoán của deweathering,us_embassy,2.8868,,,% so với dự đoán,,,CV,evidence,,,,,,,,,,,,,,,49.0,42.0,not distinguishable from normal runs
+,"Cháy ở miền núi phía Bắc (tháng 2–4), điểm cháy phía đầu gió",hanoi_network,0.1765,-0.0108,0.3804,r lớn nhất,,,Q3,evidence,,,,,,,,,,,,,31.0,0.218,,,not supported
+,"Cháy ở miền núi phía Bắc (tháng 2–4), điểm cháy không ở phía đầu gió",hanoi_network,0.0188,-0.176,0.1933,r lớn nhất,,,Q3,evidence,,,,,,,,,,,,,20.0,0.2156,,,not supported
+,"Cháy ở đồng bằng sông Hồng (tháng 10–12), điểm cháy phía đầu gió",hanoi_network,0.2273,-0.0068,0.335,r lớn nhất,,,Q3,evidence,,,,,,,,,,,,,27.0,0.2329,,,not supported
+,"Cháy ở đồng bằng sông Hồng (tháng 10–12), điểm cháy không ở phía đầu gió",hanoi_network,0.3432,0.1199,0.4927,r lớn nhất,,,Q3,evidence,,,,,,,,,,,,,3.0,0.2431,,,supported
+,"Cháy ở miền núi phía Bắc (tháng 2–4), điểm cháy phía đầu gió",us_embassy,0.2888,0.1203,0.4583,r lớn nhất,,,Q3,evidence,,,,,,,,,,,,,5.0,0.207,,,supported
+,"Cháy ở miền núi phía Bắc (tháng 2–4), điểm cháy không ở phía đầu gió",us_embassy,-0.0196,-0.18,0.1461,r lớn nhất,,,Q3,evidence,,,,,,,,,,,,,20.0,0.1901,,,not supported
+,"Cháy ở đồng bằng sông Hồng (tháng 10–12), điểm cháy phía đầu gió",us_embassy,0.1922,-0.0152,0.3341,r lớn nhất,,,Q3,evidence,,,,,,,,,,,,,18.0,0.2224,,,not supported
+,"Cháy ở đồng bằng sông Hồng (tháng 10–12), điểm cháy không ở phía đầu gió",us_embassy,0.3658,0.1343,0.5235,r lớn nhất,,,Q3,evidence,,,,,,,,,,,,,4.0,0.2452,,,supported

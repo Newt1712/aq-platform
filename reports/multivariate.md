@@ -32,20 +32,29 @@ Một ngày của thành phố, giai đoạn chính; thời tiết của ô ERA5
 
 Đủ mọi cặp và Đại sứ quán: `reports/multivariate/spearman.csv`.
 
-## 2. Độ dốc theo thông gió (mô hình hộp)
+## 2. Phần tại chỗ theo mô hình hộp
 
-`local_share` = −β trong ln PM2.5 = α + β·ln(thông gió), từng mùa. Theo mô hình hộp C = C_nền + Q/V, −β là phần do nguồn tại chỗ trong nồng độ, tại mức trung bình của mùa. So với "khoảng 1/3 là nguồn tại chỗ" (GAINS, dẫn trong báo cáo): CI chứa 1/3 → "matches 1/3"; trên → "higher than 1/3"; dưới → "lower than 1/3".
+Theo mô hình hộp C = C_nền + Q/V, −β trong ln PM2.5 = α + β·ln(thông gió) là phần do nguồn tại chỗ trong nồng độ, tại mức trung bình. So với "khoảng 1/3 là nguồn tại chỗ" (GAINS, dẫn trong báo cáo). Quy tắc đọc (sửa 2026-12-05, sửa một lỗi logic sau khi đã thấy kết quả; `docs/problem.md` "NB"): CI chứa 1/3 và không chứa 0 → "matches 1/3"; chứa cả 0 và 1/3 → "undetermined (CI holds 0 and 1/3)"; hẳn trên 1/3 → "higher than 1/3"; dưới 1/3 và trên 0 → "lower than 1/3"; dưới 1/3 và chứa 0 → "lower than 1/3, not distinguished from 0".
+
+**Số chính:** −β của hồi quy nhiều biến có thông gió (mục 3, giữ mùa, mưa, cháy và hướng gió cố định).
+
+| source | model | local_share | ci_low | ci_high | r2 | days | reading |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| hanoi_network | ventilation | 0.31 | 0.21 | 0.41 | 0.62 | 303 | matches 1/3 |
+| us_embassy | ventilation | 0.25 | 0.15 | 0.35 | 0.53 | 279 | matches 1/3 |
+
+**Phụ:** độ dốc một biến trong từng mùa. Mưa đi cùng lớp biên thấp và làm sạch không khí, nên độ dốc một biến bị kéo về 0.
 
 | season | days | stretches | local_share | ci_low | ci_high | r2 | reading | source |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| winter | 87 | 2 | 0.14 | -0.19 | 0.46 | 0.01 | matches 1/3 | hanoi_network |
-| spring | 46 | 1 | 0.19 | -0.03 | 0.40 | 0.09 | matches 1/3 | hanoi_network |
-| summer | 102 | 1 | 0.08 | -0.11 | 0.25 | 0.01 | lower than 1/3 | hanoi_network |
+| winter | 87 | 2 | 0.14 | -0.19 | 0.46 | 0.01 | undetermined (CI holds 0 and 1/3) | hanoi_network |
+| spring | 46 | 1 | 0.19 | -0.03 | 0.40 | 0.09 | undetermined (CI holds 0 and 1/3) | hanoi_network |
+| summer | 102 | 1 | 0.08 | -0.11 | 0.25 | 0.01 | lower than 1/3, not distinguished from 0 | hanoi_network |
 | autumn | 86 | 1 | 0.35 | 0.12 | 0.54 | 0.12 | matches 1/3 | hanoi_network |
-| winter | 66 | 2 | 0.08 | -0.31 | 0.37 | 0.01 | matches 1/3 | us_embassy |
-| spring | 61 | 1 | 0.11 | -0.06 | 0.31 | 0.03 | lower than 1/3 | us_embassy |
-| summer | 96 | 1 | 0.06 | -0.12 | 0.25 | 0.01 | lower than 1/3 | us_embassy |
-| autumn | 78 | 1 | 0.23 | -0.06 | 0.46 | 0.06 | matches 1/3 | us_embassy |
+| winter | 66 | 2 | 0.08 | -0.31 | 0.37 | 0.01 | undetermined (CI holds 0 and 1/3) | us_embassy |
+| spring | 61 | 1 | 0.11 | -0.06 | 0.31 | 0.03 | lower than 1/3, not distinguished from 0 | us_embassy |
+| summer | 96 | 1 | 0.06 | -0.12 | 0.25 | 0.01 | lower than 1/3, not distinguished from 0 | us_embassy |
+| autumn | 78 | 1 | 0.23 | -0.06 | 0.46 | 0.06 | undetermined (CI holds 0 and 1/3) | us_embassy |
 
 **Cách đọc thận trọng:** khi thông gió kém trên cả vùng, phần lan truyền từ nơi khác và phần hạt thứ cấp cũng tăng. Vì vậy −β gộp cả những phần đó, có thể lớn hơn phần tại chỗ thật. Đây là một gần đúng thô, không phải phép phân bổ nguồn.
 

@@ -69,6 +69,8 @@ Vòng trong chọn tổ hợp có tổng bình phương sai số nhỏ nhất tr
 
 ### 5.1 Theo mức PM2.5 thực đo (ngũ phân vị)
 
+**Cách đọc:** bảng này chia theo giá trị **thực đo**. Với mọi mô hình có R² < 1, ngày thực đo thấp nhất gần như chắc chắn bị dự đoán cao hơn, và ngày thực đo cao nhất bị dự đoán thấp hơn (regression to the mean). Vì vậy bảng có ích cho bài toán cảnh báo (những ngày tệ nhất thường bị dự đoán thấp), nhưng **không** cho biết mô hình có co dự đoán về giữa hay không; câu hỏi đó là của mục 5.2.
+
 | level | pm25_from | pm25_to | days | mean_residual_pct | mae_ug |
 |---|---|---|---|---|---|
 | 1 | 5.5 | 23.5 | 439 | -26.2 | 7.4 |
@@ -77,7 +79,29 @@ Vòng trong chọn tổ hợp có tổng bình phương sai số nhỏ nhất tr
 | 4 | 42.5 | 62.5 | 437 | 13.2 | 12.1 |
 | 5 | 62.5 | 177.7 | 438 | 20.6 | 20.4 |
 
-### 5.2 Theo mùa
+### 5.2 Calibration: theo mức dự đoán (E6, làm sau mọi kết quả trên)
+
+Chia theo ngũ phân vị của giá trị **dự đoán**. Mô hình hiệu chuẩn tốt thì phần dư trung bình gần 0 ở mọi nhóm, và độ dốc của ln thực đo theo ln dự đoán gần 1 (dưới 1: dự đoán dàn quá rộng; trên 1: dự đoán bị co về giữa).
+
+| model | level | predicted_from | predicted_to | days | mean_residual_pct | mae_ug |
+|---|---|---|---|---|---|---|
+| M2 | 1 | 10.9 | 25.2 | 439 | 8.6 | 7.1 |
+| M2 | 2 | 25.2 | 31.5 | 438 | -1.1 | 8.6 |
+| M2 | 3 | 31.6 | 40.2 | 438 | -3.6 | 9.0 |
+| M2 | 4 | 40.2 | 58.7 | 438 | -1.2 | 12.6 |
+| M2 | 5 | 58.7 | 147.9 | 438 | -2.4 | 18.0 |
+| ridge | 1 | 4.3 | 26.3 | 439 | 9.1 | 6.5 |
+| ridge | 2 | 26.3 | 32.3 | 438 | -3.2 | 9.1 |
+| ridge | 3 | 32.3 | 40.5 | 438 | -2.0 | 10.4 |
+| ridge | 4 | 40.5 | 55.9 | 438 | -1.9 | 13.3 |
+| ridge | 5 | 55.9 | 147.3 | 438 | 3.6 | 20.0 |
+
+| model | days | slope | ci_low | ci_high | reading |
+|---|---|---|---|---|---|
+| M2 | 2191 | 0.935 | 0.891 | 0.977 | spread too far |
+| ridge | 2191 | 0.954 | 0.910 | 1.002 | calibrated |
+
+### 5.3 Theo mùa
 
 | season | days | r2_M2 | mean_residual_pct | mae_ug |
 |---|---|---|---|---|
@@ -86,7 +110,7 @@ Vòng trong chọn tổ hợp có tổng bình phương sai số nhỏ nhất tr
 | summer | 683 | 0.250 | -0.091 | 7.767 |
 | autumn | 647 | 0.585 | -1.482 | 11.864 |
 
-### 5.3 Theo năm
+### 5.4 Theo năm
 
 | year | days | r2_M2 | mean_residual_pct | mae_ug |
 |---|---|---|---|---|
@@ -101,7 +125,7 @@ Vòng trong chọn tổ hợp có tổng bình phương sai số nhỏ nhất tr
 | 2024 | 280 | 0.588 | 5.888 | 8.686 |
 | 2025 | 78 | 0.650 | -12.090 | 10.915 |
 
-### 5.4 10 ngày sai nhiều nhất
+### 5.5 10 ngày sai nhiều nhất
 
 | date | observed_ug | predicted_ug | residual_pct | season | rain_mm | wind_speed | blh_night | fires_upwind |
 |---|---|---|---|---|---|---|---|---|

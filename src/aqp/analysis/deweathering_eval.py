@@ -7,7 +7,8 @@ a registered test, and nothing goes into all_tests.
 
 Reads   what deweathering.load reads, and data/processed/deweathered.parquet (the DW out-of-sample predictions)
 Writes  reports/deweathering_eval/{scores, metrics, comparisons, tuning_choices, errors_by_level, errors_by_season,
-        errors_by_year, largest_errors}.csv, reports/deweathering_eval.md, reports/figures/deweathering_eval.png
+        errors_by_year, largest_errors, calibration_by_prediction, calibration_slope}.csv,
+        reports/deweathering_eval.md, reports/figures/deweathering_eval.png
 
 Rules
   E1 metrics     out-of-sample predictions of M0, M1, M2, ridge and the two tuned models: RMSE of ln PM2.5, MAE and
@@ -23,6 +24,12 @@ Rules
                  their weather and fires; lag-1 autocorrelation over pairs of consecutive scored days.
   E5 figure      R2_cv with CIs; observed PM2.5 against M2 and M0 in the winter (Dec-Feb) with the most scored days,
                  chosen from the counts only.
+  E6 calibration added 2026-12-05, after every result above (docs/problem.md 2.1, "DW-E", E6). For M2 and ridge
+                 (fixed parameters): mean residual and MAE by quintile of the PREDICTION, and the slope of ln observed
+                 on ln predicted with the DW block bootstrap CI. Reading: slope 1 = calibrated; below 1 = predictions
+                 spread too far; above 1 = predictions pulled towards the middle. E4 groups by the OBSERVED value,
+                 which shows the same pattern for any model with R2 < 1 (regression to the mean), so it says nothing
+                 about calibration.
 
 Boosting runs in JOBS processes of one thread each: on a table this small, more threads per fit are slower.
 
@@ -206,6 +213,39 @@ def errors(d: pd.DataFrame, pred: pd.DataFrame, se: pd.DataFrame) -> dict:
             "autocorrelation": float(np.corrcoef(r[ok], lagged[ok])[0, 1]), "autocorrelation_pairs": int(ok.sum())}
 
 
+def _slope(y: np.ndarray, p: np.ndarray) -> float:
+    """OLS slope of y on p over the positions where both exist."""
+    ok = ~np.isnan(y) & ~np.isnan(p)
+    if ok.sum() < 3 or np.var(p[ok]) == 0:
+        return np.nan
+    return float(np.polyfit(p[ok], y[ok], 1)[0])
+
+
+def calibration(d: pd.DataFrame, pred: pd.DataFrame, models: tuple = ("M2", "ridge"),
+                reps: int = REPS) -> tuple:
+    """E6 -> (errors by quintile of the prediction, slope of ln observed on ln predicted with its CI)."""
+    use = dw.scored(d)
+    y = d.y.where(use).to_numpy(float)
+    bins, slopes = [], []
+    for name in models:
+        p = pred[name].where(use)
+        ok = p.notna()
+        res = (d.y - p)[ok]
+        level = pd.qcut(p[ok], LEVELS, labels=False)
+        ae = (np.exp(d.y[ok]) - np.exp(p[ok])).abs()
+        for q in range(LEVELS):
+            m = level == q
+            bins.append({"model": name, "level": q + 1, "predicted_from": float(np.exp(p[ok][m].min())),
+                         "predicted_to": float(np.exp(p[ok][m].max())), "days": int(m.sum()),
+                         "mean_residual_pct": pct(res[m].mean()), "mae_ug": float(ae[m].mean())})
+        pa = p.to_numpy(float)
+        lo, hi = bootstrap_ci(_slope, [(y, pa)], reps=reps)
+        slopes.append({"model": name, "days": int(ok.sum()), "slope": _slope(y, pa), "ci_low": lo, "ci_high": hi,
+                       "reading": ("calibrated" if lo <= 1 <= hi else
+                                   "pulled towards the middle" if lo > 1 else "spread too far")})
+    return pd.DataFrame(bins), pd.DataFrame(slopes)
+
+
 def busiest_winter(d: pd.DataFrame) -> tuple:
     """E5: (year of its January, first day, last day, scored days) of the Dec-Feb winter with most scored days."""
     use = dw.scored(d).to_numpy()
@@ -234,9 +274,10 @@ def analyse(d: pd.DataFrame, fixed: pd.DataFrame, jobs: int = JOBS, reps: int = 
         diff.append(float((pred[tuned][sel] - pred[fixed_name][sel]).abs().max()) if r.dw_point_chosen else np.nan)
     choices["max_abs_diff_vs_dw"] = diff
     se = dw.squared_errors(d, pred)
+    cal_bins, cal_slope = calibration(d, pred, reps=reps)
     return {"pred": pred, "scores": scores(se, reps), "metrics": metrics(d, pred, reps),
             "comparisons": compare(se, reps=reps), "choices": choices, **errors(d, pred, se),
-            "winter": busiest_winter(d)}
+            "calibration_bins": cal_bins, "calibration_slope": cal_slope, "winter": busiest_winter(d)}
 
 
 def fixed_predictions(root: Path, d: pd.DataFrame) -> tuple:
@@ -366,14 +407,22 @@ Vòng trong chọn tổ hợp có tổng bình phương sai số nhỏ nhất tr
 
 ### 5.1 Theo mức PM2.5 thực đo (ngũ phân vị)
 
+**Cách đọc:** bảng này chia theo giá trị **thực đo**. Với mọi mô hình có R² < 1, ngày thực đo thấp nhất gần như chắc chắn bị dự đoán cao hơn, và ngày thực đo cao nhất bị dự đoán thấp hơn (regression to the mean). Vì vậy bảng có ích cho bài toán cảnh báo (những ngày tệ nhất thường bị dự đoán thấp), nhưng **không** cho biết mô hình có co dự đoán về giữa hay không; câu hỏi đó là của mục 5.2.
+
 {_table(res["by_level"], 1)}
-### 5.2 Theo mùa
+### 5.2 Calibration: theo mức dự đoán (E6, làm sau mọi kết quả trên)
+
+Chia theo ngũ phân vị của giá trị **dự đoán**. Mô hình hiệu chuẩn tốt thì phần dư trung bình gần 0 ở mọi nhóm, và độ dốc của ln thực đo theo ln dự đoán gần 1 (dưới 1: dự đoán dàn quá rộng; trên 1: dự đoán bị co về giữa).
+
+{_table(res["calibration_bins"], 1)}
+{_table(res["calibration_slope"])}
+### 5.3 Theo mùa
 
 {_table(res["by_season"])}
-### 5.3 Theo năm
+### 5.4 Theo năm
 
 {_table(res["by_year"])}
-### 5.4 {LARGEST} ngày sai nhiều nhất
+### 5.5 {LARGEST} ngày sai nhiều nhất
 
 {_table(res["largest"], 1)}
 Tự tương quan bậc 1 của phần dư: **{res["autocorrelation"]:.2f}** trên {res["autocorrelation_pairs"]:,} cặp ngày liền nhau được chấm.
@@ -403,12 +452,14 @@ def run(root: Path) -> None:
     for name, key in (("scores", "scores"), ("metrics", "metrics"), ("comparisons", "comparisons"),
                       ("tuning_choices", "choices"), ("errors_by_level", "by_level"),
                       ("errors_by_season", "by_season"), ("errors_by_year", "by_year"),
-                      ("largest_errors", "largest")):
+                      ("largest_errors", "largest"), ("calibration_by_prediction", "calibration_bins"),
+                      ("calibration_slope", "calibration_slope")):
         df = res[key]
         num = df.select_dtypes("number").columns
         df.assign(**{c: df[c].round(4) for c in num}).to_csv(out / f"{name}.csv", index=False, lineterminator="\n")
     figure(res, d, REPORTS_DIR / "figures")
     (REPORTS_DIR / f"{OUT}.md").write_text(report(res, version), encoding="utf-8", newline="\n")
-    for key in ("scores", "metrics", "comparisons", "choices", "by_level", "by_season", "by_year", "largest"):
+    for key in ("scores", "metrics", "comparisons", "choices", "by_level", "calibration_bins", "calibration_slope",
+                "by_season", "by_year", "largest"):
         print(res[key].round(3).to_string(index=False))
     print(f"lag-1 autocorrelation of M2 residuals: {res['autocorrelation']:.3f} ({res['autocorrelation_pairs']} pairs)")

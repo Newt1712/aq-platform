@@ -57,3 +57,19 @@ def test_spearman_is_symmetric_and_counts_days():
     assert set(s.season) == {"all", *M.SEASONS}
     row = s[(s.season == "all") & (s.a == "y") & (s.b == "ventilation")].iloc[0]
     assert row.rho < -0.5 and row.n == len(Q1.CALENDAR)
+
+
+def test_reading_separates_undetermined_from_matching():
+    assert M.box_reading(0.2, 0.45) == M.MATCHES
+    assert M.box_reading(-0.19, 0.46) == M.UNDETERMINED
+    assert M.box_reading(0.4, 0.6) == M.HIGHER
+    assert M.box_reading(0.05, 0.25) == M.LOWER
+    assert M.box_reading(-0.1, 0.25) == M.LOWER_ZERO
+
+
+def test_local_share_is_minus_the_ventilation_coefficient():
+    d = _days(local=1 / 3)
+    r, _ = M.regression(d, pooled_ventilation=True, reps=100)
+    ls = M.local_share(r.assign(source="x")).iloc[0]
+    assert ls.local_share == pytest.approx(1 / 3, abs=0.06)
+    assert ls.ci_low < ls.local_share < ls.ci_high and ls.reading == M.MATCHES

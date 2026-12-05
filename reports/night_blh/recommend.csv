@@ -1,0 +1,8 @@
+season,cell,wind,night_blh,days,share_above_50,ci_low_50,ci_high_50,other_years_days,other_years_share_above_50,limit
+winter,highest,yếu,thấp,36,80.5556,54.8368,100.0,214,88.3178,"thời tiết đã đo của chính ngày đó, không phải dự báo"
+winter,lowest,mạnh,cao,35,5.7143,0.0,14.2857,206,20.8738,"thời tiết đã đo của chính ngày đó, không phải dự báo"
+spring,highest,yếu,thấp,13,15.3846,0.0,33.3333,112,60.7143,"thời tiết đã đo của chính ngày đó, không phải dự báo"
+spring,lowest,mạnh,cao,20,5.0,0.0,14.2857,108,5.5556,"thời tiết đã đo của chính ngày đó, không phải dự báo"
+summer,all cells equal,yếu,thấp,33,0.0,0.0,0.0,176,9.6591,"thời tiết đã đo của chính ngày đó, không phải dự báo"
+autumn,highest,yếu,thấp,30,30.0,11.1111,52.1821,153,61.4379,"thời tiết đã đo của chính ngày đó, không phải dự báo"
+autumn,lowest,mạnh,cao,35,0.0,0.0,0.0,257,17.8988,"thời tiết đã đo của chính ngày đó, không phải dự báo"
