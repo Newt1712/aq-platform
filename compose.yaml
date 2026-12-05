@@ -4,8 +4,17 @@
 #   docker compose run --rm test
 # Secrets: Compose reads .env on the host for ${...} at run time (CI: plain environment variables);
 # they are never copied into the image (.dockerignore). Empty when unset: only the steps that need a key fail.
-# The Lambda platform is added as profiles: batch (below) / stream / dashboard.
+# The Lambda platform is added as profiles: batch / stream (below) / dashboard.
 name: aq-platform  # fixed project name, independent of the folder name
+
+# Where the platform jobs store data. Defaults = the local SeaweedFS. Another S3 store: put these (and the
+# keys) in an env file of its own and run with --no-deps, so the local cluster is not started:
+#   docker compose --env-file .env.r2 --profile batch run --rm --no-deps bulk-ingest ...
+x-store: &store
+  S3_ENDPOINT: ${S3_ENDPOINT:-http://seaweed-filer:8333}
+  S3_REGION: ${S3_REGION:-us-east-1}
+  LANDING_BUCKET: ${LANDING_BUCKET:-landing}
+  CURATED_BUCKET: ${CURATED_BUCKET:-curated}
 
 x-weed: &weed
   image: chrislusf/seaweedfs:4.55
@@ -32,8 +41,10 @@ services:
 
   # ---- profile batch: storage (SeaweedFS, S3 API) + Spark batch jobs ----
   #   docker compose --profile batch up -d --wait seaweed-filer   storage (master, 4 volumes, filer + S3)
-  #   docker compose --profile batch run --rm landing-seed  copy local raw OpenAQ files into s3://landing
+  #   docker compose --profile batch run --rm bulk-ingest --countries ... --from ... --to ...  fill s3://landing
   #   docker compose --profile batch run --rm spark normalize.py --verify
+  # Remote store (R2): reading is latency-bound (~0.3 s per small file per thread), so run more threads than
+  # cores: ... run --rm --no-deps spark --master "local[32]" normalize.py --verify  (KH: 305 s -> 83 s)
   # 4 volume servers with replication 002 (3 copies): losing one server keeps reads AND writes working
   # (with only 3 servers, writes stop). master.toml repairs missing replicas every 5 minutes.
   seaweed-master:
@@ -91,16 +102,24 @@ services:
       interval: 5s
       retries: 30
 
-  # one-shot: buckets (idempotent), then local raw files -> s3://landing (same key layout as the OpenAQ archive)
-  landing-seed:
-    <<: *weed
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        printf 's3.bucket.create -name landing\ns3.bucket.create -name curated\n' | weed shell -master=seaweed-master:9333
-        weed filer.copy -c 16 /src/openaq/ http://seaweed-filer:8888/buckets/landing/openaq/
-        weed filer.copy /src/openaq_meta/locations_asia.json http://seaweed-filer:8888/buckets/landing/openaq_meta/
-    volumes: ["./data/raw:/src:ro"]
+  # one-shot: OpenAQ public archive -> s3://landing (no local copy); rerun to resume. Creates the bucket.
+  #   docker compose --profile batch run --rm bulk-ingest --countries VN,LA,KH,TH --from 2019-01 --to 2026-10
+  # FIRMS (area API, N1 box) -> s3://landing/firms/area/, same image:
+  #   docker compose --env-file .env --env-file .env.r2 --profile batch run --rm --no-deps \
+  #     --entrypoint python bulk-ingest firms_landing.py [--dry-run]
+  bulk-ingest:
+    build: {context: ., dockerfile: platform/ingest/Dockerfile}
+    image: aqp-ingest:latest
+    profiles: [batch]
+    environment:
+      <<: *store
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+      FIRMS_MAP_KEY: ${FIRMS_MAP_KEY:-}
+      FIRMS_API: ${FIRMS_API:-}
+    volumes:
+      - ./data/interim:/data/interim  # inventory in, problem report out
+      - ./data/raw/openaq_meta:/data/raw/openaq_meta:ro  # station catalog
     depends_on: {seaweed-filer: {condition: service_healthy}}
 
   spark:
@@ -108,12 +127,162 @@ services:
     image: aqp-spark:latest
     profiles: [batch]
     environment:
-      S3_ENDPOINT: http://seaweed-filer:8333
+      <<: *store
       AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-}
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-}
     depends_on: {seaweed-filer: {condition: service_healthy}}
 
+  # ---- profile stream: Kafka (3 brokers, KRaft, each broker is also a controller) + stream jobs ----
+  #   docker compose --profile stream up -d --wait kafka-init        brokers + topics
+  #   docker compose --env-file .env.r2 --profile stream run --rm --no-deps replayer --from ... --to ...
+  # Topic openaq.replay (same layout) takes scenario replays: their old event times must not meet the live
+  # stream's watermark (found in S5, 2026-12-05).
+  # Topic openaq.measurements: 6 partitions, RF 3, min.insync.replicas 2, key = station_id. With acks=all a
+  # write succeeds while 2 of 3 brokers are up (S3: one broker lost). Heap 256 MB per broker (laptop).
+  kafka1: &kafka
+    image: apache/kafka:4.3.1
+    profiles: [stream]
+    environment: &kafka-env
+      KAFKA_NODE_ID: 1
+      CLUSTER_ID: U6Cw1WRMTyWeb-OGDGhTvg  # kafka-storage.sh random-uuid; fixed so the volumes keep working
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,HOST://:19092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka1:9092,HOST://localhost:19092
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx256m
+    volumes: [kafka1:/var/lib/kafka/data]
+    ports: ["127.0.0.1:19092:19092"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 20s
+      retries: 30
+  kafka2:
+    <<: *kafka
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 2
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,HOST://:19093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka2:9092,HOST://localhost:19093
+    volumes: [kafka2:/var/lib/kafka/data]
+    ports: ["127.0.0.1:19093:19093"]
+  kafka3:
+    <<: *kafka
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 3
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,HOST://:19094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka3:9092,HOST://localhost:19094
+    volumes: [kafka3:/var/lib/kafka/data]
+    ports: ["127.0.0.1:19094:19094"]
+
+  # one-shot: create the topics (idempotent: --if-not-exists)
+  kafka-init:
+    image: apache/kafka:4.3.1
+    profiles: [stream]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        T=/opt/kafka/bin/kafka-topics.sh; B=kafka1:9092,kafka2:9092,kafka3:9092
+        $$T --bootstrap-server $$B --create --if-not-exists --topic openaq.measurements --partitions 6 \
+          --replication-factor 3 --config min.insync.replicas=2 --config retention.ms=604800000
+        $$T --bootstrap-server $$B --create --if-not-exists --topic openaq.replay --partitions 6 \
+          --replication-factor 3 --config min.insync.replicas=2 --config retention.ms=604800000
+        $$T --bootstrap-server $$B --create --if-not-exists --topic firms.fires --partitions 3 \
+          --replication-factor 3 --config min.insync.replicas=2 --config retention.ms=604800000
+        $$T --bootstrap-server $$B --describe
+    depends_on:
+      kafka1: {condition: service_healthy}
+      kafka2: {condition: service_healthy}
+      kafka3: {condition: service_healthy}
+
+  replayer:
+    build: {context: ., dockerfile: platform/stream/Dockerfile}
+    image: aqp-stream:latest
+    profiles: [stream]
+    environment:
+      <<: *store
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+      KAFKA_BOOTSTRAP: kafka1:9092,kafka2:9092,kafka3:9092
+    depends_on: {kafka-init: {condition: service_completed_successfully}}
+
+  # live poller (long-running): OpenAQ latest per parameter -> Kafka every 15 min; state in a named volume
+  #   docker compose --env-file .env --env-file .env.r2 --profile stream up -d poller
+  poller:
+    image: aqp-stream:latest
+    profiles: [stream]
+    entrypoint: ["python", "poller.py"]
+    command: ["--cycle", "900"]
+    environment:
+      <<: *store
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+      OPENAQ_API_KEY: ${OPENAQ_API_KEY:-}
+      KAFKA_BOOTSTRAP: kafka1:9092,kafka2:9092,kafka3:9092
+    volumes: [poller-state:/state]
+    restart: unless-stopped
+    depends_on: {kafka-init: {condition: service_completed_successfully}}
+
+  redis:
+    image: redis:8.2
+    profiles: [stream]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
+    volumes: [redis:/data]
+    ports: ["127.0.0.1:16379:6379"]  # 16379: another project on this machine uses 6379
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  # speed layer (long-running): Kafka -> Redis speed view + raw sink. Checkpoints in a named volume.
+  #   docker compose --env-file .env.r2 --profile stream up -d speed
+  speed:
+    image: aqp-spark:latest
+    profiles: [stream]
+    environment:
+      <<: *store
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-}
+      KAFKA_BOOTSTRAP: kafka1:9092,kafka2:9092,kafka3:9092
+      REDIS_URL: redis://redis:6379/0
+    command: ["speed.py"]
+    volumes: [spark-checkpoints:/checkpoints]
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+  # serving layer: http://localhost:8501. Without Redis it shows batch values only (degraded mode, S9).
+  #   docker compose --env-file .env.r2 --profile dashboard up -d --no-deps dashboard
+  dashboard:
+    build: {context: ., dockerfile: platform/dashboard/Dockerfile}
+    image: aqp-dashboard:latest
+    profiles: [dashboard]
+    environment:
+      <<: *store
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+      REDIS_URL: redis://redis:6379/0
+    ports: ["127.0.0.1:8501:8501"]
+
 volumes:
+  poller-state: {}
+  redis: {}
+  spark-checkpoints: {}
+  kafka1: {}
+  kafka2: {}
+  kafka3: {}
   seaweed-master: {}
   seaweed-volume1: {}
   seaweed-volume2: {}

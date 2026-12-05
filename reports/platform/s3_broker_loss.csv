@@ -1,0 +1,4 @@
+at,mode,victim,kill_after_s,docker_stop_s,all_partitions_led_after_s,sent,delivered,failed,in_topic,replay_seconds,events_per_s,full_isr_after_restart_s,pass,replayer_log
+2026-12-05T08:16:53+00:00,stop,kafka3,20,7.3,18.5,222391,222391,0,222391,117.1,1898.5,14.5,True,s3_replayer_20261205_151423.log
+2026-12-05T08:20:02+00:00,kill,kafka1,20,1.2,31.5,239330,239330,0,239330,134.8,1775.4,14.6,True,s3_replayer_20261205_151714.log
+2026-12-05T08:44:26+00:00,stop,kafka1,20,9.5,21.6,240996,240996,0,240996,119.4,2018.4,18.5,True,s3_replayer_20261205_154141.log
