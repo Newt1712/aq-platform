@@ -1,0 +1,5 @@
+source_log,master,layout,objects,bytes,list_seconds,read_tasks,query_rows,query_seconds,checksum,note
+s10_both_n1.log,"local[32,4]",landing,505614,462637407,363.2,15801,8175,2278.3,-415904648397801133243,"same run, both layouts; the comparison used in the report"
+s10_both_n1.log,"local[32,4]",curated,304,193317026,0.7,32,8175,14.3,-415904648397801133243,"same run, both layouts; the comparison used in the report"
+s10_curated_n1_station.log,"local[32,4]",curated,287,193558784,1.3,31,8175,27.4,-415904648397801133243,curated rebuilt with station_id (N3 fix); same checksum as landing
+s10_landing_n1_run3.log,local[32],landing,505614,462637407,343.7,15801,8175,3518.8,-317312654350795114839,"landing alone, local[32] without ,4 retries; checksum differs because this run predates the decimal mean fix (double sums depend on row order); not used for the comparison"

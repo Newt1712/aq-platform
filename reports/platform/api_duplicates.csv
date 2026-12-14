@@ -1,0 +1,2 @@
+at,parameter_id,parameter,requests,http_errors,http_429,rows,distinct_sensors,sensors_seen_twice_or_more,max_times_one_sensor,exact_repeats_sensor_datetime
+2026-12-10T14:49:11+00:00,2,pm25,23,0,0,22093,22093,0,1,0

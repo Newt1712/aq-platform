@@ -18,6 +18,13 @@ Rules
                 X-Ratelimit-Reset; HTTP 429 -> wait (Retry-After or reset), counted, retried (S14)
   L5 end of data a page past the end answers 404: that ends the parameter, it is not an error
   L6 key        the API key travels in a header, never in a URL or a log line
+  L8 stop       SIGTERM (docker stop / restart) ends the cycle between two parameters: the messages already
+                sent are flushed and saved in the state, so a restart resends nothing (S13). A hard kill
+                (SIGKILL) can still resend one cycle; K3/N4 remove those copies downstream
+  L9 errors     every answer that is not 200, 404 or 429 is counted per status in `error_statuses` and the first
+                one is kept in `first_error` (status and the first 200 characters of the body, the key blanked):
+                a cycle in which every request failed (2026-12-07, 21:21-23:21 UTC, 8 cycles) said only
+                "http_errors: 14" and the cause could not be found afterwards
   L7 stale      "latest" includes sensors that stopped years ago (first live cycle 2026-12-05: newest values
                 from 2019 on); a value older than --max-age-hours (default 48) is counted as `stale`, not sent
 Prints one JSON line per cycle starting with POLL_STATS.
@@ -27,6 +34,7 @@ Usage: python poller.py [--cycle 900] [--once] [--countries VN,LA,KH,TH]
 import argparse
 import json
 import os
+import signal
 import sys
 import time
 import urllib.error
@@ -74,13 +82,18 @@ class Limiter:
 
 
 def http_get(path: str, key: str, timeout=60):
-    """(status, body dict | None, headers). Network errors raise; HTTP errors are returned."""
+    """(status, body dict, headers). Network errors raise; an HTTP error is returned with {"error": first 200 chars
+    of its body, the key blanked} (L9)."""
     req = urllib.request.Request(API + path, headers={"X-API-Key": key, "User-Agent": "aqp-poller"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, json.loads(r.read()), dict(r.headers)
     except urllib.error.HTTPError as e:
-        return e.code, None, dict(e.headers or {})
+        try:
+            text = e.read(400).decode("utf-8", "replace")
+        except Exception:  # the body is only a hint for the log
+            text = ""
+        return e.code, {"error": text.replace(key, "***")[:200]}, dict(e.headers or {})
 
 
 def latest(get, limiter: Limiter, param_id: int, stats: dict, max_pages=60):
@@ -98,6 +111,9 @@ def latest(get, limiter: Limiter, param_id: int, stats: dict, max_pages=60):
             break
         if status != 200:
             stats["http_errors"] += 1
+            by = stats.setdefault("error_statuses", {})
+            by[str(status)] = by.get(str(status), 0) + 1
+            stats.setdefault("first_error", {"status": status, "body": (body or {}).get("error", "")})
             break
         limiter.observe(headers)
         res = body.get("results") or []
@@ -147,7 +163,7 @@ def stamp(now: datetime) -> str:
 
 
 def cycle(get, limiter, prod, catalog, last: dict[str, str], topic=TOPIC,
-          now=lambda: datetime.now(timezone.utc), max_age_hours: float = 48) -> dict:
+          now=lambda: datetime.now(timezone.utc), max_age_hours: float = 48, stop=lambda: False) -> dict:
     t0 = time.time()
     stats = {"requests": 0, "pages": 0, "http_429": 0, "http_errors": 0, "rows": 0, "in_scope": 0, "stale": 0,
              "new": 0, "delivered": 0, "failed": 0}
@@ -158,6 +174,9 @@ def cycle(get, limiter, prod, catalog, last: dict[str, str], topic=TOPIC,
         stats["failed" if err else "delivered"] += 1
 
     for pid in PARAMS:
+        if stop():  # L8: stop between parameters; what was sent is flushed and saved below
+            stats["stopped"] = True
+            break
         rows = latest(get, limiter, pid, stats)
         stats["rows"] += len(rows)
         recs = records(rows, pid, catalog)
@@ -218,19 +237,24 @@ def main() -> None:
     last = load_state(STATE)
     limiter = Limiter()
     print(f"poller: {len(catalog)} stations in scope, {len(last)} sensors in state", flush=True)
+    stopping = []
+    signal.signal(signal.SIGTERM, lambda *_: stopping.append(1))
     while True:
         start = time.monotonic()
         try:
             stats = cycle(lambda path: http_get(path, key), limiter, prod, catalog, last,
-                          max_age_hours=a.max_age_hours)
+                          max_age_hours=a.max_age_hours, stop=lambda: bool(stopping))
             save_state(STATE, last)
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             stats = {"error": type(e).__name__}
         stats["at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         print("POLL_STATS " + json.dumps(stats), flush=True)
-        if a.once:
-            sys.exit(0 if "error" not in stats and stats["failed"] == 0 else 1)
-        time.sleep(max(0, a.cycle - (time.monotonic() - start)))
+        if a.once or stopping:
+            sys.exit(0 if "error" not in stats and stats.get("failed", 0) == 0 else 1)
+        while not stopping and time.monotonic() - start < a.cycle:
+            time.sleep(1)
+        if stopping:
+            sys.exit(0)
 
 
 if __name__ == "__main__":

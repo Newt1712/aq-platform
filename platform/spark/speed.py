@@ -15,6 +15,7 @@ Rules (the same definitions as the batch views, so S7 compares like with like)
   K5 hourly     per hour, station, parameter: the mean of the sensors' means (views V3); the state keeps sum and
                 count per sensor, and Redis gets the full aggregate of every changed group (update mode), so
                 replaying a batch writes the same values (idempotent)
+  K6 Redis down the micro-batch waits and retries until Redis answers; the query does not fail (S9)
 
 SPEED VIEW (Redis)
   aq:h:<station>:<parameter>:<hour>  hash sensor -> "sum,count,max_ingest_ms"   expires after KEEP_HOURS
@@ -38,6 +39,7 @@ from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import DoubleType, LongType, StringType, StructField, StructType
 
+import alerting as A
 import normalize as N
 
 TOPIC = os.environ.get("MEASUREMENTS_TOPIC") or "openaq.measurements"
@@ -153,6 +155,54 @@ def to_redis(client, rows: list, batch_id: int, now_ms=lambda: int(time.time() *
     return stats
 
 
+def evaluate_alerts(client, prefix: str, hanoi: set[int], written_ms: int) -> list[dict]:
+    """S8 (alerting.py A1-A5): process the Hanoi city hours not yet processed, raise each episode once.
+    State (cursor, counters) and the set of raised episodes live in Redis, so a restart neither repeats
+    nor skips an alert."""
+    keys = [f"{s}:pm25" for s in sorted(hanoi)]
+    p = client.pipeline(transaction=False)
+    for k in keys:
+        p.zrange(f"{prefix}:hours:{k}", 0, -1)
+    hour_lists = p.execute()
+    q = client.pipeline(transaction=False)
+    wanted = [(k, int(h if isinstance(h, (int, str)) else h.decode())) for k, hs in zip(keys, hour_lists) for h in hs]
+    for k, h in wanted:
+        q.hgetall(f"{prefix}:h:{k}:{h}")
+    per_station: dict[int, dict[int, float]] = {}
+    for (k, h), f in zip(wanted, q.execute()):
+        if f:
+            v = station_hours({(a.decode() if isinstance(a, bytes) else a): (b.decode() if isinstance(b, bytes) else b)
+                               for a, b in f.items()})
+            per_station.setdefault(int(k.split(":")[0]), {})[h] = v
+    city = A.city_hours(per_station)
+    if not city:
+        return []
+    raw = client.hgetall(f"{prefix}:alert:state")
+    state = {(a.decode() if isinstance(a, bytes) else a): int(b) for a, b in raw.items()}
+    m = A.Episodes(state)
+    newest = max(city)
+    first = m.state["cursor"] + 3600 if m.state["cursor"] else min(city)
+    raised = []
+    for h in range(first, newest, 3600):  # A5: not the newest hour, it may still be filling
+        a = m.step(h, A.mean_24h(city, h))
+        if a and client.set(f"{prefix}:alert:sent:{a['start']}", 1, nx=True):
+            a.update({"emitted_ms": written_ms, "newest_hour": newest})
+            client.lpush(f"{prefix}:alerts", json.dumps(a))
+            raised.append(a)
+    client.hset(f"{prefix}:alert:state", mapping=m.state)
+    return raised
+
+
+def hanoi_stations(spark, views: str) -> set[int]:
+    """Station ids inside the Hanoi box, from the batch stations view (empty if the view is missing)."""
+    try:
+        rows = spark.read.parquet(f"{views.rstrip('/')}/stations").select("station_id", "lat", "lon").collect()
+    except Exception as e:  # a fresh store without views: no alerts, said in the log
+        print(f"no stations view ({type(e).__name__}): Hanoi alerts off", flush=True)
+        return set()
+    return {r.station_id for r in rows if A.in_hanoi(r.lat, r.lon)}
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--starting", default="earliest", help="Kafka startingOffsets for a fresh checkpoint")
@@ -166,6 +216,7 @@ def main() -> None:
     p.add_argument("--topic", default=TOPIC)
     p.add_argument("--prefix", default="aq", help="Redis key prefix (scenario runs use their own)")
     p.add_argument("--name", default="speed", help="query name = checkpoint subfolder")
+    p.add_argument("--views", default=f"s3a://{N.CURATED_BUCKET}/views/", help="for the Hanoi station list (S8)")
     a = p.parse_args()
 
     import redis  # in the Spark image (Dockerfile)
@@ -180,9 +231,27 @@ def main() -> None:
     parsed = parse(kafka)
     state = hourly_state(label(parsed, read_conventions(spark, a.conventions)), a.watermark)
     client = redis.Redis.from_url(REDIS_URL)
+    hanoi = hanoi_stations(spark, a.views)
+    print(f"Hanoi alert stations: {len(hanoi)}", flush=True)
 
     def sink(df: DataFrame, batch_id: int) -> None:
-        stats = to_redis(client, df.collect(), batch_id, prefix=a.prefix)
+        """K6 serving down (S9): a Redis error does not fail the query; the batch is retried every 5 s until
+        Redis answers. Spark commits the batch only when this returns, so nothing is skipped, and rewriting
+        a batch gives the same values (K5), so a half-written batch is harmless."""
+        rows, down = df.collect(), 0
+        while True:
+            try:
+                stats = to_redis(client, rows, batch_id, prefix=a.prefix)
+                if hanoi and stats.get("rows"):
+                    stats["alerts"] = len(evaluate_alerts(client, a.prefix, hanoi, stats["written_ms"]))
+                break
+            except (redis.ConnectionError, redis.TimeoutError) as e:
+                if down % 12 == 0:
+                    print(f"SPEED_REDIS_DOWN batch {batch_id}: {type(e).__name__}, retrying every 5 s", flush=True)
+                down += 1
+                time.sleep(5)
+        if down:
+            stats["redis_down_s"] = down * 5
         print("SPEED_BATCH " + json.dumps(stats), flush=True)
 
     q = (state.writeStream.outputMode("update").foreachBatch(sink).trigger(processingTime=a.trigger)

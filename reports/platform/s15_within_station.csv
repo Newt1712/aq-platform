@@ -1,0 +1,9 @@
+country,season,stations,median_rho,ci_low,ci_high,share_stations_rho_positive
+KH,burning (Feb-Apr),8,0.112,0.03,0.217,0.875
+KH,other months,15,0.09,0.014,0.128,0.8
+LA,burning (Feb-Apr),149,0.684,0.655,0.703,1.0
+LA,other months,153,0.389,0.374,0.406,0.993
+TH,burning (Feb-Apr),469,0.252,0.235,0.273,0.957
+TH,other months,518,0.272,0.259,0.281,0.988
+VN,burning (Feb-Apr),24,0.293,0.236,0.33,1.0
+VN,other months,27,0.369,0.337,0.424,1.0

@@ -12,7 +12,8 @@ Rules
                 run (network or API down); the exit code is 1 if the scope is not complete
   F4 secret     FIRMS_MAP_KEY is in every URL: no URL is ever printed or logged
 Server   FIRMS_API picks one of APIS (default: the first); no other address gets the key.
-Limit    5,000 transactions / 10 min per key; one call per PAUSE seconds stays far below it.
+Limit    5,000 transactions / 10 min per key; one call per PAUSE seconds stays below it. If NASA still
+         answers "exceeded" (as text, status 200) the call waits RATE_WAIT s and is repeated: not a failure (F5).
 Target   any S3 API: S3_ENDPOINT, S3_REGION, S3_ACCESS_KEY, S3_SECRET_KEY, LANDING_BUCKET (as s3_bulk.py).
 Prints one JSON line starting with FIRMS_STATS.
 
@@ -35,7 +36,9 @@ BOX = "97,5,110,24"  # W,S,E,N
 SENSORS = {"viirs-snpp": "VIIRS_SNPP", "modis": "MODIS"}
 DAYS = 5
 FIRST, LAST = date(2019, 1, 1), date(2026, 10, 31)
-PAUSE = 1.0
+PAUSE = 2.5  # an area call costs ~13 transactions (measured 2026-12-06): 2.5 s stays near 3,000 per 10 min
+RATE_WAIT = 120
+RATE_RETRIES = 10
 ATTEMPTS = 4
 MAX_CONSECUTIVE_ERRORS = 5
 
@@ -63,8 +66,14 @@ def landing_key(sensor: str, source: str, first: date, days: int) -> str:
     return f"{PREFIX}{sensor}/{source}_{first.isoformat()}_{days}d.csv.gz"
 
 
+class RateLimited(Exception):
+    pass
+
+
 def check_body(text: str) -> None:
     """F2: only a FIRMS CSV is stored (the API answers errors as plain text with status 200)."""
+    if "exceeded" in text[:300].lower():
+        raise RateLimited(text[:80])
     if not text.startswith("latitude,"):
         raise ValueError(f"not a FIRMS CSV: {text[:80]!r}")
 
@@ -111,7 +120,7 @@ def plan(avail: dict, first: date, last: date) -> list[tuple[str, str, date, int
 
 
 def ingest(s3, fetch, base: str, key: str, first: date = FIRST, last: date = LAST,
-           limit: int | None = None, dry_run: bool = False, pause: float = PAUSE) -> dict:
+           limit: int | None = None, dry_run: bool = False, pause: float = PAUSE, sleep=time.sleep) -> dict:
     avail = availability(fetch, base, key)
     calls = plan(avail, first, last)
     have = existing(s3, BUCKET)
@@ -125,8 +134,16 @@ def ingest(s3, fetch, base: str, key: str, first: date = FIRST, last: date = LAS
     streak = 0
     for sensor, source, d, n in todo[:limit] if limit else todo:
         try:
-            text = fetch(f"{base}/area/csv/{key}/{source}/{BOX}/{n}/{d.isoformat()}")
-            check_body(text)
+            for attempt in range(RATE_RETRIES + 1):  # F5
+                text = fetch(f"{base}/area/csv/{key}/{source}/{BOX}/{n}/{d.isoformat()}")
+                try:
+                    check_body(text)
+                    break
+                except RateLimited:
+                    stats["rate_limited"] = stats.get("rate_limited", 0) + 1
+                    if attempt == RATE_RETRIES:
+                        raise ValueError("still rate limited after the retries")
+                    sleep(RATE_WAIT)
         except (ConnectionError, ValueError) as e:
             stats["failed"] += 1
             streak += 1
@@ -146,7 +163,7 @@ def ingest(s3, fetch, base: str, key: str, first: date = FIRST, last: date = LAS
         stats["bytes_gz"] += len(body)
         if stats["written"] % 100 == 0:
             print(f"progress {stats['written']}/{len(todo)}", flush=True)
-        time.sleep(pause)
+        sleep(pause)
     stats["complete"] = len(existing(s3, BUCKET) & {landing_key(*c) for c in calls}) == len(calls)
     return stats
 

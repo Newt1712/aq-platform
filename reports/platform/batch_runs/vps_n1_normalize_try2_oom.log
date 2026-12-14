@@ -1,0 +1,610 @@
+ Container norm-vps-n1 Creating 
+ Container norm-vps-n1 Created 
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/11 03:00:52 INFO SparkContext: Running Spark version 4.3.0
+26/12/11 03:00:52 INFO SparkContext: OS info Linux, 5.15.0-46-generic, amd64
+26/12/11 03:00:52 INFO SparkContext: Java version 21.0.13+9-LTS
+26/12/11 03:00:52 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/11 03:00:53 INFO ResourceUtils: ==============================================================
+26/12/11 03:00:53 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/11 03:00:53 INFO ResourceUtils: ==============================================================
+26/12/11 03:00:53 INFO SparkContext: Submitted application: aq-normalize
+26/12/11 03:00:53 INFO SecurityManager: Changing view acls to: spark
+26/12/11 03:00:53 INFO SecurityManager: Changing modify acls to: spark
+26/12/11 03:00:53 INFO SecurityManager: Changing view acls groups to: spark
+26/12/11 03:00:53 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/11 03:00:53 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/11 03:00:53 INFO Utils: Successfully started service 'sparkDriver' on port 44125.
+26/12/11 03:00:53 INFO SparkEnv: Registering MapOutputTracker
+26/12/11 03:00:53 INFO SparkEnv: Registering BlockManagerMaster
+26/12/11 03:00:54 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/11 03:00:54 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/11 03:00:54 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/11 03:00:54 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-6380c5fb-4995-4472-8e6a-c700a074f27e
+26/12/11 03:00:54 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/11 03:00:54 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/11 03:00:55 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/11 03:00:55 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/11 03:00:55 INFO ResourceProfile: Limiting resource is cpu
+26/12/11 03:00:55 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/11 03:00:55 INFO SecurityManager: Changing view acls to: spark
+26/12/11 03:00:55 INFO SecurityManager: Changing modify acls to: spark
+26/12/11 03:00:55 INFO SecurityManager: Changing view acls groups to: spark
+26/12/11 03:00:55 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/11 03:00:55 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/11 03:00:55 INFO StreamingShuffleManager: Using StreamingShuffleManager
+26/12/11 03:00:55 INFO Executor: Starting executor ID driver on host e07f71993086
+26/12/11 03:00:55 INFO Executor: Running Spark version 4.3.0
+26/12/11 03:00:55 INFO Executor: OS info Linux, 5.15.0-46-generic, amd64
+26/12/11 03:00:55 INFO Executor: Java version 21.0.13+9-LTS
+26/12/11 03:00:55 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/11 03:00:55 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@43fb154d for default.
+26/12/11 03:00:55 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 33513.
+26/12/11 03:00:55 INFO NettyBlockTransferService: Server created on e07f71993086:33513
+26/12/11 03:00:55 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/11 03:00:55 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, e07f71993086, 33513, None)
+26/12/11 03:00:55 INFO BlockManagerMasterEndpoint: Registering block manager e07f71993086:33513 with 1663.2 MiB RAM, BlockManagerId(driver, e07f71993086, 33513, None)
+26/12/11 03:00:55 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, e07f71993086, 33513, None)
+26/12/11 03:00:55 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, e07f71993086, 33513, None)
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+26/12/11 03:04:21 WARN SharedInMemoryCache: Evicting cached table partition metadata from memory due to size constraints (spark.sql.hive.filesourcePartitionFileCacheSize = 262144000 bytes). This may impact query planning performance.
+26/12/11 05:23:25 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_555 in memory.
+26/12/11 05:23:25 WARN MemoryStore: Not enough space to cache rdd_19_555 in memory! (computed 504.0 B so far)
+26/12/11 05:23:25 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_557 in memory.
+26/12/11 05:23:25 WARN MemoryStore: Not enough space to cache rdd_19_557 in memory! (computed 504.0 B so far)
+26/12/11 05:23:30 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_740 in memory.
+26/12/11 05:23:30 WARN MemoryStore: Not enough space to cache rdd_19_740 in memory! (computed 504.0 B so far)
+26/12/11 05:23:30 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_741 in memory.
+26/12/11 05:23:30 WARN MemoryStore: Not enough space to cache rdd_19_741 in memory! (computed 504.0 B so far)
+26/12/11 05:23:35 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_1004 in memory.
+26/12/11 05:23:35 WARN MemoryStore: Not enough space to cache rdd_19_1004 in memory! (computed 504.0 B so far)
+26/12/11 05:23:36 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_1063 in memory.
+26/12/11 05:23:36 WARN MemoryStore: Not enough space to cache rdd_19_1063 in memory! (computed 504.0 B so far)
+26/12/11 05:23:37 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_1106 in memory.
+26/12/11 05:23:37 WARN MemoryStore: Not enough space to cache rdd_19_1106 in memory! (computed 504.0 B so far)
+26/12/11 05:23:37 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_1119 in memory.
+26/12/11 05:23:37 WARN MemoryStore: Not enough space to cache rdd_19_1119 in memory! (computed 504.0 B so far)
+26/12/11 05:23:39 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_1219 in memory.
+26/12/11 05:23:39 WARN MemoryStore: Not enough space to cache rdd_19_1219 in memory! (computed 504.0 B so far)
+26/12/11 05:24:53 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_6841 in memory.
+26/12/11 05:24:53 WARN MemoryStore: Not enough space to cache rdd_19_6841 in memory! (computed 504.0 B so far)
+26/12/11 05:24:56 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_7086 in memory.
+26/12/11 05:24:56 WARN MemoryStore: Not enough space to cache rdd_19_7086 in memory! (computed 504.0 B so far)
+26/12/11 05:25:37 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_10620 in memory.
+26/12/11 05:25:37 WARN MemoryStore: Not enough space to cache rdd_19_10620 in memory! (computed 504.0 B so far)
+26/12/11 05:29:38 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_5483 in memory.
+26/12/11 05:29:38 WARN MemoryStore: Not enough space to cache rdd_19_5483 in memory! (computed 504.0 B so far)
+26/12/11 05:29:39 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_5618 in memory.
+26/12/11 05:29:39 WARN MemoryStore: Not enough space to cache rdd_19_5618 in memory! (computed 504.0 B so far)
+26/12/11 05:29:39 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_5617 in memory.
+26/12/11 05:29:39 WARN MemoryStore: Not enough space to cache rdd_19_5617 in memory! (computed 504.0 B so far)
+26/12/11 05:29:49 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_6218 in memory.
+26/12/11 05:29:49 WARN MemoryStore: Not enough space to cache rdd_19_6218 in memory! (computed 504.0 B so far)
+26/12/11 05:29:57 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_6837 in memory.
+26/12/11 05:29:57 WARN MemoryStore: Not enough space to cache rdd_19_6837 in memory! (computed 504.0 B so far)
+26/12/11 05:30:21 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_8361 in memory.
+26/12/11 05:30:21 WARN MemoryStore: Not enough space to cache rdd_19_8361 in memory! (computed 504.0 B so far)
+26/12/11 05:31:46 WARN MemoryStore: Failed to reserve initial memory threshold of 1024.0 KiB for computing block rdd_19_15371 in memory.
+26/12/11 05:31:46 WARN MemoryStore: Not enough space to cache rdd_19_15371 in memory! (computed 504.0 B so far)
+Exception in thread "read-ahead" java.lang.OutOfMemoryError: Java heap space
+	at net.jpountz.lz4.LZ4BlockInputStream.refill(LZ4BlockInputStream.java:280)
+	at net.jpountz.lz4.LZ4BlockInputStream.read(LZ4BlockInputStream.java:204)
+	at org.apache.spark.io.ReadAheadInputStream.lambda$readAsync$0(ReadAheadInputStream.java:172)
+	at org.apache.spark.io.ReadAheadInputStream$$Lambda/0x00007f61c9890208.run(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.runWith(Thread.java:1596)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/11 05:33:36 ERROR Executor: Exception in task 13.0 in stage 13.0 (TID 47451)
+java.lang.OutOfMemoryError: Java heap space
+26/12/11 05:33:36 ERROR Executor: Exception in task 7.0 in stage 13.0 (TID 47445)
+java.lang.OutOfMemoryError: Java heap space
+26/12/11 05:33:36 ERROR Executor: Exception in task 5.0 in stage 13.0 (TID 47443)
+java.lang.OutOfMemoryError: Java heap space
+	at net.jpountz.lz4.LZ4BlockInputStream.refill(LZ4BlockInputStream.java:280)
+	at net.jpountz.lz4.LZ4BlockInputStream.read(LZ4BlockInputStream.java:204)
+	at org.apache.spark.io.ReadAheadInputStream.lambda$readAsync$0(ReadAheadInputStream.java:172)
+	at org.apache.spark.io.ReadAheadInputStream$$Lambda/0x00007f61c9890208.run(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.runWith(Thread.java:1596)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/11 05:33:36 ERROR Executor: Exception in task 10.0 in stage 13.0 (TID 47448)
+java.lang.OutOfMemoryError: Java heap space
+	at org.apache.spark.util.collection.unsafe.sort.UnsafeSorterSpillReader.<init>(UnsafeSorterSpillReader.java:54)
+	at org.apache.spark.util.collection.unsafe.sort.UnsafeSorterSpillWriter.getReader(UnsafeSorterSpillWriter.java:159)
+	at org.apache.spark.util.collection.unsafe.sort.UnsafeExternalSorter.getSortedIterator(UnsafeExternalSorter.java:606)
+	at org.apache.spark.sql.execution.UnsafeExternalRowSorter.sort(UnsafeExternalRowSorter.java:175)
+	at org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage2.processNext(Unknown Source)
+	at org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:44)
+	at org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)
+	at org.apache.spark.sql.execution.window.GroupedLimitIterator.fetchNextRow(WindowGroupLimitExec.scala:213)
+	at org.apache.spark.sql.execution.window.GroupedLimitIterator.<init>(WindowGroupLimitExec.scala:219)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitEvaluatorFactory.$anonfun$createEvaluator$4(WindowGroupLimitEvaluatorFactory.scala:50)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitEvaluatorFactory$$Lambda/0x00007f61c98d6608.apply(Unknown Source)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitEvaluatorFactory$WindowGroupLimitPartitionEvaluator.eval(WindowGroupLimitEvaluatorFactory.scala:60)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitExec.$anonfun$doExecute$1(WindowGroupLimitExec.scala:89)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitExec.$anonfun$doExecute$1$adapted(WindowGroupLimitExec.scala:87)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitExec$$Lambda/0x00007f61c98c35c0.apply(Unknown Source)
+	at org.apache.spark.rdd.RDD.$anonfun$mapPartitionsWithIndexInternal$2(RDD.scala:946)
+	at org.apache.spark.rdd.RDD.$anonfun$mapPartitionsWithIndexInternal$2$adapted(RDD.scala:946)
+	at org.apache.spark.rdd.RDD$$Lambda/0x00007f61c967dac8.apply(Unknown Source)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:107)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)
+26/12/11 05:33:37 ERROR Executor: Exception in task 2.0 in stage 13.0 (TID 47440)
+java.lang.OutOfMemoryError: Java heap space
+26/12/11 05:33:37 ERROR Executor: Exception in task 11.0 in stage 13.0 (TID 47449)
+java.lang.OutOfMemoryError: Java heap space
+26/12/11 05:33:37 ERROR Executor: Exception in task 14.0 in stage 13.0 (TID 47452)
+java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 2
+	at java.base/sun.nio.ch.NativeThreadSet.remove(NativeThreadSet.java:79)
+	at java.base/sun.nio.ch.FileChannelImpl.read(FileChannelImpl.java:241)
+	at org.apache.spark.io.NioBufferedFileInputStream.refill(NioBufferedFileInputStream.java:71)
+	at org.apache.spark.io.NioBufferedFileInputStream.read(NioBufferedFileInputStream.java:92)
+	at net.jpountz.lz4.LZ4BlockInputStream.tryReadFully(LZ4BlockInputStream.java:323)
+	at net.jpountz.lz4.LZ4BlockInputStream.refill(LZ4BlockInputStream.java:237)
+	at net.jpountz.lz4.LZ4BlockInputStream.read(LZ4BlockInputStream.java:204)
+	at org.apache.spark.io.ReadAheadInputStream.lambda$readAsync$0(ReadAheadInputStream.java:172)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/11 05:33:37 ERROR Executor: Exception in task 9.0 in stage 13.0 (TID 47447)
+java.lang.OutOfMemoryError: Java heap space
+	at org.apache.spark.internal.config.ConfigEntryWithDefault.defaultValue(ConfigEntry.scala:145)
+	at org.apache.spark.util.collection.unsafe.sort.UnsafeSorterSpillReader.<init>(UnsafeSorterSpillReader.java:67)
+	at org.apache.spark.util.collection.unsafe.sort.UnsafeSorterSpillWriter.getReader(UnsafeSorterSpillWriter.java:159)
+	at org.apache.spark.util.collection.unsafe.sort.UnsafeExternalSorter.getSortedIterator(UnsafeExternalSorter.java:606)
+	at org.apache.spark.sql.execution.UnsafeExternalRowSorter.sort(UnsafeExternalRowSorter.java:175)
+	at org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage2.processNext(Unknown Source)
+	at org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:44)
+	at org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)
+	at org.apache.spark.sql.execution.window.GroupedLimitIterator.fetchNextRow(WindowGroupLimitExec.scala:213)
+	at org.apache.spark.sql.execution.window.GroupedLimitIterator.<init>(WindowGroupLimitExec.scala:219)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitEvaluatorFactory.$anonfun$createEvaluator$4(WindowGroupLimitEvaluatorFactory.scala:50)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitEvaluatorFactory$$Lambda/0x00007f61c98d6608.apply(Unknown Source)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitEvaluatorFactory$WindowGroupLimitPartitionEvaluator.eval(WindowGroupLimitEvaluatorFactory.scala:60)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitExec.$anonfun$doExecute$1(WindowGroupLimitExec.scala:89)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitExec.$anonfun$doExecute$1$adapted(WindowGroupLimitExec.scala:87)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitExec$$Lambda/0x00007f61c98c35c0.apply(Unknown Source)
+	at org.apache.spark.rdd.RDD.$anonfun$mapPartitionsWithIndexInternal$2(RDD.scala:946)
+	at org.apache.spark.rdd.RDD.$anonfun$mapPartitionsWithIndexInternal$2$adapted(RDD.scala:946)
+	at org.apache.spark.rdd.RDD$$Lambda/0x00007f61c967dac8.apply(Unknown Source)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:107)
+26/12/11 05:33:37 ERROR Executor: Exception in task 4.0 in stage 13.0 (TID 47442)
+java.lang.OutOfMemoryError: Java heap space
+26/12/11 05:33:37 ERROR SparkUncaughtExceptionHandler: Uncaught exception in thread Thread[#218,Executor task launch worker for task 2.0 in stage 13.0 (TID 47440),5,main]
+java.lang.OutOfMemoryError: Java heap space
+26/12/11 05:33:37 ERROR SparkUncaughtExceptionHandler: Uncaught exception in thread Thread[#221,Executor task launch worker for task 10.0 in stage 13.0 (TID 47448),5,main]
+java.lang.OutOfMemoryError: Java heap space
+	at org.apache.spark.util.collection.unsafe.sort.UnsafeSorterSpillReader.<init>(UnsafeSorterSpillReader.java:54)
+	at org.apache.spark.util.collection.unsafe.sort.UnsafeSorterSpillWriter.getReader(UnsafeSorterSpillWriter.java:159)
+	at org.apache.spark.util.collection.unsafe.sort.UnsafeExternalSorter.getSortedIterator(UnsafeExternalSorter.java:606)
+	at org.apache.spark.sql.execution.UnsafeExternalRowSorter.sort(UnsafeExternalRowSorter.java:175)
+	at org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage2.processNext(Unknown Source)
+	at org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:44)
+	at org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)
+	at org.apache.spark.sql.execution.window.GroupedLimitIterator.fetchNextRow(WindowGroupLimitExec.scala:213)
+	at org.apache.spark.sql.execution.window.GroupedLimitIterator.<init>(WindowGroupLimitExec.scala:219)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitEvaluatorFactory.$anonfun$createEvaluator$4(WindowGroupLimitEvaluatorFactory.scala:50)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitEvaluatorFactory$$Lambda/0x00007f61c98d6608.apply(Unknown Source)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitEvaluatorFactory$WindowGroupLimitPartitionEvaluator.eval(WindowGroupLimitEvaluatorFactory.scala:60)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitExec.$anonfun$doExecute$1(WindowGroupLimitExec.scala:89)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitExec.$anonfun$doExecute$1$adapted(WindowGroupLimitExec.scala:87)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitExec$$Lambda/0x00007f61c98c35c0.apply(Unknown Source)
+	at org.apache.spark.rdd.RDD.$anonfun$mapPartitionsWithIndexInternal$2(RDD.scala:946)
+	at org.apache.spark.rdd.RDD.$anonfun$mapPartitionsWithIndexInternal$2$adapted(RDD.scala:946)
+	at org.apache.spark.rdd.RDD$$Lambda/0x00007f61c967dac8.apply(Unknown Source)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:107)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)
+26/12/11 05:33:37 ERROR SparkUncaughtExceptionHandler: Uncaught exception in thread Thread[#523,Executor task launch worker for task 13.0 in stage 13.0 (TID 47451),5,main]
+java.lang.OutOfMemoryError: Java heap space
+26/12/11 05:33:37 ERROR SparkUncaughtExceptionHandler: Uncaught exception in thread Thread[#521,Executor task launch worker for task 4.0 in stage 13.0 (TID 47442),5,main]
+java.lang.OutOfMemoryError: Java heap space
+26/12/11 05:33:37 ERROR SparkUncaughtExceptionHandler: Uncaught exception in thread Thread[#298,Executor task launch worker for task 11.0 in stage 13.0 (TID 47449),5,main]
+java.lang.OutOfMemoryError: Java heap space
+26/12/11 05:33:37 ERROR SparkUncaughtExceptionHandler: Uncaught exception in thread Thread[#514,Executor task launch worker for task 7.0 in stage 13.0 (TID 47445),5,main]
+java.lang.OutOfMemoryError: Java heap space
+26/12/11 05:33:37 ERROR SparkUncaughtExceptionHandler: Uncaught exception in thread Thread[#323,Executor task launch worker for task 9.0 in stage 13.0 (TID 47447),5,main]
+java.lang.OutOfMemoryError: Java heap space
+	at org.apache.spark.internal.config.ConfigEntryWithDefault.defaultValue(ConfigEntry.scala:145)
+	at org.apache.spark.util.collection.unsafe.sort.UnsafeSorterSpillReader.<init>(UnsafeSorterSpillReader.java:67)
+	at org.apache.spark.util.collection.unsafe.sort.UnsafeSorterSpillWriter.getReader(UnsafeSorterSpillWriter.java:159)
+	at org.apache.spark.util.collection.unsafe.sort.UnsafeExternalSorter.getSortedIterator(UnsafeExternalSorter.java:606)
+	at org.apache.spark.sql.execution.UnsafeExternalRowSorter.sort(UnsafeExternalRowSorter.java:175)
+	at org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage2.processNext(Unknown Source)
+	at org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:44)
+	at org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)
+	at org.apache.spark.sql.execution.window.GroupedLimitIterator.fetchNextRow(WindowGroupLimitExec.scala:213)
+	at org.apache.spark.sql.execution.window.GroupedLimitIterator.<init>(WindowGroupLimitExec.scala:219)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitEvaluatorFactory.$anonfun$createEvaluator$4(WindowGroupLimitEvaluatorFactory.scala:50)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitEvaluatorFactory$$Lambda/0x00007f61c98d6608.apply(Unknown Source)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitEvaluatorFactory$WindowGroupLimitPartitionEvaluator.eval(WindowGroupLimitEvaluatorFactory.scala:60)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitExec.$anonfun$doExecute$1(WindowGroupLimitExec.scala:89)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitExec.$anonfun$doExecute$1$adapted(WindowGroupLimitExec.scala:87)
+	at org.apache.spark.sql.execution.window.WindowGroupLimitExec$$Lambda/0x00007f61c98c35c0.apply(Unknown Source)
+	at org.apache.spark.rdd.RDD.$anonfun$mapPartitionsWithIndexInternal$2(RDD.scala:946)
+	at org.apache.spark.rdd.RDD.$anonfun$mapPartitionsWithIndexInternal$2$adapted(RDD.scala:946)
+	at org.apache.spark.rdd.RDD$$Lambda/0x00007f61c967dac8.apply(Unknown Source)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.rdd.MapPartitionsRDD.compute(MapPartitionsRDD.scala:57)
+	at org.apache.spark.rdd.RDD.computeOrReadCheckpoint(RDD.scala:374)
+	at org.apache.spark.rdd.RDD.iterator(RDD.scala:338)
+	at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:107)
+26/12/11 05:33:37 ERROR SparkUncaughtExceptionHandler: Uncaught exception in thread Thread[#226,Executor task launch worker for task 5.0 in stage 13.0 (TID 47443),5,main]
+java.lang.OutOfMemoryError: Java heap space
+	at net.jpountz.lz4.LZ4BlockInputStream.refill(LZ4BlockInputStream.java:280)
+	at net.jpountz.lz4.LZ4BlockInputStream.read(LZ4BlockInputStream.java:204)
+	at org.apache.spark.io.ReadAheadInputStream.lambda$readAsync$0(ReadAheadInputStream.java:172)
+	at org.apache.spark.io.ReadAheadInputStream$$Lambda/0x00007f61c9890208.run(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.runWith(Thread.java:1596)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/11 05:33:37 WARN TaskSetManager: Lost task 5.0 in stage 13.0 (TID 47443) (e07f71993086 executor driver): java.lang.OutOfMemoryError: Java heap space
+	at net.jpountz.lz4.LZ4BlockInputStream.refill(LZ4BlockInputStream.java:280)
+	at net.jpountz.lz4.LZ4BlockInputStream.read(LZ4BlockInputStream.java:204)
+	at org.apache.spark.io.ReadAheadInputStream.lambda$readAsync$0(ReadAheadInputStream.java:172)
+	at org.apache.spark.io.ReadAheadInputStream$$Lambda/0x00007f61c9890208.run(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.runWith(Thread.java:1596)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+26/12/11 05:33:37 WARN TaskSetManager: Lost task 14.0 in stage 13.0 (TID 47452) (e07f71993086 executor driver): java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 2
+	at java.base/sun.nio.ch.NativeThreadSet.remove(NativeThreadSet.java:79)
+	at java.base/sun.nio.ch.FileChannelImpl.read(FileChannelImpl.java:241)
+	at org.apache.spark.io.NioBufferedFileInputStream.refill(NioBufferedFileInputStream.java:71)
+	at org.apache.spark.io.NioBufferedFileInputStream.read(NioBufferedFileInputStream.java:92)
+	at net.jpountz.lz4.LZ4BlockInputStream.tryReadFully(LZ4BlockInputStream.java:323)
+	at net.jpountz.lz4.LZ4BlockInputStream.refill(LZ4BlockInputStream.java:237)
+	at net.jpountz.lz4.LZ4BlockInputStream.read(LZ4BlockInputStream.java:204)
+	at org.apache.spark.io.ReadAheadInputStream.lambda$readAsync$0(ReadAheadInputStream.java:172)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+26/12/11 05:33:39 ERROR Executor: Exception in task 3.0 in stage 13.0 (TID 47441)
+java.lang.OutOfMemoryError: Java heap space
+26/12/11 05:33:39 ERROR SparkUncaughtExceptionHandler: [Container in shutdown] Uncaught exception in thread Thread[#301,Executor task launch worker for task 3.0 in stage 13.0 (TID 47441),5,main]
+java.lang.OutOfMemoryError: Java heap space
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 9.1 in stage 13.0 (TID 47457) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@164f32 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 7.1 in stage 13.0 (TID 47458) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@311a8763 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 4.1 in stage 13.0 (TID 47459) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@3b9af1c7 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 14.1 in stage 13.0 (TID 47460) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@513fb0a9 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 2.1 in stage 13.0 (TID 47461) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@cc2e84 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 13.1 in stage 13.0 (TID 47462) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@400b944d rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 9.2 in stage 13.0 (TID 47463) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@742bc671 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 7.2 in stage 13.0 (TID 47464) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@6e27693b rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 4.2 in stage 13.0 (TID 47465) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@5bf63bbc rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 14.2 in stage 13.0 (TID 47466) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@c3322b5 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 2.2 in stage 13.0 (TID 47467) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@45c9043 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 13.2 in stage 13.0 (TID 47468) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@1cfe2bbd rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 13.3 in stage 13.0 (TID 47469) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@36798c11 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 2.3 in stage 13.0 (TID 47470) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@2baa51e0 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 14.3 in stage 13.0 (TID 47471) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@a99ea1e rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 4.3 in stage 13.0 (TID 47472) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@3c3a87ad rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 7.3 in stage 13.0 (TID 47473) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@5ea32b96 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 9.3 in stage 13.0 (TID 47474) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@6729567d rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 2.4 in stage 13.0 (TID 47475) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@496f2114 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 14.4 in stage 13.0 (TID 47476) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@4ed83a87 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 4.4 in stage 13.0 (TID 47477) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@6bfad635 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 9.4 in stage 13.0 (TID 47478) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@75e4bbf7 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 7.4 in stage 13.0 (TID 47479) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@7a536832 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 13.4 in stage 13.0 (TID 47480) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@6dc924dc rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 13.5 in stage 13.0 (TID 47481) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@65f4ae5b rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 7.5 in stage 13.0 (TID 47482) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@3b348121 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 9.5 in stage 13.0 (TID 47483) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@8b57985 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 4.5 in stage 13.0 (TID 47484) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@4009d7f rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 14.5 in stage 13.0 (TID 47485) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@737869a9 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 2.5 in stage 13.0 (TID 47486) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@79ee23fd rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 7.6 in stage 13.0 (TID 47487) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@4f6c7764 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 13.6 in stage 13.0 (TID 47488) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@e5a0d02 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 9.6 in stage 13.0 (TID 47489) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@41279dc5 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 4.6 in stage 13.0 (TID 47490) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@e8990d0 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 14.6 in stage 13.0 (TID 47491) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@473f26f8 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 2.6 in stage 13.0 (TID 47492) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@68300c74 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 13.7 in stage 13.0 (TID 47493) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@366861a9 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 7.7 in stage 13.0 (TID 47494) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@15e9d22 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 9.7 in stage 13.0 (TID 47495) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@1d3fd753 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 4.7 in stage 13.0 (TID 47496) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@e9eeef0 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 14.7 in stage 13.0 (TID 47497) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@51b35207 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 2.7 in stage 13.0 (TID 47498) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@7931d88f rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 13.8 in stage 13.0 (TID 47499) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@7b2b59b7 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 7.8 in stage 13.0 (TID 47500) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@3ff72add rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 9.8 in stage 13.0 (TID 47501) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@4149b94 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 4.8 in stage 13.0 (TID 47502) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@a1f73b5 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 14.8 in stage 13.0 (TID 47503) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@162b1be1 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 2.8 in stage 13.0 (TID 47504) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@7d5362ff rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 13.9 in stage 13.0 (TID 47505) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@7e134c96 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 7.9 in stage 13.0 (TID 47506) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@17295ff3 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 9.9 in stage 13.0 (TID 47507) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@7463efb6 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 4.9 in stage 13.0 (TID 47508) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@4e186b42 rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR Executor: Executor launch task task 14.9 in stage 13.0 (TID 47509) failed, reason: Task org.apache.spark.executor.Executor$TaskRunner@126e07fe rejected from java.util.concurrent.ThreadPoolExecutor@14bbea63[Shutting down, pool size = 17, active threads = 17, queued tasks = 0, completed tasks = 47440]
+26/12/11 05:33:39 ERROR TaskSchedulerImpl: Exception in statusUpdate
+java.util.concurrent.RejectedExecutionException: Task org.apache.spark.scheduler.TaskResultGetter$$Lambda/0x00007f61c98c5340@530da3bd rejected from java.util.concurrent.ThreadPoolExecutor@444b70d5[Terminated, pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 47494]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$AbortPolicy.rejectedExecution(ThreadPoolExecutor.java:2081)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.reject(ThreadPoolExecutor.java:841)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.execute(ThreadPoolExecutor.java:1376)
+	at org.apache.spark.scheduler.TaskResultGetter.enqueueFailedTask(TaskResultGetter.scala:140)
+	at org.apache.spark.scheduler.TaskSchedulerImpl.statusUpdate(TaskSchedulerImpl.scala:877)
+	at org.apache.spark.scheduler.local.LocalEndpoint$$anonfun$receive$1.applyOrElse(LocalSchedulerBackend.scala:75)
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:116)
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:216)
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:101)
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:76)
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:42)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/11 05:33:39 ERROR TaskSchedulerImpl: Exception in statusUpdate
+java.util.concurrent.RejectedExecutionException: Task org.apache.spark.scheduler.TaskResultGetter$$Lambda/0x00007f61c98c5340@6d6df801 rejected from java.util.concurrent.ThreadPoolExecutor@444b70d5[Terminated, pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 47494]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$AbortPolicy.rejectedExecution(ThreadPoolExecutor.java:2081)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.reject(ThreadPoolExecutor.java:841)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.execute(ThreadPoolExecutor.java:1376)
+	at org.apache.spark.scheduler.TaskResultGetter.enqueueFailedTask(TaskResultGetter.scala:140)
+	at org.apache.spark.scheduler.TaskSchedulerImpl.statusUpdate(TaskSchedulerImpl.scala:877)
+	at org.apache.spark.scheduler.local.LocalEndpoint$$anonfun$receive$1.applyOrElse(LocalSchedulerBackend.scala:75)
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:116)
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:216)
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:101)
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:76)
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:42)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/11 05:33:39 ERROR TaskSchedulerImpl: Exception in statusUpdate
+java.util.concurrent.RejectedExecutionException: Task org.apache.spark.scheduler.TaskResultGetter$$Lambda/0x00007f61c98c5340@c69c57c rejected from java.util.concurrent.ThreadPoolExecutor@444b70d5[Terminated, pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 47494]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$AbortPolicy.rejectedExecution(ThreadPoolExecutor.java:2081)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.reject(ThreadPoolExecutor.java:841)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.execute(ThreadPoolExecutor.java:1376)
+	at org.apache.spark.scheduler.TaskResultGetter.enqueueFailedTask(TaskResultGetter.scala:140)
+	at org.apache.spark.scheduler.TaskSchedulerImpl.statusUpdate(TaskSchedulerImpl.scala:877)
+	at org.apache.spark.scheduler.local.LocalEndpoint$$anonfun$receive$1.applyOrElse(LocalSchedulerBackend.scala:75)
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:116)
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:216)
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:101)
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:76)
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:42)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/11 05:33:39 ERROR TaskSchedulerImpl: Exception in statusUpdate
+java.util.concurrent.RejectedExecutionException: Task org.apache.spark.scheduler.TaskResultGetter$$Lambda/0x00007f61c98c5340@2ed58d54 rejected from java.util.concurrent.ThreadPoolExecutor@444b70d5[Terminated, pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 47494]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$AbortPolicy.rejectedExecution(ThreadPoolExecutor.java:2081)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.reject(ThreadPoolExecutor.java:841)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.execute(ThreadPoolExecutor.java:1376)
+	at org.apache.spark.scheduler.TaskResultGetter.enqueueFailedTask(TaskResultGetter.scala:140)
+	at org.apache.spark.scheduler.TaskSchedulerImpl.statusUpdate(TaskSchedulerImpl.scala:877)
+	at org.apache.spark.scheduler.local.LocalEndpoint$$anonfun$receive$1.applyOrElse(LocalSchedulerBackend.scala:75)
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:116)
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:216)
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:101)
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:76)
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:42)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/11 05:33:39 ERROR TaskSchedulerImpl: Exception in statusUpdate
+java.util.concurrent.RejectedExecutionException: Task org.apache.spark.scheduler.TaskResultGetter$$Lambda/0x00007f61c98c5340@22aa2cf6 rejected from java.util.concurrent.ThreadPoolExecutor@444b70d5[Terminated, pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 47494]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$AbortPolicy.rejectedExecution(ThreadPoolExecutor.java:2081)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.reject(ThreadPoolExecutor.java:841)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.execute(ThreadPoolExecutor.java:1376)
+	at org.apache.spark.scheduler.TaskResultGetter.enqueueFailedTask(TaskResultGetter.scala:140)
+	at org.apache.spark.scheduler.TaskSchedulerImpl.statusUpdate(TaskSchedulerImpl.scala:877)
+	at org.apache.spark.scheduler.local.LocalEndpoint$$anonfun$receive$1.applyOrElse(LocalSchedulerBackend.scala:75)
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:116)
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:216)
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:101)
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:76)
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:42)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/11 05:33:39 ERROR TaskSchedulerImpl: Exception in statusUpdate
+java.util.concurrent.RejectedExecutionException: Task org.apache.spark.scheduler.TaskResultGetter$$Lambda/0x00007f61c98c5340@75bd0fa8 rejected from java.util.concurrent.ThreadPoolExecutor@444b70d5[Terminated, pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 47494]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$AbortPolicy.rejectedExecution(ThreadPoolExecutor.java:2081)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.reject(ThreadPoolExecutor.java:841)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.execute(ThreadPoolExecutor.java:1376)
+	at org.apache.spark.scheduler.TaskResultGetter.enqueueFailedTask(TaskResultGetter.scala:140)
+	at org.apache.spark.scheduler.TaskSchedulerImpl.statusUpdate(TaskSchedulerImpl.scala:877)
+	at org.apache.spark.scheduler.local.LocalEndpoint$$anonfun$receive$1.applyOrElse(LocalSchedulerBackend.scala:75)
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:116)
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:216)
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:101)
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:76)
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:42)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/11 05:33:39 ERROR TaskSchedulerImpl: Exception in statusUpdate
+java.util.concurrent.RejectedExecutionException: Task org.apache.spark.scheduler.TaskResultGetter$$anon$3@327448bb rejected from java.util.concurrent.ThreadPoolExecutor@444b70d5[Terminated, pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 47494]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$AbortPolicy.rejectedExecution(ThreadPoolExecutor.java:2081)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.reject(ThreadPoolExecutor.java:841)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.execute(ThreadPoolExecutor.java:1376)
+	at org.apache.spark.scheduler.TaskResultGetter.enqueueSuccessfulTask(TaskResultGetter.scala:62)
+	at org.apache.spark.scheduler.TaskSchedulerImpl.statusUpdate(TaskSchedulerImpl.scala:875)
+	at org.apache.spark.scheduler.local.LocalEndpoint$$anonfun$receive$1.applyOrElse(LocalSchedulerBackend.scala:75)
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:116)
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:216)
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:101)
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:76)
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:42)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/11 05:33:39 ERROR TaskSchedulerImpl: Exception in statusUpdate
+java.util.concurrent.RejectedExecutionException: Task org.apache.spark.scheduler.TaskResultGetter$$anon$3@2f2b8e86 rejected from java.util.concurrent.ThreadPoolExecutor@444b70d5[Terminated, pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 47494]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$AbortPolicy.rejectedExecution(ThreadPoolExecutor.java:2081)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.reject(ThreadPoolExecutor.java:841)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.execute(ThreadPoolExecutor.java:1376)
+	at org.apache.spark.scheduler.TaskResultGetter.enqueueSuccessfulTask(TaskResultGetter.scala:62)
+	at org.apache.spark.scheduler.TaskSchedulerImpl.statusUpdate(TaskSchedulerImpl.scala:875)
+	at org.apache.spark.scheduler.local.LocalEndpoint$$anonfun$receive$1.applyOrElse(LocalSchedulerBackend.scala:75)
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:116)
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:216)
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:101)
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:76)
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:42)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/11 05:33:40 ERROR TaskSchedulerImpl: Exception in statusUpdate
+java.util.concurrent.RejectedExecutionException: Task org.apache.spark.scheduler.TaskResultGetter$$anon$3@68d04149 rejected from java.util.concurrent.ThreadPoolExecutor@444b70d5[Terminated, pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 47494]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$AbortPolicy.rejectedExecution(ThreadPoolExecutor.java:2081)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.reject(ThreadPoolExecutor.java:841)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.execute(ThreadPoolExecutor.java:1376)
+	at org.apache.spark.scheduler.TaskResultGetter.enqueueSuccessfulTask(TaskResultGetter.scala:62)
+	at org.apache.spark.scheduler.TaskSchedulerImpl.statusUpdate(TaskSchedulerImpl.scala:875)
+	at org.apache.spark.scheduler.local.LocalEndpoint$$anonfun$receive$1.applyOrElse(LocalSchedulerBackend.scala:75)
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:116)
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:216)
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:101)
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:76)
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:42)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Traceback (most recent call last):
+  File "/opt/aq/normalize.py", line 226, in <module>
+    main()
+  File "/opt/aq/normalize.py", line 220, in main
+    stats = run(spark, a.landing, a.catalog, a.curated, a.months.split(",") if a.months else None, a.verify)
+  File "/opt/aq/normalize.py", line 198, in run
+    write(dedupe(labelled.where("_keyed").drop("_keyed")).select(COLUMNS), curated)
+  File "/opt/aq/normalize.py", line 167, in write
+    w.mode("append" if curated.startswith("s3a://") else "overwrite").parquet(curated)
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/sql/readwriter.py", line 2099, in parquet
+  File "/opt/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/java_gateway.py", line 1362, in __call__
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/errors/exceptions/captured.py", line 256, in deco
+  File "/opt/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/protocol.py", line 327, in get_return_value
+py4j.protocol.Py4JJavaError: An error occurred while calling o374.parquet.
+: org.apache.spark.SparkException: Job 8 cancelled because SparkContext was shut down
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$cleanUpAfterSchedulerStop$1(DAGScheduler.scala:2060)
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$cleanUpAfterSchedulerStop$1$adapted(DAGScheduler.scala:2058)
+	at scala.collection.mutable.HashSet$Node.foreach(HashSet.scala:450)
+	at scala.collection.mutable.HashSet.foreach(HashSet.scala:376)
+	at org.apache.spark.scheduler.DAGScheduler.cleanUpAfterSchedulerStop(DAGScheduler.scala:2058)
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onStop(DAGScheduler.scala:4866)
+	at org.apache.spark.util.EventLoop.stop(EventLoop.scala:85)
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$stop$3(DAGScheduler.scala:4746)
+	at org.apache.spark.util.Utils$.tryLogNonFatalError(Utils.scala:1314)
+	at org.apache.spark.scheduler.DAGScheduler.stop(DAGScheduler.scala:4746)
+	at org.apache.spark.SparkContext.$anonfun$stop$12(SparkContext.scala:2360)
+	at org.apache.spark.util.Utils$.tryLogNonFatalError(Utils.scala:1314)
+	at org.apache.spark.SparkContext.stop(SparkContext.scala:2360)
+	at org.apache.spark.SparkContext.stop(SparkContext.scala:2311)
+	at org.apache.spark.SparkContext.$anonfun$new$37(SparkContext.scala:715)
+	at org.apache.spark.util.SparkShutdownHook.run(ShutdownHookManager.scala:231)
+	at org.apache.spark.util.SparkShutdownHookManager.$anonfun$runAll$2(ShutdownHookManager.scala:205)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at org.apache.spark.util.Utils$.logUncaughtExceptions(Utils.scala:1963)
+	at org.apache.spark.util.SparkShutdownHookManager.$anonfun$runAll$1(ShutdownHookManager.scala:205)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at scala.util.Try$.apply(Try.scala:217)
+	at org.apache.spark.util.SparkShutdownHookManager.runAll(ShutdownHookManager.scala:205)
+	at org.apache.spark.util.SparkShutdownHookManager$$anon$2.run(ShutdownHookManager.scala:184)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at org.apache.spark.util.Utils$.getTryWithCallerStacktrace(Utils.scala:1457)
+	at org.apache.spark.util.LazyTry.get(LazyTry.scala:61)
+	at org.apache.spark.sql.execution.QueryExecution.$anonfun$commandExecuted$1(QueryExecution.scala:240)
+	at org.apache.spark.sql.execution.QueryExecution.withAbortTransactionOnFailure(QueryExecution.scala:653)
+	at org.apache.spark.sql.execution.QueryExecution.commandExecuted(QueryExecution.scala:240)
+	at org.apache.spark.sql.execution.QueryExecution.assertCommandExecuted(QueryExecution.scala:325)
+	at org.apache.spark.sql.classic.DataFrameWriter.runCommand(DataFrameWriter.scala:636)
+	at org.apache.spark.sql.classic.DataFrameWriter.save(DataFrameWriter.scala:116)
+	at org.apache.spark.sql.DataFrameWriter.parquet(DataFrameWriter.scala:383)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+	at py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+	at py4j.Gateway.invoke(Gateway.java:282)
+	at py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+	at py4j.commands.CallCommand.execute(CallCommand.java:79)
+	at py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:184)
+	at py4j.ClientServerConnection.run(ClientServerConnection.java:108)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+26/12/11 05:33:49 WARN JavaUtils: Attempt to delete using native Unix OS command failed for path = /tmp/blockmgr-6380c5fb-4995-4472-8e6a-c700a074f27e. Falling back to Java IO way
+java.io.IOException: Failed to delete: /tmp/blockmgr-6380c5fb-4995-4472-8e6a-c700a074f27e
+	at org.apache.spark.network.util.JavaUtils.deleteRecursivelyUsingUnixNative(JavaUtils.java:354)
+	at org.apache.spark.network.util.JavaUtils.deleteRecursively(JavaUtils.java:271)
+	at org.apache.spark.network.util.JavaUtils.deleteRecursively(JavaUtils.java:250)
+	at org.apache.spark.util.SparkFileUtils.deleteRecursively(SparkFileUtils.scala:173)
+	at org.apache.spark.util.SparkFileUtils.deleteRecursively$(SparkFileUtils.scala:172)
+	at org.apache.spark.util.Utils$.deleteRecursively(Utils.scala:1062)
+	at org.apache.spark.storage.DiskBlockManager.$anonfun$doStop$1(DiskBlockManager.scala:372)
+	at org.apache.spark.storage.DiskBlockManager.$anonfun$doStop$1$adapted(DiskBlockManager.scala:368)
+	at scala.collection.ArrayOps$.foreach$extension(ArrayOps.scala:1324)
+	at org.apache.spark.storage.DiskBlockManager.doStop(DiskBlockManager.scala:368)
+	at org.apache.spark.storage.DiskBlockManager.stop(DiskBlockManager.scala:363)
+	at org.apache.spark.storage.BlockManager.stop(BlockManager.scala:2444)
+	at org.apache.spark.SparkEnv.stop(SparkEnv.scala:286)
+	at org.apache.spark.SparkContext.$anonfun$stop$25(SparkContext.scala:2409)
+	at org.apache.spark.util.Utils$.tryLogNonFatalError(Utils.scala:1314)
+	at org.apache.spark.SparkContext.stop(SparkContext.scala:2409)
+	at org.apache.spark.SparkContext.stop(SparkContext.scala:2311)
+	at org.apache.spark.SparkContext.$anonfun$new$37(SparkContext.scala:715)
+	at org.apache.spark.util.SparkShutdownHook.run(ShutdownHookManager.scala:231)
+	at org.apache.spark.util.SparkShutdownHookManager.$anonfun$runAll$2(ShutdownHookManager.scala:205)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at org.apache.spark.util.Utils$.logUncaughtExceptions(Utils.scala:1963)
+	at org.apache.spark.util.SparkShutdownHookManager.$anonfun$runAll$1(ShutdownHookManager.scala:205)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at scala.util.Try$.apply(Try.scala:217)
+	at org.apache.spark.util.SparkShutdownHookManager.runAll(ShutdownHookManager.scala:205)
+	at org.apache.spark.util.SparkShutdownHookManager$$anon$2.run(ShutdownHookManager.scala:184)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)

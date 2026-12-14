@@ -1,0 +1,19 @@
+at,month,sample,compared,outage_nulls,different,pass,examples,note
+2026-12-06T17:17:36+00:00,2025-03,300,300,0,5,False,"[{""station_id"": 225626, ""date"": ""2025-03-01"", ""view"": [54, 157, 894.41], ""duckdb"": [87, 209, 932.11]}, {""station_id"": 225654, ""date"": ""2025-03-01"", ""view"": [3, 20, 87.81], ""duckdb"": [16, 38, 131.34]}, {""station_id"": 2813976, ""date"": ""2025-03-01"", ""view"": [2, 39, 166.74], ""duckdb"": [2, 50, 176.5]}, {""station_id"": 225633, ""date"": ""2025-03-01"", ""view"": [2, 12, 35.78], ""duckdb"": [2, 25, 60.37]}, {""station_id"": 1753563, ""date"": ""2025-03-01"", ""view"": [1, 20, 81.19000000000001], ""duckdb"": [1, 23, 83.16]}]",WEAK/OLD: sample drawn before the month filter (compared < 100) or run before the --from fix; superseded by the rows below
+2026-12-06T17:20:56+00:00,2025-03,300,300,0,0,True,[],
+2026-12-06T17:22:58+00:00,2019-03,0,0,0,0,False,[],WEAK/OLD: sample drawn before the month filter (compared < 100) or run before the --from fix; superseded by the rows below
+2026-12-06T17:23:01+00:00,2021-02,0,0,0,0,False,[],WEAK/OLD: sample drawn before the month filter (compared < 100) or run before the --from fix; superseded by the rows below
+2026-12-06T17:23:09+00:00,2023-04,2,2,0,0,True,[],WEAK/OLD: sample drawn before the month filter (compared < 100) or run before the --from fix; superseded by the rows below
+2026-12-06T17:23:17+00:00,2024-11,3,2,1,0,True,[],WEAK/OLD: sample drawn before the month filter (compared < 100) or run before the --from fix; superseded by the rows below
+2026-12-06T17:23:28+00:00,2026-03,10,8,2,0,True,[],WEAK/OLD: sample drawn before the month filter (compared < 100) or run before the --from fix; superseded by the rows below
+2026-12-06T17:24:41+00:00,2024-03,4,4,0,0,True,[],WEAK/OLD: sample drawn before the month filter (compared < 100) or run before the --from fix; superseded by the rows below
+2026-12-06T17:24:50+00:00,2025-02,4,4,0,0,True,[],WEAK/OLD: sample drawn before the month filter (compared < 100) or run before the --from fix; superseded by the rows below
+2026-12-06T17:25:00+00:00,2025-09,7,7,0,0,True,[],WEAK/OLD: sample drawn before the month filter (compared < 100) or run before the --from fix; superseded by the rows below
+2026-12-06T17:25:11+00:00,2026-03,6,5,1,0,True,[],WEAK/OLD: sample drawn before the month filter (compared < 100) or run before the --from fix; superseded by the rows below
+2026-12-06T17:26:15+00:00,2021-02,51,51,0,0,False,[],
+2026-12-06T17:27:54+00:00,2022-09,300,300,0,0,True,[],
+2026-12-06T17:29:35+00:00,2023-12,300,300,0,0,True,[],
+2026-12-06T17:31:10+00:00,2024-03,300,300,0,0,True,[],
+2026-12-06T17:32:40+00:00,2025-02,300,300,0,0,True,[],
+2026-12-06T17:34:10+00:00,2025-09,300,300,0,0,True,[],
+2026-12-06T17:35:52+00:00,2026-03,300,254,46,0,True,[],

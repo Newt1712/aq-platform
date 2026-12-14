@@ -1,0 +1,793 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/07 15:17:44 INFO SparkContext: Running Spark version 4.3.0
+26/12/07 15:17:44 INFO SparkContext: OS info Linux, 5.15.0-46-generic, amd64
+26/12/07 15:17:44 INFO SparkContext: Java version 21.0.13+9-LTS
+26/12/07 15:17:44 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/07 15:17:44 INFO ResourceUtils: ==============================================================
+26/12/07 15:17:44 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/07 15:17:44 INFO ResourceUtils: ==============================================================
+26/12/07 15:17:44 INFO SparkContext: Submitted application: aq-speed
+26/12/07 15:17:44 INFO SecurityManager: Changing view acls to: spark
+26/12/07 15:17:44 INFO SecurityManager: Changing modify acls to: spark
+26/12/07 15:17:44 INFO SecurityManager: Changing view acls groups to: spark
+26/12/07 15:17:44 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/07 15:17:44 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/07 15:17:44 INFO Utils: Successfully started service 'sparkDriver' on port 38093.
+26/12/07 15:17:45 INFO SparkEnv: Registering MapOutputTracker
+26/12/07 15:17:45 INFO SparkEnv: Registering BlockManagerMaster
+26/12/07 15:17:45 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/07 15:17:45 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/07 15:17:45 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/07 15:17:45 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-c5e48c58-4bc9-4104-8a0f-b8824710823e
+26/12/07 15:17:45 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/07 15:17:45 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/07 15:17:45 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/07 15:17:46 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/07 15:17:46 INFO ResourceProfile: Limiting resource is cpu
+26/12/07 15:17:46 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/07 15:17:46 INFO SecurityManager: Changing view acls to: spark
+26/12/07 15:17:46 INFO SecurityManager: Changing modify acls to: spark
+26/12/07 15:17:46 INFO SecurityManager: Changing view acls groups to: spark
+26/12/07 15:17:46 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/07 15:17:46 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/07 15:17:46 INFO StreamingShuffleManager: Using StreamingShuffleManager
+26/12/07 15:17:46 INFO Executor: Starting executor ID driver on host a1ea92300e54
+26/12/07 15:17:46 INFO Executor: Running Spark version 4.3.0
+26/12/07 15:17:46 INFO Executor: OS info Linux, 5.15.0-46-generic, amd64
+26/12/07 15:17:46 INFO Executor: Java version 21.0.13+9-LTS
+26/12/07 15:17:46 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/07 15:17:46 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@31ab79fc for default.
+26/12/07 15:17:46 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 42549.
+26/12/07 15:17:46 INFO NettyBlockTransferService: Server created on a1ea92300e54:42549
+26/12/07 15:17:46 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/07 15:17:46 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, a1ea92300e54, 42549, None)
+26/12/07 15:17:46 INFO BlockManagerMasterEndpoint: Registering block manager a1ea92300e54:42549 with 1048.8 MiB RAM, BlockManagerId(driver, a1ea92300e54, 42549, None)
+26/12/07 15:17:46 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, a1ea92300e54, 42549, None)
+26/12/07 15:17:46 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, a1ea92300e54, 42549, None)
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Hanoi alert stations: 40
+26/12/07 15:18:04 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/07 15:18:04 WARN MicroBatchExecution: Disabling AQE since AQE is not supported in stateful workloads.
+26/12/07 15:18:05 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+SPEED_BATCH {"batch": 0, "rows": 0}
+SPEED_BATCH {"batch": 1, "rows": 67, "groups": 67, "written_ms": 1796656692874, "p50_lag_ms": 5409, "p95_lag_ms": 5413, "alerts": 0}
+SPEED_BATCH {"batch": 2, "rows": 0}
+SPEED_BATCH {"batch": 3, "rows": 428, "groups": 428, "written_ms": 1796656717495, "p50_lag_ms": 4842, "p95_lag_ms": 4848, "alerts": 0}
+SPEED_BATCH {"batch": 4, "rows": 1, "groups": 1, "written_ms": 1796656721844, "p50_lag_ms": 3864, "p95_lag_ms": 3864, "alerts": 0}
+SPEED_BATCH {"batch": 5, "rows": 0}
+SPEED_BATCH {"batch": 6, "rows": 1, "groups": 1, "written_ms": 1796656736723, "p50_lag_ms": 3835, "p95_lag_ms": 3835, "alerts": 0}
+SPEED_BATCH {"batch": 7, "rows": 1, "groups": 1, "written_ms": 1796656746870, "p50_lag_ms": 3832, "p95_lag_ms": 3832, "alerts": 0}
+SPEED_BATCH {"batch": 8, "rows": 57, "groups": 57, "written_ms": 1796656757206, "p50_lag_ms": 6236, "p95_lag_ms": 6237, "alerts": 0}
+SPEED_BATCH {"batch": 9, "rows": 27, "groups": 27, "written_ms": 1796656762238, "p50_lag_ms": 3501, "p95_lag_ms": 3501, "alerts": 0}
+SPEED_BATCH {"batch": 10, "rows": 25, "groups": 25, "written_ms": 1796656767210, "p50_lag_ms": 2685, "p95_lag_ms": 2685, "alerts": 0}
+SPEED_BATCH {"batch": 11, "rows": 17, "groups": 17, "written_ms": 1796657598074, "p50_lag_ms": 6044, "p95_lag_ms": 6045, "alerts": 0}
+SPEED_BATCH {"batch": 12, "rows": 0}
+SPEED_BATCH {"batch": 13, "rows": 223, "groups": 223, "written_ms": 1796657622848, "p50_lag_ms": 6134, "p95_lag_ms": 6136, "alerts": 0}
+SPEED_BATCH {"batch": 14, "rows": 1, "groups": 1, "written_ms": 1796657626408, "p50_lag_ms": 3529, "p95_lag_ms": 3529, "alerts": 0}
+SPEED_BATCH {"batch": 15, "rows": 1, "groups": 1, "written_ms": 1796657646651, "p50_lag_ms": 2248, "p95_lag_ms": 2248, "alerts": 0}
+SPEED_BATCH {"batch": 16, "rows": 1, "groups": 1, "written_ms": 1796657656476, "p50_lag_ms": 4897, "p95_lag_ms": 4897, "alerts": 0}
+SPEED_BATCH {"batch": 17, "rows": 10, "groups": 10, "written_ms": 1796657661738, "p50_lag_ms": 6125, "p95_lag_ms": 6126, "alerts": 0}
+SPEED_BATCH {"batch": 18, "rows": 5, "groups": 5, "written_ms": 1796657666520, "p50_lag_ms": 1716, "p95_lag_ms": 1717, "alerts": 0}
+SPEED_BATCH {"batch": 19, "rows": 2, "groups": 2, "written_ms": 1796657671507, "p50_lag_ms": 2810, "p95_lag_ms": 2810, "alerts": 0}
+SPEED_BATCH {"batch": 20, "rows": 3, "groups": 3, "written_ms": 1796658491793, "p50_lag_ms": 3966, "p95_lag_ms": 3966, "alerts": 0}
+SPEED_BATCH {"batch": 21, "rows": 13, "groups": 13, "written_ms": 1796658517107, "p50_lag_ms": 3164, "p95_lag_ms": 3164, "alerts": 0}
+SPEED_BATCH {"batch": 22, "rows": 0}
+SPEED_BATCH {"batch": 23, "rows": 3, "groups": 3, "written_ms": 1796658531525, "p50_lag_ms": 1591, "p95_lag_ms": 6115, "alerts": 0}
+SPEED_BATCH {"batch": 24, "rows": 1, "groups": 1, "written_ms": 1796658546495, "p50_lag_ms": 5095, "p95_lag_ms": 5095, "alerts": 0}
+SPEED_BATCH {"batch": 25, "rows": 3, "groups": 3, "written_ms": 1796658556622, "p50_lag_ms": 6266, "p95_lag_ms": 6266, "alerts": 0}
+SPEED_BATCH {"batch": 26, "rows": 1, "groups": 1, "written_ms": 1796659396782, "p50_lag_ms": 5074, "p95_lag_ms": 5074, "alerts": 0}
+SPEED_BATCH {"batch": 27, "rows": 0}
+SPEED_BATCH {"batch": 28, "rows": 3, "groups": 3, "written_ms": 1796659418493, "p50_lag_ms": 7803, "p95_lag_ms": 7803, "alerts": 0}
+SPEED_BATCH {"batch": 29, "rows": 1, "groups": 1, "written_ms": 1796659421302, "p50_lag_ms": 5302, "p95_lag_ms": 5302, "alerts": 0}
+SPEED_BATCH {"batch": 30, "rows": 1, "groups": 1, "written_ms": 1796659437334, "p50_lag_ms": 3388, "p95_lag_ms": 3388, "alerts": 0}
+SPEED_BATCH {"batch": 31, "rows": 1, "groups": 1, "written_ms": 1796659447569, "p50_lag_ms": 4758, "p95_lag_ms": 4758, "alerts": 0}
+SPEED_BATCH {"batch": 32, "rows": 1, "groups": 1, "written_ms": 1796659461599, "p50_lag_ms": 6015, "p95_lag_ms": 6015, "alerts": 0}
+SPEED_BATCH {"batch": 33, "rows": 52, "groups": 52, "written_ms": 1796660294181, "p50_lag_ms": 7004, "p95_lag_ms": 7008, "alerts": 0}
+SPEED_BATCH {"batch": 34, "rows": 0}
+SPEED_BATCH {"batch": 35, "rows": 343, "groups": 343, "written_ms": 1796660319008, "p50_lag_ms": 8037, "p95_lag_ms": 8049, "alerts": 0}
+SPEED_BATCH {"batch": 36, "rows": 0}
+26/12/07 16:18:45 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5335 milliseconds
+SPEED_BATCH {"batch": 37, "rows": 1, "groups": 1, "written_ms": 1796660330203, "p50_lag_ms": 10238, "p95_lag_ms": 10238, "alerts": 0}
+SPEED_BATCH {"batch": 38, "rows": 18, "groups": 18, "written_ms": 1796660354272, "p50_lag_ms": 6112, "p95_lag_ms": 6112, "alerts": 0}
+SPEED_BATCH {"batch": 39, "rows": 25, "groups": 25, "written_ms": 1796660357185, "p50_lag_ms": 5677, "p95_lag_ms": 5678, "alerts": 0}
+SPEED_BATCH {"batch": 40, "rows": 47, "groups": 47, "written_ms": 1796660363329, "p50_lag_ms": 7181, "p95_lag_ms": 7181, "alerts": 0}
+SPEED_BATCH {"batch": 41, "rows": 8, "groups": 8, "written_ms": 1796661196920, "p50_lag_ms": 3882, "p95_lag_ms": 3882, "alerts": 0}
+SPEED_BATCH {"batch": 42, "rows": 0}
+SPEED_BATCH {"batch": 43, "rows": 87, "groups": 87, "written_ms": 1796661222010, "p50_lag_ms": 3009, "p95_lag_ms": 3010, "alerts": 0}
+SPEED_BATCH {"batch": 44, "rows": 1, "groups": 1, "written_ms": 1796661231526, "p50_lag_ms": 4378, "p95_lag_ms": 4378, "alerts": 0}
+SPEED_BATCH {"batch": 45, "rows": 1, "groups": 1, "written_ms": 1796661246579, "p50_lag_ms": 1876, "p95_lag_ms": 1876, "alerts": 0}
+SPEED_BATCH {"batch": 46, "rows": 1, "groups": 1, "written_ms": 1796661251424, "p50_lag_ms": 1480, "p95_lag_ms": 1480, "alerts": 0}
+SPEED_BATCH {"batch": 47, "rows": 9, "groups": 9, "written_ms": 1796661261909, "p50_lag_ms": 6609, "p95_lag_ms": 6609, "alerts": 0}
+SPEED_BATCH {"batch": 48, "rows": 2, "groups": 2, "written_ms": 1796661271588, "p50_lag_ms": 6107, "p95_lag_ms": 6107, "alerts": 0}
+SPEED_BATCH {"batch": 49, "rows": 4, "groups": 4, "written_ms": 1796662091638, "p50_lag_ms": 3881, "p95_lag_ms": 3881, "alerts": 0}
+SPEED_BATCH {"batch": 50, "rows": 0}
+SPEED_BATCH {"batch": 51, "rows": 1, "groups": 1, "written_ms": 1796662136586, "p50_lag_ms": 5530, "p95_lag_ms": 5530, "alerts": 0}
+SPEED_BATCH {"batch": 52, "rows": 1, "groups": 1, "written_ms": 1796662151830, "p50_lag_ms": 5548, "p95_lag_ms": 5548, "alerts": 0}
+SPEED_BATCH {"batch": 53, "rows": 1, "groups": 1, "written_ms": 1796662997173, "p50_lag_ms": 2415, "p95_lag_ms": 2415, "alerts": 0}
+SPEED_BATCH {"batch": 54, "rows": 0}
+SPEED_BATCH {"batch": 55, "rows": 2, "groups": 2, "written_ms": 1796663031777, "p50_lag_ms": 5258, "p95_lag_ms": 5258, "alerts": 0}
+SPEED_BATCH {"batch": 56, "rows": 1, "groups": 1, "written_ms": 1796663041541, "p50_lag_ms": 6389, "p95_lag_ms": 6389, "alerts": 0}
+SPEED_BATCH {"batch": 57, "rows": 1, "groups": 1, "written_ms": 1796663056604, "p50_lag_ms": 4352, "p95_lag_ms": 4352, "alerts": 0}
+SPEED_BATCH {"batch": 58, "rows": 1, "groups": 1, "written_ms": 1796663066606, "p50_lag_ms": 6160, "p95_lag_ms": 6160, "alerts": 0}
+SPEED_BATCH {"batch": 59, "rows": 51, "groups": 51, "written_ms": 1796663892666, "p50_lag_ms": 4562, "p95_lag_ms": 4564, "alerts": 0}
+SPEED_BATCH {"batch": 60, "rows": 0}
+SPEED_BATCH {"batch": 61, "rows": 292, "groups": 292, "written_ms": 1796663917409, "p50_lag_ms": 6359, "p95_lag_ms": 6361, "alerts": 0}
+SPEED_BATCH {"batch": 62, "rows": 1, "groups": 1, "written_ms": 1796663941461, "p50_lag_ms": 4136, "p95_lag_ms": 4136, "alerts": 0}
+SPEED_BATCH {"batch": 63, "rows": 45, "groups": 45, "written_ms": 1796663956921, "p50_lag_ms": 2254, "p95_lag_ms": 5732, "alerts": 0}
+SPEED_BATCH {"batch": 64, "rows": 49, "groups": 49, "written_ms": 1796663962097, "p50_lag_ms": 5168, "p95_lag_ms": 5168, "alerts": 0}
+SPEED_BATCH {"batch": 65, "rows": 9, "groups": 9, "written_ms": 1796664791552, "p50_lag_ms": 4492, "p95_lag_ms": 4493, "alerts": 0}
+SPEED_BATCH {"batch": 66, "rows": 0}
+SPEED_BATCH {"batch": 67, "rows": 129, "groups": 129, "written_ms": 1796664817236, "p50_lag_ms": 5538, "p95_lag_ms": 5539, "alerts": 0}
+SPEED_BATCH {"batch": 68, "rows": 1, "groups": 1, "written_ms": 1796664826507, "p50_lag_ms": 4864, "p95_lag_ms": 4864, "alerts": 0}
+SPEED_BATCH {"batch": 69, "rows": 1, "groups": 1, "written_ms": 1796664841357, "p50_lag_ms": 4305, "p95_lag_ms": 4305, "alerts": 0}
+SPEED_BATCH {"batch": 70, "rows": 1, "groups": 1, "written_ms": 1796664846312, "p50_lag_ms": 2596, "p95_lag_ms": 2596, "alerts": 0}
+SPEED_BATCH {"batch": 71, "rows": 11, "groups": 11, "written_ms": 1796664851929, "p50_lag_ms": 3077, "p95_lag_ms": 3077, "alerts": 0}
+SPEED_BATCH {"batch": 72, "rows": 4, "groups": 4, "written_ms": 1796664856463, "p50_lag_ms": 5989, "p95_lag_ms": 5989, "alerts": 0}
+SPEED_BATCH {"batch": 73, "rows": 3, "groups": 3, "written_ms": 1796664861688, "p50_lag_ms": 4189, "p95_lag_ms": 4189, "alerts": 0}
+SPEED_BATCH {"batch": 74, "rows": 5, "groups": 5, "written_ms": 1796665696579, "p50_lag_ms": 3962, "p95_lag_ms": 3963, "alerts": 0}
+SPEED_BATCH {"batch": 75, "rows": 0}
+SPEED_BATCH {"batch": 76, "rows": 8, "groups": 8, "written_ms": 1796665721927, "p50_lag_ms": 2586, "p95_lag_ms": 2586, "alerts": 0}
+SPEED_BATCH {"batch": 77, "rows": 1, "groups": 1, "written_ms": 1796665731362, "p50_lag_ms": 1541, "p95_lag_ms": 1541, "alerts": 0}
+SPEED_BATCH {"batch": 78, "rows": 1, "groups": 1, "written_ms": 1796665756248, "p50_lag_ms": 2913, "p95_lag_ms": 2913, "alerts": 0}
+SPEED_BATCH {"batch": 79, "rows": 1, "groups": 1, "written_ms": 1796666596809, "p50_lag_ms": 6539, "p95_lag_ms": 6539, "alerts": 0}
+SPEED_BATCH {"batch": 80, "rows": 0}
+SPEED_BATCH {"batch": 81, "rows": 2, "groups": 2, "written_ms": 1796666616492, "p50_lag_ms": 4731, "p95_lag_ms": 4731, "alerts": 0}
+SPEED_BATCH {"batch": 82, "rows": 1, "groups": 1, "written_ms": 1796666626695, "p50_lag_ms": 5271, "p95_lag_ms": 5271, "alerts": 0}
+SPEED_BATCH {"batch": 83, "rows": 1, "groups": 1, "written_ms": 1796666641351, "p50_lag_ms": 4316, "p95_lag_ms": 4316, "alerts": 0}
+SPEED_BATCH {"batch": 84, "rows": 1, "groups": 1, "written_ms": 1796666651725, "p50_lag_ms": 6336, "p95_lag_ms": 6336, "alerts": 0}
+SPEED_BATCH {"batch": 85, "rows": 10, "groups": 10, "written_ms": 1796667497395, "p50_lag_ms": 5005, "p95_lag_ms": 5005, "alerts": 0}
+SPEED_BATCH {"batch": 86, "rows": 0}
+SPEED_BATCH {"batch": 87, "rows": 157, "groups": 157, "written_ms": 1796667517112, "p50_lag_ms": 2880, "p95_lag_ms": 2881, "alerts": 0}
+SPEED_BATCH {"batch": 88, "rows": 0}
+SPEED_BATCH {"batch": 89, "rows": 1, "groups": 1, "written_ms": 1796667526408, "p50_lag_ms": 1523, "p95_lag_ms": 1523, "alerts": 0}
+SPEED_BATCH {"batch": 90, "rows": 1, "groups": 1, "written_ms": 1796667551475, "p50_lag_ms": 2873, "p95_lag_ms": 2873, "alerts": 0}
+SPEED_BATCH {"batch": 91, "rows": 54, "groups": 54, "written_ms": 1796668397417, "p50_lag_ms": 3026, "p95_lag_ms": 3026, "alerts": 0}
+SPEED_BATCH {"batch": 92, "rows": 0}
+SPEED_BATCH {"batch": 93, "rows": 274, "groups": 274, "written_ms": 1796668437228, "p50_lag_ms": 6859, "p95_lag_ms": 6861, "alerts": 0}
+SPEED_BATCH {"batch": 94, "rows": 1, "groups": 1, "written_ms": 1796668446346, "p50_lag_ms": 5774, "p95_lag_ms": 5774, "alerts": 0}
+SPEED_BATCH {"batch": 95, "rows": 1, "groups": 1, "written_ms": 1796668461431, "p50_lag_ms": 5988, "p95_lag_ms": 5988, "alerts": 0}
+SPEED_BATCH {"batch": 96, "rows": 1, "groups": 1, "written_ms": 1796668466489, "p50_lag_ms": 4270, "p95_lag_ms": 4270, "alerts": 0}
+SPEED_BATCH {"batch": 97, "rows": 58, "groups": 58, "written_ms": 1796668471938, "p50_lag_ms": 6461, "p95_lag_ms": 6462, "alerts": 0}
+SPEED_BATCH {"batch": 98, "rows": 53, "groups": 53, "written_ms": 1796668476776, "p50_lag_ms": 6407, "p95_lag_ms": 6407, "alerts": 0}
+SPEED_BATCH {"batch": 99, "rows": 1, "groups": 1, "written_ms": 1796669326620, "p50_lag_ms": 5728, "p95_lag_ms": 5728, "alerts": 0}
+SPEED_BATCH {"batch": 100, "rows": 0}
+SPEED_BATCH {"batch": 101, "rows": 1, "groups": 1, "written_ms": 1796669341404, "p50_lag_ms": 2159, "p95_lag_ms": 2159, "alerts": 0}
+SPEED_BATCH {"batch": 102, "rows": 1, "groups": 1, "written_ms": 1796669351384, "p50_lag_ms": 2461, "p95_lag_ms": 2461, "alerts": 0}
+SPEED_BATCH {"batch": 103, "rows": 1, "groups": 1, "written_ms": 1796670196484, "p50_lag_ms": 4870, "p95_lag_ms": 4870, "alerts": 0}
+SPEED_BATCH {"batch": 104, "rows": 0}
+SPEED_BATCH {"batch": 105, "rows": 1, "groups": 1, "written_ms": 1796670216297, "p50_lag_ms": 4664, "p95_lag_ms": 4664, "alerts": 0}
+SPEED_BATCH {"batch": 106, "rows": 1, "groups": 1, "written_ms": 1796670226368, "p50_lag_ms": 5790, "p95_lag_ms": 5790, "alerts": 0}
+SPEED_BATCH {"batch": 107, "rows": 1, "groups": 1, "written_ms": 1796670241284, "p50_lag_ms": 2955, "p95_lag_ms": 2955, "alerts": 0}
+SPEED_BATCH {"batch": 108, "rows": 1, "groups": 1, "written_ms": 1796670251314, "p50_lag_ms": 4144, "p95_lag_ms": 4144, "alerts": 0}
+SPEED_BATCH {"batch": 109, "rows": 48, "groups": 48, "written_ms": 1796671097122, "p50_lag_ms": 5692, "p95_lag_ms": 5692, "alerts": 0}
+SPEED_BATCH {"batch": 110, "rows": 0}
+SPEED_BATCH {"batch": 111, "rows": 204, "groups": 204, "written_ms": 1796671112065, "p50_lag_ms": 4470, "p95_lag_ms": 4472, "alerts": 0}
+SPEED_BATCH {"batch": 112, "rows": 1, "groups": 1, "written_ms": 1796671116403, "p50_lag_ms": 2715, "p95_lag_ms": 2715, "alerts": 0}
+SPEED_BATCH {"batch": 113, "rows": 0}
+SPEED_BATCH {"batch": 114, "rows": 1, "groups": 1, "written_ms": 1796671146310, "p50_lag_ms": 5908, "p95_lag_ms": 5908, "alerts": 0}
+SPEED_BATCH {"batch": 115, "rows": 1, "groups": 1, "written_ms": 1796671151261, "p50_lag_ms": 2777, "p95_lag_ms": 2777, "alerts": 0}
+SPEED_BATCH {"batch": 116, "rows": 16, "groups": 16, "written_ms": 1796671156425, "p50_lag_ms": 2798, "p95_lag_ms": 2798, "alerts": 0}
+SPEED_BATCH {"batch": 117, "rows": 19, "groups": 19, "written_ms": 1796671161262, "p50_lag_ms": 5114, "p95_lag_ms": 5115, "alerts": 0}
+SPEED_BATCH {"batch": 118, "rows": 39, "groups": 39, "written_ms": 1796671167164, "p50_lag_ms": 2809, "p95_lag_ms": 6871, "alerts": 0}
+SPEED_BATCH {"batch": 119, "rows": 13, "groups": 13, "written_ms": 1796671991415, "p50_lag_ms": 1971, "p95_lag_ms": 1972, "alerts": 0}
+SPEED_BATCH {"batch": 120, "rows": 0}
+SPEED_BATCH {"batch": 121, "rows": 225, "groups": 225, "written_ms": 1796672022338, "p50_lag_ms": 5218, "p95_lag_ms": 5220, "alerts": 0}
+SPEED_BATCH {"batch": 122, "rows": 1, "groups": 1, "written_ms": 1796672031421, "p50_lag_ms": 6297, "p95_lag_ms": 6297, "alerts": 0}
+SPEED_BATCH {"batch": 123, "rows": 1, "groups": 1, "written_ms": 1796672046235, "p50_lag_ms": 5586, "p95_lag_ms": 5586, "alerts": 0}
+SPEED_BATCH {"batch": 124, "rows": 1, "groups": 1, "written_ms": 1796672051369, "p50_lag_ms": 5416, "p95_lag_ms": 5416, "alerts": 0}
+SPEED_BATCH {"batch": 125, "rows": 14, "groups": 14, "written_ms": 1796672056738, "p50_lag_ms": 5511, "p95_lag_ms": 5512, "alerts": 0}
+SPEED_BATCH {"batch": 126, "rows": 22, "groups": 22, "written_ms": 1796672061262, "p50_lag_ms": 2812, "p95_lag_ms": 6275, "alerts": 0}
+SPEED_BATCH {"batch": 127, "rows": 1, "groups": 1, "written_ms": 1796672066222, "p50_lag_ms": 5274, "p95_lag_ms": 5274, "alerts": 0}
+SPEED_BATCH {"batch": 128, "rows": 3, "groups": 3, "written_ms": 1796672896490, "p50_lag_ms": 3346, "p95_lag_ms": 3346, "alerts": 0}
+SPEED_BATCH {"batch": 129, "rows": 0}
+SPEED_BATCH {"batch": 130, "rows": 1, "groups": 1, "written_ms": 1796672921295, "p50_lag_ms": 4140, "p95_lag_ms": 4140, "alerts": 0}
+SPEED_BATCH {"batch": 131, "rows": 1, "groups": 1, "written_ms": 1796672926403, "p50_lag_ms": 1615, "p95_lag_ms": 1615, "alerts": 0}
+SPEED_BATCH {"batch": 132, "rows": 1, "groups": 1, "written_ms": 1796672946384, "p50_lag_ms": 3168, "p95_lag_ms": 3168, "alerts": 0}
+SPEED_BATCH {"batch": 133, "rows": 1, "groups": 1, "written_ms": 1796672951830, "p50_lag_ms": 2248, "p95_lag_ms": 2248, "alerts": 0}
+SPEED_BATCH {"batch": 134, "rows": 2, "groups": 2, "written_ms": 1796673796732, "p50_lag_ms": 2138, "p95_lag_ms": 2138, "alerts": 0}
+SPEED_BATCH {"batch": 135, "rows": 0}
+SPEED_BATCH {"batch": 136, "rows": 1, "groups": 1, "written_ms": 1796673826355, "p50_lag_ms": 2909, "p95_lag_ms": 2909, "alerts": 0}
+SPEED_BATCH {"batch": 137, "rows": 1, "groups": 1, "written_ms": 1796673836483, "p50_lag_ms": 4568, "p95_lag_ms": 4568, "alerts": 0}
+SPEED_BATCH {"batch": 138, "rows": 1, "groups": 1, "written_ms": 1796673851396, "p50_lag_ms": 3850, "p95_lag_ms": 3850, "alerts": 0}
+SPEED_BATCH {"batch": 139, "rows": 1, "groups": 1, "written_ms": 1796673856613, "p50_lag_ms": 2940, "p95_lag_ms": 2940, "alerts": 0}
+SPEED_BATCH {"batch": 140, "rows": 57, "groups": 57, "written_ms": 1796674697413, "p50_lag_ms": 6620, "p95_lag_ms": 6621, "alerts": 0}
+SPEED_BATCH {"batch": 141, "rows": 0}
+SPEED_BATCH {"batch": 142, "rows": 287, "groups": 287, "written_ms": 1796674711878, "p50_lag_ms": 4403, "p95_lag_ms": 4406, "alerts": 0}
+SPEED_BATCH {"batch": 143, "rows": 1, "groups": 1, "written_ms": 1796674716214, "p50_lag_ms": 3483, "p95_lag_ms": 3483, "alerts": 0}
+SPEED_BATCH {"batch": 144, "rows": 0}
+SPEED_BATCH {"batch": 145, "rows": 1, "groups": 1, "written_ms": 1796674746354, "p50_lag_ms": 4323, "p95_lag_ms": 4323, "alerts": 0}
+SPEED_BATCH {"batch": 146, "rows": 29, "groups": 29, "written_ms": 1796674756742, "p50_lag_ms": 2870, "p95_lag_ms": 2870, "alerts": 0}
+SPEED_BATCH {"batch": 147, "rows": 28, "groups": 28, "written_ms": 1796674761368, "p50_lag_ms": 4878, "p95_lag_ms": 4879, "alerts": 0}
+SPEED_BATCH {"batch": 148, "rows": 26, "groups": 26, "written_ms": 1796674766732, "p50_lag_ms": 5673, "p95_lag_ms": 5674, "alerts": 0}
+SPEED_BATCH {"batch": 149, "rows": 24, "groups": 24, "written_ms": 1796674772032, "p50_lag_ms": 5847, "p95_lag_ms": 5847, "alerts": 0}
+SPEED_BATCH {"batch": 150, "rows": 5, "groups": 5, "written_ms": 1796675601811, "p50_lag_ms": 4519, "p95_lag_ms": 4519, "alerts": 0}
+SPEED_BATCH {"batch": 151, "rows": 0}
+SPEED_BATCH {"batch": 152, "rows": 136, "groups": 136, "written_ms": 1796675621990, "p50_lag_ms": 5202, "p95_lag_ms": 5203, "alerts": 0}
+SPEED_BATCH {"batch": 153, "rows": 1, "groups": 1, "written_ms": 1796675631336, "p50_lag_ms": 4656, "p95_lag_ms": 4656, "alerts": 0}
+SPEED_BATCH {"batch": 154, "rows": 1, "groups": 1, "written_ms": 1796675651358, "p50_lag_ms": 1827, "p95_lag_ms": 1827, "alerts": 0}
+SPEED_BATCH {"batch": 155, "rows": 1, "groups": 1, "written_ms": 1796675661356, "p50_lag_ms": 3697, "p95_lag_ms": 3697, "alerts": 0}
+SPEED_BATCH {"batch": 156, "rows": 1, "groups": 1, "written_ms": 1796675671506, "p50_lag_ms": 3985, "p95_lag_ms": 3985, "alerts": 0}
+SPEED_BATCH {"batch": 157, "rows": 2, "groups": 2, "written_ms": 1796676501604, "p50_lag_ms": 2667, "p95_lag_ms": 2667, "alerts": 0}
+SPEED_BATCH {"batch": 158, "rows": 0}
+SPEED_BATCH {"batch": 159, "rows": 5, "groups": 5, "written_ms": 1796676531641, "p50_lag_ms": 4433, "p95_lag_ms": 4434, "alerts": 0}
+SPEED_BATCH {"batch": 160, "rows": 1, "groups": 1, "written_ms": 1796676541243, "p50_lag_ms": 3997, "p95_lag_ms": 3997, "alerts": 0}
+SPEED_BATCH {"batch": 161, "rows": 1, "groups": 1, "written_ms": 1796676561253, "p50_lag_ms": 3838, "p95_lag_ms": 3838, "alerts": 0}
+SPEED_BATCH {"batch": 162, "rows": 1, "groups": 1, "written_ms": 1796676571253, "p50_lag_ms": 2350, "p95_lag_ms": 2350, "alerts": 0}
+SPEED_BATCH {"batch": 163, "rows": 1, "groups": 1, "written_ms": 1796677406802, "p50_lag_ms": 6574, "p95_lag_ms": 6574, "alerts": 0}
+SPEED_BATCH {"batch": 164, "rows": 0}
+SPEED_BATCH {"batch": 165, "rows": 2, "groups": 2, "written_ms": 1796677431265, "p50_lag_ms": 1793, "p95_lag_ms": 1793, "alerts": 0}
+SPEED_BATCH {"batch": 166, "rows": 1, "groups": 1, "written_ms": 1796677441541, "p50_lag_ms": 4343, "p95_lag_ms": 4343, "alerts": 0}
+SPEED_BATCH {"batch": 167, "rows": 1, "groups": 1, "written_ms": 1796677461195, "p50_lag_ms": 6189, "p95_lag_ms": 6189, "alerts": 0}
+SPEED_BATCH {"batch": 168, "rows": 1, "groups": 1, "written_ms": 1796677466271, "p50_lag_ms": 4393, "p95_lag_ms": 4393, "alerts": 0}
+SPEED_BATCH {"batch": 169, "rows": 64, "groups": 64, "written_ms": 1796685509295, "p50_lag_ms": 9154, "p95_lag_ms": 9154, "alerts": 0}
+SPEED_BATCH {"batch": 170, "rows": 0}
+SPEED_BATCH {"batch": 171, "rows": 433, "groups": 433, "written_ms": 1796685532395, "p50_lag_ms": 7429, "p95_lag_ms": 7433, "alerts": 0}
+SPEED_BATCH {"batch": 172, "rows": 1, "groups": 1, "written_ms": 1796685536538, "p50_lag_ms": 4880, "p95_lag_ms": 4880, "alerts": 0}
+SPEED_BATCH {"batch": 173, "rows": 1, "groups": 1, "written_ms": 1796685552299, "p50_lag_ms": 4594, "p95_lag_ms": 4594, "alerts": 0}
+SPEED_BATCH {"batch": 174, "rows": 34, "groups": 34, "written_ms": 1796685561955, "p50_lag_ms": 2728, "p95_lag_ms": 2729, "alerts": 0}
+SPEED_BATCH {"batch": 175, "rows": 29, "groups": 29, "written_ms": 1796685566723, "p50_lag_ms": 4774, "p95_lag_ms": 4774, "alerts": 0}
+SPEED_BATCH {"batch": 176, "rows": 58, "groups": 58, "written_ms": 1796685572015, "p50_lag_ms": 6246, "p95_lag_ms": 6247, "alerts": 0}
+SPEED_BATCH {"batch": 177, "rows": 64, "groups": 64, "written_ms": 1796686407257, "p50_lag_ms": 5605, "p95_lag_ms": 5606, "alerts": 0}
+SPEED_BATCH {"batch": 178, "rows": 0}
+SPEED_BATCH {"batch": 179, "rows": 87, "groups": 87, "written_ms": 1796686431981, "p50_lag_ms": 2038, "p95_lag_ms": 2039, "alerts": 0}
+SPEED_BATCH {"batch": 180, "rows": 1, "groups": 1, "written_ms": 1796686442203, "p50_lag_ms": 4908, "p95_lag_ms": 4908, "alerts": 0}
+SPEED_BATCH {"batch": 181, "rows": 1, "groups": 1, "written_ms": 1796686456531, "p50_lag_ms": 4777, "p95_lag_ms": 4777, "alerts": 0}
+SPEED_BATCH {"batch": 182, "rows": 1, "groups": 1, "written_ms": 1796686461613, "p50_lag_ms": 1905, "p95_lag_ms": 1905, "alerts": 0}
+SPEED_BATCH {"batch": 183, "rows": 33, "groups": 33, "written_ms": 1796686467499, "p50_lag_ms": 4423, "p95_lag_ms": 4423, "alerts": 0}
+SPEED_BATCH {"batch": 184, "rows": 59, "groups": 59, "written_ms": 1796686471899, "p50_lag_ms": 5190, "p95_lag_ms": 5191, "alerts": 0}
+SPEED_BATCH {"batch": 185, "rows": 27, "groups": 27, "written_ms": 1796686476885, "p50_lag_ms": 3820, "p95_lag_ms": 3820, "alerts": 0}
+SPEED_BATCH {"batch": 186, "rows": 1, "groups": 1, "written_ms": 1796687301610, "p50_lag_ms": 3623, "p95_lag_ms": 3623, "alerts": 0}
+SPEED_BATCH {"batch": 187, "rows": 0}
+SPEED_BATCH {"batch": 188, "rows": 73, "groups": 73, "written_ms": 1796687321824, "p50_lag_ms": 5867, "p95_lag_ms": 5868, "alerts": 0}
+SPEED_BATCH {"batch": 189, "rows": 1, "groups": 1, "written_ms": 1796687351222, "p50_lag_ms": 3179, "p95_lag_ms": 3179, "alerts": 0}
+SPEED_BATCH {"batch": 190, "rows": 1, "groups": 1, "written_ms": 1796687361853, "p50_lag_ms": 4309, "p95_lag_ms": 4309, "alerts": 0}
+SPEED_BATCH {"batch": 191, "rows": 1, "groups": 1, "written_ms": 1796688206463, "p50_lag_ms": 2561, "p95_lag_ms": 2561, "alerts": 0}
+SPEED_BATCH {"batch": 192, "rows": 0}
+SPEED_BATCH {"batch": 193, "rows": 4, "groups": 4, "written_ms": 1796688226424, "p50_lag_ms": 5490, "p95_lag_ms": 5490, "alerts": 0}
+SPEED_BATCH {"batch": 194, "rows": 1, "groups": 1, "written_ms": 1796688231287, "p50_lag_ms": 5338, "p95_lag_ms": 5338, "alerts": 0}
+SPEED_BATCH {"batch": 195, "rows": 1, "groups": 1, "written_ms": 1796688251240, "p50_lag_ms": 2032, "p95_lag_ms": 2032, "alerts": 0}
+SPEED_BATCH {"batch": 196, "rows": 1, "groups": 1, "written_ms": 1796688256246, "p50_lag_ms": 1834, "p95_lag_ms": 1834, "alerts": 0}
+SPEED_BATCH {"batch": 197, "rows": 28, "groups": 28, "written_ms": 1796689107025, "p50_lag_ms": 7072, "p95_lag_ms": 7072, "alerts": 0}
+SPEED_BATCH {"batch": 198, "rows": 0}
+SPEED_BATCH {"batch": 199, "rows": 211, "groups": 211, "written_ms": 1796689131865, "p50_lag_ms": 5442, "p95_lag_ms": 5444, "alerts": 0}
+SPEED_BATCH {"batch": 200, "rows": 1, "groups": 1, "written_ms": 1796689141172, "p50_lag_ms": 5130, "p95_lag_ms": 5130, "alerts": 0}
+SPEED_BATCH {"batch": 201, "rows": 0}
+SPEED_BATCH {"batch": 202, "rows": 1, "groups": 1, "written_ms": 1796689151538, "p50_lag_ms": 2377, "p95_lag_ms": 2377, "alerts": 0}
+SPEED_BATCH {"batch": 203, "rows": 1, "groups": 1, "written_ms": 1796689161692, "p50_lag_ms": 5108, "p95_lag_ms": 5108, "alerts": 0}
+SPEED_BATCH {"batch": 204, "rows": 3, "groups": 3, "written_ms": 1796689166302, "p50_lag_ms": 5243, "p95_lag_ms": 5244, "alerts": 0}
+SPEED_BATCH {"batch": 205, "rows": 1, "groups": 1, "written_ms": 1796689171249, "p50_lag_ms": 3945, "p95_lag_ms": 3945, "alerts": 0}
+SPEED_BATCH {"batch": 206, "rows": 1, "groups": 1, "written_ms": 1796689176325, "p50_lag_ms": 4457, "p95_lag_ms": 4457, "alerts": 0}
+SPEED_BATCH {"batch": 207, "rows": 38, "groups": 38, "written_ms": 1796690007223, "p50_lag_ms": 3605, "p95_lag_ms": 3606, "alerts": 0}
+SPEED_BATCH {"batch": 208, "rows": 0}
+SPEED_BATCH {"batch": 209, "rows": 212, "groups": 212, "written_ms": 1796690032198, "p50_lag_ms": 2741, "p95_lag_ms": 2743, "alerts": 0}
+SPEED_BATCH {"batch": 210, "rows": 1, "groups": 1, "written_ms": 1796690041569, "p50_lag_ms": 2019, "p95_lag_ms": 2019, "alerts": 0}
+SPEED_BATCH {"batch": 211, "rows": 1, "groups": 1, "written_ms": 1796690061271, "p50_lag_ms": 4519, "p95_lag_ms": 4519, "alerts": 0}
+SPEED_BATCH {"batch": 212, "rows": 1, "groups": 1, "written_ms": 1796690066308, "p50_lag_ms": 3035, "p95_lag_ms": 3035, "alerts": 0}
+SPEED_BATCH {"batch": 213, "rows": 29, "groups": 29, "written_ms": 1796690071830, "p50_lag_ms": 2925, "p95_lag_ms": 2925, "alerts": 0}
+SPEED_BATCH {"batch": 214, "rows": 53, "groups": 53, "written_ms": 1796690076845, "p50_lag_ms": 4289, "p95_lag_ms": 4289, "alerts": 0}
+SPEED_BATCH {"batch": 215, "rows": 25, "groups": 25, "written_ms": 1796690082027, "p50_lag_ms": 3797, "p95_lag_ms": 3797, "alerts": 0}
+SPEED_BATCH {"batch": 216, "rows": 1, "groups": 1, "written_ms": 1796690911562, "p50_lag_ms": 5214, "p95_lag_ms": 5214, "alerts": 0}
+SPEED_BATCH {"batch": 217, "rows": 0}
+SPEED_BATCH {"batch": 218, "rows": 25, "groups": 25, "written_ms": 1796690941914, "p50_lag_ms": 5606, "p95_lag_ms": 5607, "alerts": 0}
+SPEED_BATCH {"batch": 219, "rows": 1, "groups": 1, "written_ms": 1796690951211, "p50_lag_ms": 4554, "p95_lag_ms": 4554, "alerts": 0}
+SPEED_BATCH {"batch": 220, "rows": 1, "groups": 1, "written_ms": 1796690971395, "p50_lag_ms": 3859, "p95_lag_ms": 3859, "alerts": 0}
+SPEED_BATCH {"batch": 221, "rows": 1, "groups": 1, "written_ms": 1796690976509, "p50_lag_ms": 2494, "p95_lag_ms": 2494, "alerts": 0}
+SPEED_BATCH {"batch": 222, "rows": 1, "groups": 1, "written_ms": 1796690986239, "p50_lag_ms": 3262, "p95_lag_ms": 3262, "alerts": 0}
+SPEED_BATCH {"batch": 223, "rows": 2, "groups": 2, "written_ms": 1796690991026, "p50_lag_ms": 5059, "p95_lag_ms": 5059, "alerts": 0}
+SPEED_BATCH {"batch": 224, "rows": 3, "groups": 3, "written_ms": 1796690996594, "p50_lag_ms": 5825, "p95_lag_ms": 5825, "alerts": 0}
+SPEED_BATCH {"batch": 225, "rows": 5, "groups": 5, "written_ms": 1796691836904, "p50_lag_ms": 6689, "p95_lag_ms": 6689, "alerts": 0}
+SPEED_BATCH {"batch": 226, "rows": 1, "groups": 1, "written_ms": 1796691841354, "p50_lag_ms": 3638, "p95_lag_ms": 3638, "alerts": 0}
+SPEED_BATCH {"batch": 227, "rows": 1, "groups": 1, "written_ms": 1796691856421, "p50_lag_ms": 3891, "p95_lag_ms": 3891, "alerts": 0}
+SPEED_BATCH {"batch": 228, "rows": 1, "groups": 1, "written_ms": 1796691861257, "p50_lag_ms": 4960, "p95_lag_ms": 4960, "alerts": 0}
+SPEED_BATCH {"batch": 229, "rows": 61, "groups": 61, "written_ms": 1796692712353, "p50_lag_ms": 6745, "p95_lag_ms": 6746, "alerts": 0}
+SPEED_BATCH {"batch": 230, "rows": 0}
+SPEED_BATCH {"batch": 231, "rows": 40, "groups": 40, "written_ms": 1796692726964, "p50_lag_ms": 2019, "p95_lag_ms": 2020, "alerts": 0}
+SPEED_BATCH {"batch": 232, "rows": 1, "groups": 1, "written_ms": 1796692736172, "p50_lag_ms": 4778, "p95_lag_ms": 4778, "alerts": 0}
+SPEED_BATCH {"batch": 233, "rows": 1, "groups": 1, "written_ms": 1796692756279, "p50_lag_ms": 6146, "p95_lag_ms": 6146, "alerts": 0}
+SPEED_BATCH {"batch": 234, "rows": 1, "groups": 1, "written_ms": 1796692761271, "p50_lag_ms": 2319, "p95_lag_ms": 2319, "alerts": 0}
+SPEED_BATCH {"batch": 235, "rows": 57, "groups": 57, "written_ms": 1796692771759, "p50_lag_ms": 5028, "p95_lag_ms": 5029, "alerts": 0}
+SPEED_BATCH {"batch": 236, "rows": 27, "groups": 27, "written_ms": 1796692776846, "p50_lag_ms": 1910, "p95_lag_ms": 1911, "alerts": 0}
+SPEED_BATCH {"batch": 237, "rows": 10, "groups": 10, "written_ms": 1796692781797, "p50_lag_ms": 2442, "p95_lag_ms": 2442, "alerts": 0}
+SPEED_BATCH {"batch": 238, "rows": 2, "groups": 2, "written_ms": 1796693611735, "p50_lag_ms": 3560, "p95_lag_ms": 3560, "alerts": 0}
+SPEED_BATCH {"batch": 239, "rows": 121, "groups": 121, "written_ms": 1796693636938, "p50_lag_ms": 3699, "p95_lag_ms": 3700, "alerts": 0}
+SPEED_BATCH {"batch": 240, "rows": 1, "groups": 1, "written_ms": 1796693646782, "p50_lag_ms": 2736, "p95_lag_ms": 2736, "alerts": 0}
+SPEED_BATCH {"batch": 241, "rows": 0}
+SPEED_BATCH {"batch": 242, "rows": 1, "groups": 1, "written_ms": 1796693661408, "p50_lag_ms": 2201, "p95_lag_ms": 2201, "alerts": 0}
+SPEED_BATCH {"batch": 243, "rows": 1, "groups": 1, "written_ms": 1796693666196, "p50_lag_ms": 1913, "p95_lag_ms": 1913, "alerts": 0}
+SPEED_BATCH {"batch": 244, "rows": 3, "groups": 3, "written_ms": 1796693671445, "p50_lag_ms": 2815, "p95_lag_ms": 2815, "alerts": 0}
+SPEED_BATCH {"batch": 245, "rows": 2, "groups": 2, "written_ms": 1796693675855, "p50_lag_ms": 5101, "p95_lag_ms": 5101, "alerts": 0}
+SPEED_BATCH {"batch": 246, "rows": 19, "groups": 19, "written_ms": 1796693681898, "p50_lag_ms": 3899, "p95_lag_ms": 6555, "alerts": 0}
+SPEED_BATCH {"batch": 247, "rows": 3, "groups": 3, "written_ms": 1796694516729, "p50_lag_ms": 3910, "p95_lag_ms": 3910, "alerts": 0}
+SPEED_BATCH {"batch": 248, "rows": 0}
+SPEED_BATCH {"batch": 249, "rows": 4, "groups": 4, "written_ms": 1796694556414, "p50_lag_ms": 3581, "p95_lag_ms": 3582, "alerts": 0}
+SPEED_BATCH {"batch": 250, "rows": 1, "groups": 1, "written_ms": 1796694571233, "p50_lag_ms": 4532, "p95_lag_ms": 4532, "alerts": 0}
+SPEED_BATCH {"batch": 251, "rows": 1, "groups": 1, "written_ms": 1796694586254, "p50_lag_ms": 4982, "p95_lag_ms": 4982, "alerts": 0}
+SPEED_BATCH {"batch": 252, "rows": 1, "groups": 1, "written_ms": 1796694591220, "p50_lag_ms": 2539, "p95_lag_ms": 2539, "alerts": 0}
+SPEED_BATCH {"batch": 253, "rows": 2, "groups": 2, "written_ms": 1796694601954, "p50_lag_ms": 6884, "p95_lag_ms": 6884, "alerts": 0}
+SPEED_BATCH {"batch": 254, "rows": 1, "groups": 1, "written_ms": 1796695416721, "p50_lag_ms": 5354, "p95_lag_ms": 5354, "alerts": 0}
+SPEED_BATCH {"batch": 255, "rows": 0}
+SPEED_BATCH {"batch": 256, "rows": 1, "groups": 1, "written_ms": 1796695441285, "p50_lag_ms": 2866, "p95_lag_ms": 2866, "alerts": 0}
+SPEED_BATCH {"batch": 257, "rows": 1, "groups": 1, "written_ms": 1796695451410, "p50_lag_ms": 5243, "p95_lag_ms": 5243, "alerts": 0}
+SPEED_BATCH {"batch": 258, "rows": 1, "groups": 1, "written_ms": 1796695466361, "p50_lag_ms": 4680, "p95_lag_ms": 4680, "alerts": 0}
+SPEED_BATCH {"batch": 259, "rows": 1, "groups": 1, "written_ms": 1796695471498, "p50_lag_ms": 1613, "p95_lag_ms": 1613, "alerts": 0}
+SPEED_BATCH {"batch": 260, "rows": 18, "groups": 18, "written_ms": 1796696312282, "p50_lag_ms": 6534, "p95_lag_ms": 6535, "alerts": 0}
+SPEED_BATCH {"batch": 261, "rows": 0}
+SPEED_BATCH {"batch": 262, "rows": 147, "groups": 147, "written_ms": 1796696337081, "p50_lag_ms": 4987, "p95_lag_ms": 4989, "alerts": 0}
+SPEED_BATCH {"batch": 263, "rows": 1, "groups": 1, "written_ms": 1796696341327, "p50_lag_ms": 3282, "p95_lag_ms": 3282, "alerts": 0}
+SPEED_BATCH {"batch": 264, "rows": 1, "groups": 1, "written_ms": 1796696356355, "p50_lag_ms": 3386, "p95_lag_ms": 3386, "alerts": 0}
+SPEED_BATCH {"batch": 265, "rows": 1, "groups": 1, "written_ms": 1796696361290, "p50_lag_ms": 2207, "p95_lag_ms": 2207, "alerts": 0}
+SPEED_BATCH {"batch": 266, "rows": 28, "groups": 28, "written_ms": 1796696371491, "p50_lag_ms": 3136, "p95_lag_ms": 3137, "alerts": 0}
+SPEED_BATCH {"batch": 267, "rows": 53, "groups": 53, "written_ms": 1796696376771, "p50_lag_ms": 2131, "p95_lag_ms": 5619, "alerts": 0}
+SPEED_BATCH {"batch": 268, "rows": 24, "groups": 24, "written_ms": 1796696386778, "p50_lag_ms": 6207, "p95_lag_ms": 6207, "alerts": 0}
+SPEED_BATCH {"batch": 269, "rows": 47, "groups": 47, "written_ms": 1796697217296, "p50_lag_ms": 7224, "p95_lag_ms": 7225, "alerts": 0}
+SPEED_BATCH {"batch": 270, "rows": 0}
+SPEED_BATCH {"batch": 271, "rows": 254, "groups": 254, "written_ms": 1796697252026, "p50_lag_ms": 5913, "p95_lag_ms": 5917, "alerts": 0}
+SPEED_BATCH {"batch": 272, "rows": 1, "groups": 1, "written_ms": 1796697261409, "p50_lag_ms": 2329, "p95_lag_ms": 2329, "alerts": 0}
+SPEED_BATCH {"batch": 273, "rows": 1, "groups": 1, "written_ms": 1796697281238, "p50_lag_ms": 3173, "p95_lag_ms": 3173, "alerts": 0}
+SPEED_BATCH {"batch": 274, "rows": 1, "groups": 1, "written_ms": 1796697291307, "p50_lag_ms": 5396, "p95_lag_ms": 5396, "alerts": 0}
+SPEED_BATCH {"batch": 275, "rows": 1, "groups": 1, "written_ms": 1796697296418, "p50_lag_ms": 3887, "p95_lag_ms": 3887, "alerts": 0}
+SPEED_BATCH {"batch": 276, "rows": 1, "groups": 1, "written_ms": 1796697301499, "p50_lag_ms": 5474, "p95_lag_ms": 5474, "alerts": 0}
+SPEED_BATCH {"batch": 277, "rows": 1, "groups": 1, "written_ms": 1796697306305, "p50_lag_ms": 3557, "p95_lag_ms": 3557, "alerts": 0}
+SPEED_BATCH {"batch": 278, "rows": 3, "groups": 3, "written_ms": 1796698116608, "p50_lag_ms": 4711, "p95_lag_ms": 4711, "alerts": 0}
+SPEED_BATCH {"batch": 279, "rows": 0}
+SPEED_BATCH {"batch": 280, "rows": 45, "groups": 45, "written_ms": 1796698141917, "p50_lag_ms": 5564, "p95_lag_ms": 5565, "alerts": 0}
+SPEED_BATCH {"batch": 281, "rows": 1, "groups": 1, "written_ms": 1796698146365, "p50_lag_ms": 2287, "p95_lag_ms": 2287, "alerts": 0}
+SPEED_BATCH {"batch": 282, "rows": 1, "groups": 1, "written_ms": 1796698151237, "p50_lag_ms": 1523, "p95_lag_ms": 1523, "alerts": 0}
+SPEED_BATCH {"batch": 283, "rows": 1, "groups": 1, "written_ms": 1796698166369, "p50_lag_ms": 5857, "p95_lag_ms": 5857, "alerts": 0}
+SPEED_BATCH {"batch": 284, "rows": 1, "groups": 1, "written_ms": 1796698176373, "p50_lag_ms": 5906, "p95_lag_ms": 5906, "alerts": 0}
+SPEED_BATCH {"batch": 285, "rows": 2, "groups": 2, "written_ms": 1796698181349, "p50_lag_ms": 3248, "p95_lag_ms": 3248, "alerts": 0}
+SPEED_BATCH {"batch": 286, "rows": 3, "groups": 3, "written_ms": 1796698191484, "p50_lag_ms": 4836, "p95_lag_ms": 4836, "alerts": 0}
+SPEED_BATCH {"batch": 287, "rows": 2, "groups": 2, "written_ms": 1796698196369, "p50_lag_ms": 4759, "p95_lag_ms": 4759, "alerts": 0}
+SPEED_BATCH {"batch": 288, "rows": 1, "groups": 1, "written_ms": 1796699011915, "p50_lag_ms": 3990, "p95_lag_ms": 3990, "alerts": 0}
+SPEED_BATCH {"batch": 289, "rows": 0}
+SPEED_BATCH {"batch": 290, "rows": 5, "groups": 5, "written_ms": 1796699031336, "p50_lag_ms": 3852, "p95_lag_ms": 3852, "alerts": 0}
+SPEED_BATCH {"batch": 291, "rows": 2, "groups": 2, "written_ms": 1796699041468, "p50_lag_ms": 5353, "p95_lag_ms": 5353, "alerts": 0}
+SPEED_BATCH {"batch": 292, "rows": 1, "groups": 1, "written_ms": 1796699046675, "p50_lag_ms": 5699, "p95_lag_ms": 5699, "alerts": 0}
+SPEED_BATCH {"batch": 293, "rows": 1, "groups": 1, "written_ms": 1796699061222, "p50_lag_ms": 5603, "p95_lag_ms": 5603, "alerts": 0}
+SPEED_BATCH {"batch": 294, "rows": 2, "groups": 2, "written_ms": 1796699066332, "p50_lag_ms": 3300, "p95_lag_ms": 3300, "alerts": 0}
+SPEED_BATCH {"batch": 295, "rows": 3, "groups": 3, "written_ms": 1796699076178, "p50_lag_ms": 2680, "p95_lag_ms": 2680, "alerts": 0}
+SPEED_BATCH {"batch": 296, "rows": 31, "groups": 31, "written_ms": 1796699907472, "p50_lag_ms": 3130, "p95_lag_ms": 3130, "alerts": 0}
+SPEED_BATCH {"batch": 297, "rows": 0}
+SPEED_BATCH {"batch": 298, "rows": 245, "groups": 245, "written_ms": 1796699926810, "p50_lag_ms": 6412, "p95_lag_ms": 6414, "alerts": 0}
+SPEED_BATCH {"batch": 299, "rows": 1, "groups": 1, "written_ms": 1796699931519, "p50_lag_ms": 4561, "p95_lag_ms": 4561, "alerts": 0}
+SPEED_BATCH {"batch": 300, "rows": 1, "groups": 1, "written_ms": 1796699961289, "p50_lag_ms": 5995, "p95_lag_ms": 5995, "alerts": 0}
+SPEED_BATCH {"batch": 301, "rows": 1, "groups": 1, "written_ms": 1796699966334, "p50_lag_ms": 3937, "p95_lag_ms": 3937, "alerts": 0}
+SPEED_BATCH {"batch": 302, "rows": 3, "groups": 3, "written_ms": 1796699971299, "p50_lag_ms": 3977, "p95_lag_ms": 3977, "alerts": 0}
+SPEED_BATCH {"batch": 303, "rows": 1, "groups": 1, "written_ms": 1796699976214, "p50_lag_ms": 3103, "p95_lag_ms": 3103, "alerts": 0}
+SPEED_BATCH {"batch": 304, "rows": 1, "groups": 1, "written_ms": 1796699981213, "p50_lag_ms": 5072, "p95_lag_ms": 5072, "alerts": 0}
+SPEED_BATCH {"batch": 305, "rows": 33, "groups": 33, "written_ms": 1796700807022, "p50_lag_ms": 2173, "p95_lag_ms": 2173, "alerts": 0}
+SPEED_BATCH {"batch": 306, "rows": 0}
+SPEED_BATCH {"batch": 307, "rows": 187, "groups": 187, "written_ms": 1796700826948, "p50_lag_ms": 4079, "p95_lag_ms": 4081, "alerts": 0}
+SPEED_BATCH {"batch": 308, "rows": 1, "groups": 1, "written_ms": 1796700831256, "p50_lag_ms": 2185, "p95_lag_ms": 2185, "alerts": 0}
+SPEED_BATCH {"batch": 309, "rows": 1, "groups": 1, "written_ms": 1796700856303, "p50_lag_ms": 1892, "p95_lag_ms": 1892, "alerts": 0}
+SPEED_BATCH {"batch": 310, "rows": 1, "groups": 1, "written_ms": 1796700866184, "p50_lag_ms": 5463, "p95_lag_ms": 5463, "alerts": 0}
+SPEED_BATCH {"batch": 311, "rows": 29, "groups": 29, "written_ms": 1796700871546, "p50_lag_ms": 4345, "p95_lag_ms": 4345, "alerts": 0}
+SPEED_BATCH {"batch": 312, "rows": 27, "groups": 27, "written_ms": 1796700877008, "p50_lag_ms": 5786, "p95_lag_ms": 5786, "alerts": 0}
+SPEED_BATCH {"batch": 313, "rows": 27, "groups": 27, "written_ms": 1796700881586, "p50_lag_ms": 4646, "p95_lag_ms": 4646, "alerts": 0}
+SPEED_BATCH {"batch": 314, "rows": 25, "groups": 25, "written_ms": 1796700886539, "p50_lag_ms": 5803, "p95_lag_ms": 5803, "alerts": 0}
+SPEED_BATCH {"batch": 315, "rows": 4, "groups": 4, "written_ms": 1796701751655, "p50_lag_ms": 3797, "p95_lag_ms": 3797, "alerts": 0}
+SPEED_BATCH {"batch": 316, "rows": 0}
+SPEED_BATCH {"batch": 317, "rows": 1, "groups": 1, "written_ms": 1796701766242, "p50_lag_ms": 5270, "p95_lag_ms": 5270, "alerts": 0}
+SPEED_BATCH {"batch": 318, "rows": 1, "groups": 1, "written_ms": 1796701781271, "p50_lag_ms": 2774, "p95_lag_ms": 2774, "alerts": 0}
+SPEED_BATCH {"batch": 319, "rows": 1, "groups": 1, "written_ms": 1796701791282, "p50_lag_ms": 5414, "p95_lag_ms": 5414, "alerts": 0}
+SPEED_BATCH {"batch": 320, "rows": 1, "groups": 1, "written_ms": 1796701796480, "p50_lag_ms": 5232, "p95_lag_ms": 5232, "alerts": 0}
+SPEED_BATCH {"batch": 321, "rows": 1, "groups": 1, "written_ms": 1796701800837, "p50_lag_ms": 5809, "p95_lag_ms": 5809, "alerts": 0}
+SPEED_BATCH {"batch": 322, "rows": 2, "groups": 2, "written_ms": 1796701806709, "p50_lag_ms": 5816, "p95_lag_ms": 5816, "alerts": 0}
+SPEED_BATCH {"batch": 323, "rows": 1, "groups": 1, "written_ms": 1796701810700, "p50_lag_ms": 5209, "p95_lag_ms": 5209, "alerts": 0}
+SPEED_BATCH {"batch": 324, "rows": 1, "groups": 1, "written_ms": 1796702617032, "p50_lag_ms": 5180, "p95_lag_ms": 5180, "alerts": 0}
+SPEED_BATCH {"batch": 325, "rows": 0}
+SPEED_BATCH {"batch": 326, "rows": 3, "groups": 3, "written_ms": 1796702641349, "p50_lag_ms": 5013, "p95_lag_ms": 5013, "alerts": 0}
+SPEED_BATCH {"batch": 327, "rows": 1, "groups": 1, "written_ms": 1796702651195, "p50_lag_ms": 4731, "p95_lag_ms": 4731, "alerts": 0}
+SPEED_BATCH {"batch": 328, "rows": 1, "groups": 1, "written_ms": 1796702671359, "p50_lag_ms": 5965, "p95_lag_ms": 5965, "alerts": 0}
+SPEED_BATCH {"batch": 329, "rows": 1, "groups": 1, "written_ms": 1796702676194, "p50_lag_ms": 4813, "p95_lag_ms": 4813, "alerts": 0}
+SPEED_BATCH {"batch": 330, "rows": 57, "groups": 57, "written_ms": 1796703507577, "p50_lag_ms": 5005, "p95_lag_ms": 5007, "alerts": 0}
+SPEED_BATCH {"batch": 331, "rows": 0}
+SPEED_BATCH {"batch": 332, "rows": 328, "groups": 328, "written_ms": 1796703527014, "p50_lag_ms": 6815, "p95_lag_ms": 6819, "alerts": 0}
+SPEED_BATCH {"batch": 333, "rows": 1, "groups": 1, "written_ms": 1796703561295, "p50_lag_ms": 4712, "p95_lag_ms": 4712, "alerts": 0}
+SPEED_BATCH {"batch": 334, "rows": 1, "groups": 1, "written_ms": 1796703566231, "p50_lag_ms": 3022, "p95_lag_ms": 3022, "alerts": 0}
+SPEED_BATCH {"batch": 335, "rows": 56, "groups": 56, "written_ms": 1796703572256, "p50_lag_ms": 4384, "p95_lag_ms": 4384, "alerts": 0}
+SPEED_BATCH {"batch": 336, "rows": 28, "groups": 28, "written_ms": 1796703581627, "p50_lag_ms": 6424, "p95_lag_ms": 6424, "alerts": 0}
+SPEED_BATCH {"batch": 337, "rows": 24, "groups": 24, "written_ms": 1796703586269, "p50_lag_ms": 5473, "p95_lag_ms": 5474, "alerts": 0}
+SPEED_BATCH {"batch": 338, "rows": 6, "groups": 6, "written_ms": 1796704416564, "p50_lag_ms": 3930, "p95_lag_ms": 3930, "alerts": 0}
+SPEED_BATCH {"batch": 339, "rows": 106, "groups": 106, "written_ms": 1796704446828, "p50_lag_ms": 4262, "p95_lag_ms": 4263, "alerts": 0}
+SPEED_BATCH {"batch": 340, "rows": 1, "groups": 1, "written_ms": 1796704456409, "p50_lag_ms": 3625, "p95_lag_ms": 3625, "alerts": 0}
+SPEED_BATCH {"batch": 341, "rows": 4, "groups": 4, "written_ms": 1796704481349, "p50_lag_ms": 6234, "p95_lag_ms": 6234, "alerts": 0}
+SPEED_BATCH {"batch": 342, "rows": 1, "groups": 1, "written_ms": 1796704486260, "p50_lag_ms": 4839, "p95_lag_ms": 4839, "alerts": 0}
+SPEED_BATCH {"batch": 343, "rows": 1, "groups": 1, "written_ms": 1796704491286, "p50_lag_ms": 4626, "p95_lag_ms": 4626, "alerts": 0}
+SPEED_BATCH {"batch": 344, "rows": 2, "groups": 2, "written_ms": 1796705311606, "p50_lag_ms": 2185, "p95_lag_ms": 2185, "alerts": 0}
+SPEED_BATCH {"batch": 345, "rows": 0}
+SPEED_BATCH {"batch": 346, "rows": 10, "groups": 10, "written_ms": 1796705346780, "p50_lag_ms": 4639, "p95_lag_ms": 4639, "alerts": 0}
+SPEED_BATCH {"batch": 347, "rows": 1, "groups": 1, "written_ms": 1796705351282, "p50_lag_ms": 1795, "p95_lag_ms": 1795, "alerts": 0}
+SPEED_BATCH {"batch": 348, "rows": 1, "groups": 1, "written_ms": 1796705366519, "p50_lag_ms": 3317, "p95_lag_ms": 3317, "alerts": 0}
+SPEED_BATCH {"batch": 349, "rows": 1, "groups": 1, "written_ms": 1796705371279, "p50_lag_ms": 2457, "p95_lag_ms": 2457, "alerts": 0}
+SPEED_BATCH {"batch": 350, "rows": 1, "groups": 1, "written_ms": 1796705376257, "p50_lag_ms": 1720, "p95_lag_ms": 1720, "alerts": 0}
+SPEED_BATCH {"batch": 351, "rows": 1, "groups": 1, "written_ms": 1796705381464, "p50_lag_ms": 3094, "p95_lag_ms": 3094, "alerts": 0}
+SPEED_BATCH {"batch": 352, "rows": 2, "groups": 2, "written_ms": 1796705386039, "p50_lag_ms": 3981, "p95_lag_ms": 3981, "alerts": 0}
+SPEED_BATCH {"batch": 353, "rows": 2, "groups": 2, "written_ms": 1796705391334, "p50_lag_ms": 5578, "p95_lag_ms": 5578, "alerts": 0}
+SPEED_BATCH {"batch": 354, "rows": 2, "groups": 2, "written_ms": 1796706216665, "p50_lag_ms": 5590, "p95_lag_ms": 5590, "alerts": 0}
+SPEED_BATCH {"batch": 355, "rows": 0}
+SPEED_BATCH {"batch": 356, "rows": 6, "groups": 6, "written_ms": 1796706236402, "p50_lag_ms": 1603, "p95_lag_ms": 1605, "alerts": 0}
+SPEED_BATCH {"batch": 357, "rows": 1, "groups": 1, "written_ms": 1796706251613, "p50_lag_ms": 6213, "p95_lag_ms": 6213, "alerts": 0}
+SPEED_BATCH {"batch": 358, "rows": 1, "groups": 1, "written_ms": 1796706266309, "p50_lag_ms": 2226, "p95_lag_ms": 2226, "alerts": 0}
+SPEED_BATCH {"batch": 359, "rows": 1, "groups": 1, "written_ms": 1796706276363, "p50_lag_ms": 5912, "p95_lag_ms": 5912, "alerts": 0}
+SPEED_BATCH {"batch": 360, "rows": 11, "groups": 11, "written_ms": 1796707112350, "p50_lag_ms": 2616, "p95_lag_ms": 2617, "alerts": 0}
+SPEED_BATCH {"batch": 361, "rows": 0}
+SPEED_BATCH {"batch": 362, "rows": 192, "groups": 192, "written_ms": 1796707142328, "p50_lag_ms": 5631, "p95_lag_ms": 5632, "alerts": 0}
+SPEED_BATCH {"batch": 363, "rows": 1, "groups": 1, "written_ms": 1796707151357, "p50_lag_ms": 4398, "p95_lag_ms": 4398, "alerts": 0}
+SPEED_BATCH {"batch": 364, "rows": 1, "groups": 1, "written_ms": 1796707166352, "p50_lag_ms": 4891, "p95_lag_ms": 4891, "alerts": 0}
+SPEED_BATCH {"batch": 365, "rows": 1, "groups": 1, "written_ms": 1796707171218, "p50_lag_ms": 2794, "p95_lag_ms": 2794, "alerts": 0}
+SPEED_BATCH {"batch": 366, "rows": 1, "groups": 1, "written_ms": 1796707181279, "p50_lag_ms": 4737, "p95_lag_ms": 4737, "alerts": 0}
+SPEED_BATCH {"batch": 367, "rows": 55, "groups": 55, "written_ms": 1796708017146, "p50_lag_ms": 2493, "p95_lag_ms": 2493, "alerts": 0}
+SPEED_BATCH {"batch": 368, "rows": 0}
+SPEED_BATCH {"batch": 369, "rows": 237, "groups": 237, "written_ms": 1796708046874, "p50_lag_ms": 3321, "p95_lag_ms": 3323, "alerts": 0}
+SPEED_BATCH {"batch": 370, "rows": 1, "groups": 1, "written_ms": 1796708056240, "p50_lag_ms": 4825, "p95_lag_ms": 4825, "alerts": 0}
+SPEED_BATCH {"batch": 371, "rows": 1, "groups": 1, "written_ms": 1796708071422, "p50_lag_ms": 1658, "p95_lag_ms": 1658, "alerts": 0}
+SPEED_BATCH {"batch": 372, "rows": 1, "groups": 1, "written_ms": 1796708081404, "p50_lag_ms": 3682, "p95_lag_ms": 3682, "alerts": 0}
+SPEED_BATCH {"batch": 373, "rows": 43, "groups": 43, "written_ms": 1796708086958, "p50_lag_ms": 6491, "p95_lag_ms": 6491, "alerts": 0}
+SPEED_BATCH {"batch": 374, "rows": 32, "groups": 32, "written_ms": 1796708091252, "p50_lag_ms": 4907, "p95_lag_ms": 4907, "alerts": 0}
+SPEED_BATCH {"batch": 375, "rows": 27, "groups": 27, "written_ms": 1796708096416, "p50_lag_ms": 6336, "p95_lag_ms": 6336, "alerts": 0}
+SPEED_BATCH {"batch": 376, "rows": 1, "groups": 1, "written_ms": 1796708916615, "p50_lag_ms": 3034, "p95_lag_ms": 3034, "alerts": 0}
+SPEED_BATCH {"batch": 377, "rows": 0}
+SPEED_BATCH {"batch": 378, "rows": 16, "groups": 16, "written_ms": 1796708946986, "p50_lag_ms": 2292, "p95_lag_ms": 2294, "alerts": 0}
+SPEED_BATCH {"batch": 379, "rows": 1, "groups": 1, "written_ms": 1796708956332, "p50_lag_ms": 4872, "p95_lag_ms": 4872, "alerts": 0}
+SPEED_BATCH {"batch": 380, "rows": 1, "groups": 1, "written_ms": 1796708971610, "p50_lag_ms": 3911, "p95_lag_ms": 3911, "alerts": 0}
+SPEED_BATCH {"batch": 381, "rows": 1, "groups": 1, "written_ms": 1796708976406, "p50_lag_ms": 2288, "p95_lag_ms": 2288, "alerts": 0}
+SPEED_BATCH {"batch": 382, "rows": 10, "groups": 10, "written_ms": 1796708982100, "p50_lag_ms": 3234, "p95_lag_ms": 3235, "alerts": 0}
+SPEED_BATCH {"batch": 383, "rows": 9, "groups": 9, "written_ms": 1796708986889, "p50_lag_ms": 3026, "p95_lag_ms": 3027, "alerts": 0}
+SPEED_BATCH {"batch": 384, "rows": 1, "groups": 1, "written_ms": 1796709816830, "p50_lag_ms": 4710, "p95_lag_ms": 4710, "alerts": 0}
+SPEED_BATCH {"batch": 385, "rows": 0}
+SPEED_BATCH {"batch": 386, "rows": 6, "groups": 6, "written_ms": 1796709836328, "p50_lag_ms": 4014, "p95_lag_ms": 4015, "alerts": 0}
+SPEED_BATCH {"batch": 387, "rows": 1, "groups": 1, "written_ms": 1796709841395, "p50_lag_ms": 1614, "p95_lag_ms": 1614, "alerts": 0}
+SPEED_BATCH {"batch": 388, "rows": 1, "groups": 1, "written_ms": 1796709865969, "p50_lag_ms": 5140, "p95_lag_ms": 5140, "alerts": 0}
+SPEED_BATCH {"batch": 389, "rows": 1, "groups": 1, "written_ms": 1796709871331, "p50_lag_ms": 5714, "p95_lag_ms": 5714, "alerts": 0}
+SPEED_BATCH {"batch": 390, "rows": 1, "groups": 1, "written_ms": 1796709876503, "p50_lag_ms": 1668, "p95_lag_ms": 1668, "alerts": 0}
+SPEED_BATCH {"batch": 391, "rows": 8, "groups": 8, "written_ms": 1796710716527, "p50_lag_ms": 2660, "p95_lag_ms": 2660, "alerts": 0}
+SPEED_BATCH {"batch": 392, "rows": 0}
+SPEED_BATCH {"batch": 393, "rows": 246, "groups": 246, "written_ms": 1796710756774, "p50_lag_ms": 6642, "p95_lag_ms": 6644, "alerts": 0}
+SPEED_BATCH {"batch": 394, "rows": 1, "groups": 1, "written_ms": 1796710766390, "p50_lag_ms": 5554, "p95_lag_ms": 5554, "alerts": 0}
+SPEED_BATCH {"batch": 395, "rows": 1, "groups": 1, "written_ms": 1796710781283, "p50_lag_ms": 3588, "p95_lag_ms": 3588, "alerts": 0}
+SPEED_BATCH {"batch": 396, "rows": 1, "groups": 1, "written_ms": 1796710786374, "p50_lag_ms": 3921, "p95_lag_ms": 3921, "alerts": 0}
+SPEED_BATCH {"batch": 397, "rows": 34, "groups": 34, "written_ms": 1796710791439, "p50_lag_ms": 2834, "p95_lag_ms": 5717, "alerts": 0}
+SPEED_BATCH {"batch": 398, "rows": 26, "groups": 26, "written_ms": 1796710796816, "p50_lag_ms": 5652, "p95_lag_ms": 5653, "alerts": 0}
+SPEED_BATCH {"batch": 399, "rows": 56, "groups": 56, "written_ms": 1796711622023, "p50_lag_ms": 2544, "p95_lag_ms": 2545, "alerts": 0}
+SPEED_BATCH {"batch": 400, "rows": 0}
+SPEED_BATCH {"batch": 401, "rows": 180, "groups": 180, "written_ms": 1796711642270, "p50_lag_ms": 6418, "p95_lag_ms": 6420, "alerts": 0}
+SPEED_BATCH {"batch": 402, "rows": 1, "groups": 1, "written_ms": 1796711646289, "p50_lag_ms": 3669, "p95_lag_ms": 3669, "alerts": 0}
+SPEED_BATCH {"batch": 403, "rows": 1, "groups": 1, "written_ms": 1796711666314, "p50_lag_ms": 6148, "p95_lag_ms": 6148, "alerts": 0}
+SPEED_BATCH {"batch": 404, "rows": 1, "groups": 1, "written_ms": 1796711676290, "p50_lag_ms": 5967, "p95_lag_ms": 5967, "alerts": 0}
+SPEED_BATCH {"batch": 405, "rows": 14, "groups": 14, "written_ms": 1796711681776, "p50_lag_ms": 3939, "p95_lag_ms": 3940, "alerts": 0}
+SPEED_BATCH {"batch": 406, "rows": 10, "groups": 10, "written_ms": 1796711686696, "p50_lag_ms": 4031, "p95_lag_ms": 4032, "alerts": 0}
+SPEED_BATCH {"batch": 407, "rows": 10, "groups": 10, "written_ms": 1796711692011, "p50_lag_ms": 4659, "p95_lag_ms": 4659, "alerts": 0}
+SPEED_BATCH {"batch": 408, "rows": 18, "groups": 18, "written_ms": 1796711696727, "p50_lag_ms": 3102, "p95_lag_ms": 3103, "alerts": 0}
+SPEED_BATCH {"batch": 409, "rows": 1, "groups": 1, "written_ms": 1796712521561, "p50_lag_ms": 6573, "p95_lag_ms": 6573, "alerts": 0}
+SPEED_BATCH {"batch": 410, "rows": 0}
+SPEED_BATCH {"batch": 411, "rows": 4, "groups": 4, "written_ms": 1796712541303, "p50_lag_ms": 2281, "p95_lag_ms": 2282, "alerts": 0}
+SPEED_BATCH {"batch": 412, "rows": 1, "groups": 1, "written_ms": 1796712551290, "p50_lag_ms": 4281, "p95_lag_ms": 4281, "alerts": 0}
+SPEED_BATCH {"batch": 413, "rows": 1, "groups": 1, "written_ms": 1796712571389, "p50_lag_ms": 5827, "p95_lag_ms": 5827, "alerts": 0}
+SPEED_BATCH {"batch": 414, "rows": 2, "groups": 2, "written_ms": 1796712581346, "p50_lag_ms": 6071, "p95_lag_ms": 6071, "alerts": 0}
+SPEED_BATCH {"batch": 415, "rows": 1, "groups": 1, "written_ms": 1796713421698, "p50_lag_ms": 1946, "p95_lag_ms": 1946, "alerts": 0}
+SPEED_BATCH {"batch": 416, "rows": 0}
+SPEED_BATCH {"batch": 417, "rows": 2, "groups": 2, "written_ms": 1796713456523, "p50_lag_ms": 6313, "p95_lag_ms": 6313, "alerts": 0}
+SPEED_BATCH {"batch": 418, "rows": 1, "groups": 1, "written_ms": 1796713461315, "p50_lag_ms": 2297, "p95_lag_ms": 2297, "alerts": 0}
+SPEED_BATCH {"batch": 419, "rows": 1, "groups": 1, "written_ms": 1796713481401, "p50_lag_ms": 5878, "p95_lag_ms": 5878, "alerts": 0}
+SPEED_BATCH {"batch": 420, "rows": 1, "groups": 1, "written_ms": 1796713486491, "p50_lag_ms": 5369, "p95_lag_ms": 5369, "alerts": 0}
+SPEED_BATCH {"batch": 421, "rows": 2, "groups": 2, "written_ms": 1796713496431, "p50_lag_ms": 2360, "p95_lag_ms": 2360, "alerts": 0}
+SPEED_BATCH {"batch": 422, "rows": 1, "groups": 1, "written_ms": 1796713501271, "p50_lag_ms": 2448, "p95_lag_ms": 2448, "alerts": 0}
+SPEED_BATCH {"batch": 423, "rows": 1, "groups": 1, "written_ms": 1796714322069, "p50_lag_ms": 5575, "p95_lag_ms": 5575, "alerts": 0}
+SPEED_BATCH {"batch": 424, "rows": 0}
+SPEED_BATCH {"batch": 425, "rows": 243, "groups": 243, "written_ms": 1796714347079, "p50_lag_ms": 6156, "p95_lag_ms": 6158, "alerts": 0}
+SPEED_BATCH {"batch": 426, "rows": 1, "groups": 1, "written_ms": 1796714351366, "p50_lag_ms": 3709, "p95_lag_ms": 3709, "alerts": 0}
+SPEED_BATCH {"batch": 427, "rows": 1, "groups": 1, "written_ms": 1796714366664, "p50_lag_ms": 6595, "p95_lag_ms": 6595, "alerts": 0}
+SPEED_BATCH {"batch": 428, "rows": 1, "groups": 1, "written_ms": 1796714371476, "p50_lag_ms": 2030, "p95_lag_ms": 2030, "alerts": 0}
+SPEED_BATCH {"batch": 429, "rows": 64, "groups": 64, "written_ms": 1796715222054, "p50_lag_ms": 2285, "p95_lag_ms": 2286, "alerts": 0}
+SPEED_BATCH {"batch": 430, "rows": 0}
+SPEED_BATCH {"batch": 431, "rows": 189, "groups": 189, "written_ms": 1796715246775, "p50_lag_ms": 2278, "p95_lag_ms": 2280, "alerts": 0}
+SPEED_BATCH {"batch": 432, "rows": 1, "groups": 1, "written_ms": 1796715256298, "p50_lag_ms": 2920, "p95_lag_ms": 2920, "alerts": 0}
+SPEED_BATCH {"batch": 433, "rows": 1, "groups": 1, "written_ms": 1796715276321, "p50_lag_ms": 3889, "p95_lag_ms": 3889, "alerts": 0}
+SPEED_BATCH {"batch": 434, "rows": 1, "groups": 1, "written_ms": 1796715281420, "p50_lag_ms": 3951, "p95_lag_ms": 3951, "alerts": 0}
+SPEED_BATCH {"batch": 435, "rows": 61, "groups": 61, "written_ms": 1796715286805, "p50_lag_ms": 5740, "p95_lag_ms": 5740, "alerts": 0}
+SPEED_BATCH {"batch": 436, "rows": 55, "groups": 55, "written_ms": 1796715291766, "p50_lag_ms": 6292, "p95_lag_ms": 6292, "alerts": 0}
+SPEED_BATCH {"batch": 437, "rows": 1, "groups": 1, "written_ms": 1796716126530, "p50_lag_ms": 6293, "p95_lag_ms": 6293, "alerts": 0}
+SPEED_BATCH {"batch": 438, "rows": 0}
+SPEED_BATCH {"batch": 439, "rows": 4, "groups": 4, "written_ms": 1796716161239, "p50_lag_ms": 5268, "p95_lag_ms": 5268, "alerts": 0}
+SPEED_BATCH {"batch": 440, "rows": 1, "groups": 1, "written_ms": 1796716171348, "p50_lag_ms": 4999, "p95_lag_ms": 4999, "alerts": 0}
+SPEED_BATCH {"batch": 441, "rows": 1, "groups": 1, "written_ms": 1796716186675, "p50_lag_ms": 3015, "p95_lag_ms": 3015, "alerts": 0}
+SPEED_BATCH {"batch": 442, "rows": 2, "groups": 2, "written_ms": 1796716191273, "p50_lag_ms": 3833, "p95_lag_ms": 3833, "alerts": 0}
+SPEED_BATCH {"batch": 443, "rows": 2, "groups": 2, "written_ms": 1796716196485, "p50_lag_ms": 4996, "p95_lag_ms": 4996, "alerts": 0}
+SPEED_BATCH {"batch": 444, "rows": 1, "groups": 1, "written_ms": 1796716200778, "p50_lag_ms": 5709, "p95_lag_ms": 5709, "alerts": 0}
+SPEED_BATCH {"batch": 445, "rows": 2, "groups": 2, "written_ms": 1796717021740, "p50_lag_ms": 2938, "p95_lag_ms": 2938, "alerts": 0}
+SPEED_BATCH {"batch": 446, "rows": 0}
+SPEED_BATCH {"batch": 447, "rows": 9, "groups": 9, "written_ms": 1796717046919, "p50_lag_ms": 3262, "p95_lag_ms": 3263, "alerts": 0}
+SPEED_BATCH {"batch": 448, "rows": 1, "groups": 1, "written_ms": 1796717056461, "p50_lag_ms": 4441, "p95_lag_ms": 4441, "alerts": 0}
+SPEED_BATCH {"batch": 449, "rows": 1, "groups": 1, "written_ms": 1796717071338, "p50_lag_ms": 2034, "p95_lag_ms": 2034, "alerts": 0}
+SPEED_BATCH {"batch": 450, "rows": 1, "groups": 1, "written_ms": 1796717081418, "p50_lag_ms": 5552, "p95_lag_ms": 5552, "alerts": 0}
+SPEED_BATCH {"batch": 451, "rows": 1, "groups": 1, "written_ms": 1796717086406, "p50_lag_ms": 2242, "p95_lag_ms": 2242, "alerts": 0}
+SPEED_BATCH {"batch": 452, "rows": 30, "groups": 30, "written_ms": 1796717917612, "p50_lag_ms": 4489, "p95_lag_ms": 4490, "alerts": 0}
+SPEED_BATCH {"batch": 453, "rows": 0}
+SPEED_BATCH {"batch": 454, "rows": 306, "groups": 306, "written_ms": 1796717946885, "p50_lag_ms": 3816, "p95_lag_ms": 3819, "alerts": 0}
+SPEED_BATCH {"batch": 455, "rows": 1, "groups": 1, "written_ms": 1796717956385, "p50_lag_ms": 6147, "p95_lag_ms": 6147, "alerts": 0}
+SPEED_BATCH {"batch": 456, "rows": 1, "groups": 1, "written_ms": 1796717966677, "p50_lag_ms": 5253, "p95_lag_ms": 5253, "alerts": 0}
+SPEED_BATCH {"batch": 457, "rows": 1, "groups": 1, "written_ms": 1796717971406, "p50_lag_ms": 3052, "p95_lag_ms": 3052, "alerts": 0}
+SPEED_BATCH {"batch": 458, "rows": 1, "groups": 1, "written_ms": 1796717981350, "p50_lag_ms": 4890, "p95_lag_ms": 4890, "alerts": 0}
+SPEED_BATCH {"batch": 459, "rows": 1, "groups": 1, "written_ms": 1796717986327, "p50_lag_ms": 5802, "p95_lag_ms": 5802, "alerts": 0}
+SPEED_BATCH {"batch": 460, "rows": 29, "groups": 29, "written_ms": 1796718817123, "p50_lag_ms": 5290, "p95_lag_ms": 5292, "alerts": 0}
+SPEED_BATCH {"batch": 461, "rows": 102, "groups": 102, "written_ms": 1796718841979, "p50_lag_ms": 5385, "p95_lag_ms": 5386, "alerts": 0}
+SPEED_BATCH {"batch": 462, "rows": 1, "groups": 1, "written_ms": 1796718846281, "p50_lag_ms": 2535, "p95_lag_ms": 2535, "alerts": 0}
+SPEED_BATCH {"batch": 463, "rows": 1, "groups": 1, "written_ms": 1796718866309, "p50_lag_ms": 4219, "p95_lag_ms": 4219, "alerts": 0}
+SPEED_BATCH {"batch": 464, "rows": 20, "groups": 20, "written_ms": 1796718876759, "p50_lag_ms": 2048, "p95_lag_ms": 2048, "alerts": 0}
+SPEED_BATCH {"batch": 465, "rows": 26, "groups": 26, "written_ms": 1796718881845, "p50_lag_ms": 4087, "p95_lag_ms": 4088, "alerts": 0}
+SPEED_BATCH {"batch": 466, "rows": 28, "groups": 28, "written_ms": 1796718887283, "p50_lag_ms": 5131, "p95_lag_ms": 5132, "alerts": 0}
+SPEED_BATCH {"batch": 467, "rows": 26, "groups": 26, "written_ms": 1796718891830, "p50_lag_ms": 4193, "p95_lag_ms": 4193, "alerts": 0}
+SPEED_BATCH {"batch": 468, "rows": 7, "groups": 7, "written_ms": 1796719721800, "p50_lag_ms": 2994, "p95_lag_ms": 2994, "alerts": 0}
+SPEED_BATCH {"batch": 469, "rows": 0}
+SPEED_BATCH {"batch": 470, "rows": 26, "groups": 26, "written_ms": 1796719741778, "p50_lag_ms": 3981, "p95_lag_ms": 3981, "alerts": 0}
+SPEED_BATCH {"batch": 471, "rows": 1, "groups": 1, "written_ms": 1796719751243, "p50_lag_ms": 4166, "p95_lag_ms": 4166, "alerts": 0}
+SPEED_BATCH {"batch": 472, "rows": 1, "groups": 1, "written_ms": 1796719766258, "p50_lag_ms": 3495, "p95_lag_ms": 3495, "alerts": 0}
+SPEED_BATCH {"batch": 473, "rows": 1, "groups": 1, "written_ms": 1796719776210, "p50_lag_ms": 4364, "p95_lag_ms": 4364, "alerts": 0}
+SPEED_BATCH {"batch": 474, "rows": 13, "groups": 13, "written_ms": 1796719781930, "p50_lag_ms": 2934, "p95_lag_ms": 2935, "alerts": 0}
+SPEED_BATCH {"batch": 475, "rows": 1, "groups": 1, "written_ms": 1796719786306, "p50_lag_ms": 4369, "p95_lag_ms": 4369, "alerts": 0}
+SPEED_BATCH {"batch": 476, "rows": 1, "groups": 1, "written_ms": 1796719791391, "p50_lag_ms": 1771, "p95_lag_ms": 1771, "alerts": 0}
+SPEED_BATCH {"batch": 477, "rows": 1, "groups": 1, "written_ms": 1796720626466, "p50_lag_ms": 2757, "p95_lag_ms": 2757, "alerts": 0}
+SPEED_BATCH {"batch": 478, "rows": 0}
+SPEED_BATCH {"batch": 479, "rows": 10, "groups": 10, "written_ms": 1796720666885, "p50_lag_ms": 5287, "p95_lag_ms": 5287, "alerts": 0}
+SPEED_BATCH {"batch": 480, "rows": 1, "groups": 1, "written_ms": 1796720676284, "p50_lag_ms": 3171, "p95_lag_ms": 3171, "alerts": 0}
+SPEED_BATCH {"batch": 481, "rows": 1, "groups": 1, "written_ms": 1796720691259, "p50_lag_ms": 4977, "p95_lag_ms": 4977, "alerts": 0}
+SPEED_BATCH {"batch": 482, "rows": 1, "groups": 1, "written_ms": 1796720696308, "p50_lag_ms": 4489, "p95_lag_ms": 4489, "alerts": 0}
+SPEED_BATCH {"batch": 483, "rows": 3, "groups": 3, "written_ms": 1796720706776, "p50_lag_ms": 3773, "p95_lag_ms": 6095, "alerts": 0}
+SPEED_BATCH {"batch": 484, "rows": 41, "groups": 41, "written_ms": 1796721527233, "p50_lag_ms": 7164, "p95_lag_ms": 7164, "alerts": 0}
+SPEED_BATCH {"batch": 485, "rows": 0}
+SPEED_BATCH {"batch": 486, "rows": 177, "groups": 177, "written_ms": 1796721561813, "p50_lag_ms": 4577, "p95_lag_ms": 4580, "alerts": 0}
+SPEED_BATCH {"batch": 487, "rows": 0}
+SPEED_BATCH {"batch": 488, "rows": 1, "groups": 1, "written_ms": 1796721586344, "p50_lag_ms": 5271, "p95_lag_ms": 5271, "alerts": 0}
+SPEED_BATCH {"batch": 489, "rows": 1, "groups": 1, "written_ms": 1796721591288, "p50_lag_ms": 2757, "p95_lag_ms": 2757, "alerts": 0}
+SPEED_BATCH {"batch": 490, "rows": 55, "groups": 55, "written_ms": 1796721596910, "p50_lag_ms": 4957, "p95_lag_ms": 4958, "alerts": 0}
+SPEED_BATCH {"batch": 491, "rows": 27, "groups": 27, "written_ms": 1796721602004, "p50_lag_ms": 2443, "p95_lag_ms": 2444, "alerts": 0}
+SPEED_BATCH {"batch": 492, "rows": 24, "groups": 24, "written_ms": 1796721606770, "p50_lag_ms": 3391, "p95_lag_ms": 3392, "alerts": 0}
+SPEED_BATCH {"batch": 493, "rows": 23, "groups": 23, "written_ms": 1796722422023, "p50_lag_ms": 3927, "p95_lag_ms": 3927, "alerts": 0}
+SPEED_BATCH {"batch": 494, "rows": 0}
+SPEED_BATCH {"batch": 495, "rows": 256, "groups": 256, "written_ms": 1796722452234, "p50_lag_ms": 5291, "p95_lag_ms": 5293, "alerts": 0}
+SPEED_BATCH {"batch": 496, "rows": 2, "groups": 2, "written_ms": 1796722461491, "p50_lag_ms": 4555, "p95_lag_ms": 4555, "alerts": 0}
+SPEED_BATCH {"batch": 497, "rows": 2, "groups": 2, "written_ms": 1796722466345, "p50_lag_ms": 3756, "p95_lag_ms": 3756, "alerts": 0}
+SPEED_BATCH {"batch": 498, "rows": 2, "groups": 2, "written_ms": 1796722476593, "p50_lag_ms": 2241, "p95_lag_ms": 2241, "alerts": 0}
+SPEED_BATCH {"batch": 499, "rows": 3, "groups": 3, "written_ms": 1796722481282, "p50_lag_ms": 1682, "p95_lag_ms": 1682, "alerts": 0}
+SPEED_BATCH {"batch": 500, "rows": 2, "groups": 2, "written_ms": 1796722486421, "p50_lag_ms": 3618, "p95_lag_ms": 3618, "alerts": 0}
+SPEED_BATCH {"batch": 501, "rows": 2, "groups": 2, "written_ms": 1796722491322, "p50_lag_ms": 5668, "p95_lag_ms": 5668, "alerts": 0}
+SPEED_BATCH {"batch": 502, "rows": 2, "groups": 2, "written_ms": 1796722496221, "p50_lag_ms": 3311, "p95_lag_ms": 3311, "alerts": 0}
+SPEED_BATCH {"batch": 503, "rows": 1, "groups": 1, "written_ms": 1796723321785, "p50_lag_ms": 2348, "p95_lag_ms": 2348, "alerts": 0}
+SPEED_BATCH {"batch": 504, "rows": 0}
+SPEED_BATCH {"batch": 505, "rows": 1, "groups": 1, "written_ms": 1796723361518, "p50_lag_ms": 2446, "p95_lag_ms": 2446, "alerts": 0}
+SPEED_BATCH {"batch": 506, "rows": 1, "groups": 1, "written_ms": 1796723381271, "p50_lag_ms": 4417, "p95_lag_ms": 4417, "alerts": 0}
+SPEED_BATCH {"batch": 507, "rows": 1, "groups": 1, "written_ms": 1796723386303, "p50_lag_ms": 5251, "p95_lag_ms": 5251, "alerts": 0}
+SPEED_BATCH {"batch": 508, "rows": 2, "groups": 2, "written_ms": 1796724221580, "p50_lag_ms": 3826, "p95_lag_ms": 3826, "alerts": 0}
+SPEED_BATCH {"batch": 509, "rows": 0}
+SPEED_BATCH {"batch": 510, "rows": 6, "groups": 6, "written_ms": 1796724251381, "p50_lag_ms": 5220, "p95_lag_ms": 5220, "alerts": 0}
+SPEED_BATCH {"batch": 511, "rows": 1, "groups": 1, "written_ms": 1796724261293, "p50_lag_ms": 4988, "p95_lag_ms": 4988, "alerts": 0}
+SPEED_BATCH {"batch": 512, "rows": 1, "groups": 1, "written_ms": 1796724276482, "p50_lag_ms": 5471, "p95_lag_ms": 5471, "alerts": 0}
+SPEED_BATCH {"batch": 513, "rows": 1, "groups": 1, "written_ms": 1796724281353, "p50_lag_ms": 5171, "p95_lag_ms": 5171, "alerts": 0}
+SPEED_BATCH {"batch": 514, "rows": 2, "groups": 2, "written_ms": 1796724286360, "p50_lag_ms": 1660, "p95_lag_ms": 1660, "alerts": 0}
+SPEED_BATCH {"batch": 515, "rows": 1, "groups": 1, "written_ms": 1796724291245, "p50_lag_ms": 4559, "p95_lag_ms": 4559, "alerts": 0}
+SPEED_BATCH {"batch": 516, "rows": 1, "groups": 1, "written_ms": 1796724296340, "p50_lag_ms": 5456, "p95_lag_ms": 5456, "alerts": 0}
+SPEED_BATCH {"batch": 517, "rows": 17, "groups": 17, "written_ms": 1796725122376, "p50_lag_ms": 2992, "p95_lag_ms": 2992, "alerts": 0}
+SPEED_BATCH {"batch": 518, "rows": 0}
+SPEED_BATCH {"batch": 519, "rows": 291, "groups": 291, "written_ms": 1796725152097, "p50_lag_ms": 5838, "p95_lag_ms": 5841, "alerts": 1}
+SPEED_BATCH {"batch": 520, "rows": 1, "groups": 1, "written_ms": 1796725156368, "p50_lag_ms": 4263, "p95_lag_ms": 4263, "alerts": 0}
+SPEED_BATCH {"batch": 521, "rows": 1, "groups": 1, "written_ms": 1796725171281, "p50_lag_ms": 5866, "p95_lag_ms": 5866, "alerts": 0}
+SPEED_BATCH {"batch": 522, "rows": 1, "groups": 1, "written_ms": 1796725176475, "p50_lag_ms": 1567, "p95_lag_ms": 1567, "alerts": 0}
+SPEED_BATCH {"batch": 523, "rows": 55, "groups": 55, "written_ms": 1796725186919, "p50_lag_ms": 6225, "p95_lag_ms": 6226, "alerts": 0}
+SPEED_BATCH {"batch": 524, "rows": 26, "groups": 26, "written_ms": 1796725191441, "p50_lag_ms": 4474, "p95_lag_ms": 4474, "alerts": 0}
+SPEED_BATCH {"batch": 525, "rows": 23, "groups": 23, "written_ms": 1796725196769, "p50_lag_ms": 5622, "p95_lag_ms": 5622, "alerts": 0}
+SPEED_BATCH {"batch": 526, "rows": 48, "groups": 48, "written_ms": 1796726027197, "p50_lag_ms": 6258, "p95_lag_ms": 6258, "alerts": 0}
+SPEED_BATCH {"batch": 527, "rows": 0}
+SPEED_BATCH {"batch": 528, "rows": 109, "groups": 109, "written_ms": 1796726051781, "p50_lag_ms": 4950, "p95_lag_ms": 4952, "alerts": 0}
+SPEED_BATCH {"batch": 529, "rows": 1, "groups": 1, "written_ms": 1796726066409, "p50_lag_ms": 5876, "p95_lag_ms": 5876, "alerts": 0}
+SPEED_BATCH {"batch": 530, "rows": 1, "groups": 1, "written_ms": 1796726081501, "p50_lag_ms": 4863, "p95_lag_ms": 4863, "alerts": 0}
+SPEED_BATCH {"batch": 531, "rows": 5, "groups": 5, "written_ms": 1796726086429, "p50_lag_ms": 1489, "p95_lag_ms": 5421, "alerts": 0}
+SPEED_BATCH {"batch": 532, "rows": 2, "groups": 2, "written_ms": 1796726091342, "p50_lag_ms": 3601, "p95_lag_ms": 3601, "alerts": 0}
+SPEED_BATCH {"batch": 533, "rows": 7, "groups": 7, "written_ms": 1796726096473, "p50_lag_ms": 5385, "p95_lag_ms": 5386, "alerts": 0}
+SPEED_BATCH {"batch": 534, "rows": 1, "groups": 1, "written_ms": 1796726921566, "p50_lag_ms": 3726, "p95_lag_ms": 3726, "alerts": 0}
+SPEED_BATCH {"batch": 535, "rows": 0}
+SPEED_BATCH {"batch": 536, "rows": 50, "groups": 50, "written_ms": 1796726943389, "p50_lag_ms": 5498, "p95_lag_ms": 5499, "alerts": 0}
+SPEED_BATCH {"batch": 537, "rows": 1, "groups": 1, "written_ms": 1796726946354, "p50_lag_ms": 1464, "p95_lag_ms": 1464, "alerts": 0}
+SPEED_BATCH {"batch": 538, "rows": 1, "groups": 1, "written_ms": 1796726971253, "p50_lag_ms": 3991, "p95_lag_ms": 3991, "alerts": 0}
+SPEED_BATCH {"batch": 539, "rows": 2, "groups": 2, "written_ms": 1796726981827, "p50_lag_ms": 6552, "p95_lag_ms": 6552, "alerts": 0}
+SPEED_BATCH {"batch": 540, "rows": 4, "groups": 4, "written_ms": 1796726986634, "p50_lag_ms": 5153, "p95_lag_ms": 5153, "alerts": 0}
+SPEED_BATCH {"batch": 541, "rows": 1, "groups": 1, "written_ms": 1796726991490, "p50_lag_ms": 2111, "p95_lag_ms": 2111, "alerts": 0}
+SPEED_BATCH {"batch": 542, "rows": 2, "groups": 2, "written_ms": 1796727827067, "p50_lag_ms": 7086, "p95_lag_ms": 7086, "alerts": 0}
+SPEED_BATCH {"batch": 543, "rows": 0}
+SPEED_BATCH {"batch": 544, "rows": 1, "groups": 1, "written_ms": 1796727856898, "p50_lag_ms": 6635, "p95_lag_ms": 6635, "alerts": 0}
+SPEED_BATCH {"batch": 545, "rows": 1, "groups": 1, "written_ms": 1796727871657, "p50_lag_ms": 4412, "p95_lag_ms": 4412, "alerts": 0}
+SPEED_BATCH {"batch": 546, "rows": 1, "groups": 1, "written_ms": 1796727881630, "p50_lag_ms": 5412, "p95_lag_ms": 5412, "alerts": 0}
+SPEED_BATCH {"batch": 547, "rows": 43, "groups": 43, "written_ms": 1796728727321, "p50_lag_ms": 7187, "p95_lag_ms": 7187, "alerts": 0}
+SPEED_BATCH {"batch": 548, "rows": 0}
+SPEED_BATCH {"batch": 549, "rows": 91, "groups": 91, "written_ms": 1796728747329, "p50_lag_ms": 2389, "p95_lag_ms": 2390, "alerts": 0}
+SPEED_BATCH {"batch": 550, "rows": 1, "groups": 1, "written_ms": 1796728766568, "p50_lag_ms": 6608, "p95_lag_ms": 6608, "alerts": 0}
+SPEED_BATCH {"batch": 551, "rows": 1, "groups": 1, "written_ms": 1796728781189, "p50_lag_ms": 5370, "p95_lag_ms": 5370, "alerts": 0}
+SPEED_BATCH {"batch": 552, "rows": 1, "groups": 1, "written_ms": 1796728786247, "p50_lag_ms": 5371, "p95_lag_ms": 5371, "alerts": 0}
+SPEED_BATCH {"batch": 553, "rows": 13, "groups": 13, "written_ms": 1796728792366, "p50_lag_ms": 6606, "p95_lag_ms": 6606, "alerts": 0}
+SPEED_BATCH {"batch": 554, "rows": 7, "groups": 7, "written_ms": 1796728796350, "p50_lag_ms": 5898, "p95_lag_ms": 5898, "alerts": 0}
+26/12/08 11:20:10 WARN FileStreamSinkLog: Compacting took 7307 ms for compact batch 149
+SPEED_BATCH {"batch": 555, "rows": 22, "groups": 22, "written_ms": 1796729627291, "p50_lag_ms": 6994, "p95_lag_ms": 6996, "alerts": 0}
+SPEED_BATCH {"batch": 556, "rows": 0}
+SPEED_BATCH {"batch": 557, "rows": 319, "groups": 319, "written_ms": 1796729657136, "p50_lag_ms": 2271, "p95_lag_ms": 2275, "alerts": 0}
+SPEED_BATCH {"batch": 558, "rows": 1, "groups": 1, "written_ms": 1796729671433, "p50_lag_ms": 1959, "p95_lag_ms": 1959, "alerts": 0}
+SPEED_BATCH {"batch": 559, "rows": 1, "groups": 1, "written_ms": 1796729691802, "p50_lag_ms": 2901, "p95_lag_ms": 2901, "alerts": 0}
+SPEED_BATCH {"batch": 560, "rows": 1, "groups": 1, "written_ms": 1796729696453, "p50_lag_ms": 2004, "p95_lag_ms": 2004, "alerts": 0}
+SPEED_BATCH {"batch": 561, "rows": 25, "groups": 25, "written_ms": 1796729703836, "p50_lag_ms": 4817, "p95_lag_ms": 4818, "alerts": 0}
+SPEED_BATCH {"batch": 562, "rows": 24, "groups": 24, "written_ms": 1796729712306, "p50_lag_ms": 4276, "p95_lag_ms": 4277, "alerts": 0}
+SPEED_BATCH {"batch": 563, "rows": 50, "groups": 50, "written_ms": 1796729716963, "p50_lag_ms": 5114, "p95_lag_ms": 5115, "alerts": 0}
+SPEED_BATCH {"batch": 564, "rows": 2, "groups": 2, "written_ms": 1796729721006, "p50_lag_ms": 6059, "p95_lag_ms": 6059, "alerts": 0}
+SPEED_BATCH {"batch": 565, "rows": 1, "groups": 1, "written_ms": 1796730526851, "p50_lag_ms": 3440, "p95_lag_ms": 3440, "alerts": 0}
+SPEED_BATCH {"batch": 566, "rows": 0}
+SPEED_BATCH {"batch": 567, "rows": 24, "groups": 24, "written_ms": 1796730561953, "p50_lag_ms": 3432, "p95_lag_ms": 3433, "alerts": 0}
+SPEED_BATCH {"batch": 568, "rows": 1, "groups": 1, "written_ms": 1796730586454, "p50_lag_ms": 2598, "p95_lag_ms": 2598, "alerts": 0}
+SPEED_BATCH {"batch": 569, "rows": 1, "groups": 1, "written_ms": 1796731433410, "p50_lag_ms": 6726, "p95_lag_ms": 6726, "alerts": 0}
+SPEED_BATCH {"batch": 570, "rows": 0}
+SPEED_BATCH {"batch": 571, "rows": 1, "groups": 1, "written_ms": 1796731456594, "p50_lag_ms": 3719, "p95_lag_ms": 3719, "alerts": 0}
+SPEED_BATCH {"batch": 572, "rows": 1, "groups": 1, "written_ms": 1796731466313, "p50_lag_ms": 5958, "p95_lag_ms": 5958, "alerts": 0}
+SPEED_BATCH {"batch": 573, "rows": 1, "groups": 1, "written_ms": 1796731476778, "p50_lag_ms": 4208, "p95_lag_ms": 4208, "alerts": 0}
+SPEED_BATCH {"batch": 574, "rows": 1, "groups": 1, "written_ms": 1796731481371, "p50_lag_ms": 2925, "p95_lag_ms": 2925, "alerts": 0}
+SPEED_BATCH {"batch": 575, "rows": 1, "groups": 1, "written_ms": 1796731491625, "p50_lag_ms": 1775, "p95_lag_ms": 1775, "alerts": 0}
+SPEED_BATCH {"batch": 576, "rows": 59, "groups": 59, "written_ms": 1796732328134, "p50_lag_ms": 7862, "p95_lag_ms": 7862, "alerts": 0}
+SPEED_BATCH {"batch": 577, "rows": 0}
+SPEED_BATCH {"batch": 578, "rows": 269, "groups": 269, "written_ms": 1796732343391, "p50_lag_ms": 4309, "p95_lag_ms": 4311, "alerts": 0}
+SPEED_BATCH {"batch": 579, "rows": 1, "groups": 1, "written_ms": 1796732351850, "p50_lag_ms": 3771, "p95_lag_ms": 3771, "alerts": 0}
+SPEED_BATCH {"batch": 580, "rows": 1, "groups": 1, "written_ms": 1796732376498, "p50_lag_ms": 3952, "p95_lag_ms": 3952, "alerts": 0}
+SPEED_BATCH {"batch": 581, "rows": 1, "groups": 1, "written_ms": 1796732386826, "p50_lag_ms": 5766, "p95_lag_ms": 5766, "alerts": 0}
+SPEED_BATCH {"batch": 582, "rows": 57, "groups": 57, "written_ms": 1796732391965, "p50_lag_ms": 5635, "p95_lag_ms": 5635, "alerts": 0}
+SPEED_BATCH {"batch": 583, "rows": 23, "groups": 23, "written_ms": 1796732397187, "p50_lag_ms": 5707, "p95_lag_ms": 5708, "alerts": 0}
+SPEED_BATCH {"batch": 584, "rows": 11, "groups": 11, "written_ms": 1796732404535, "p50_lag_ms": 8442, "p95_lag_ms": 8443, "alerts": 0}
+SPEED_BATCH {"batch": 585, "rows": 6, "groups": 6, "written_ms": 1796733222528, "p50_lag_ms": 4574, "p95_lag_ms": 4586, "alerts": 0}
+SPEED_BATCH {"batch": 586, "rows": 0}
+SPEED_BATCH {"batch": 587, "rows": 153, "groups": 153, "written_ms": 1796733252869, "p50_lag_ms": 6903, "p95_lag_ms": 6906, "alerts": 0}
+26/12/08 12:34:13 WARN FileStreamSinkLog: Compacting took 10533 ms for compact batch 159
+SPEED_BATCH {"batch": 588, "rows": 1, "groups": 1, "written_ms": 1796733256582, "p50_lag_ms": 2200, "p95_lag_ms": 2200, "alerts": 0}
+SPEED_BATCH {"batch": 589, "rows": 1, "groups": 1, "written_ms": 1796733271453, "p50_lag_ms": 2427, "p95_lag_ms": 2427, "alerts": 0}
+SPEED_BATCH {"batch": 590, "rows": 3, "groups": 3, "written_ms": 1796733281790, "p50_lag_ms": 2334, "p95_lag_ms": 4892, "alerts": 0}
+SPEED_BATCH {"batch": 591, "rows": 4, "groups": 4, "written_ms": 1796733291413, "p50_lag_ms": 4489, "p95_lag_ms": 4490, "alerts": 0}
+SPEED_BATCH {"batch": 592, "rows": 15, "groups": 15, "written_ms": 1796733297165, "p50_lag_ms": 6085, "p95_lag_ms": 6085, "alerts": 0}
+SPEED_BATCH {"batch": 593, "rows": 1, "groups": 1, "written_ms": 1796734132393, "p50_lag_ms": 6988, "p95_lag_ms": 6988, "alerts": 0}
+SPEED_BATCH {"batch": 594, "rows": 0}
+SPEED_BATCH {"batch": 595, "rows": 1, "groups": 1, "written_ms": 1796734166444, "p50_lag_ms": 5244, "p95_lag_ms": 5244, "alerts": 0}
+SPEED_BATCH {"batch": 596, "rows": 1, "groups": 1, "written_ms": 1796734186379, "p50_lag_ms": 6253, "p95_lag_ms": 6253, "alerts": 0}
+SPEED_BATCH {"batch": 597, "rows": 1, "groups": 1, "written_ms": 1796734191360, "p50_lag_ms": 3421, "p95_lag_ms": 3421, "alerts": 0}
+SPEED_BATCH {"batch": 598, "rows": 1, "groups": 1, "written_ms": 1796734211275, "p50_lag_ms": 4785, "p95_lag_ms": 4785, "alerts": 0}
+SPEED_BATCH {"batch": 599, "rows": 1, "groups": 1, "written_ms": 1796735026857, "p50_lag_ms": 6394, "p95_lag_ms": 6394, "alerts": 0}
+SPEED_BATCH {"batch": 600, "rows": 0}
+SPEED_BATCH {"batch": 601, "rows": 3, "groups": 3, "written_ms": 1796735046616, "p50_lag_ms": 6354, "p95_lag_ms": 6355, "alerts": 0}
+SPEED_BATCH {"batch": 602, "rows": 1, "groups": 1, "written_ms": 1796735056336, "p50_lag_ms": 1695, "p95_lag_ms": 1695, "alerts": 0}
+SPEED_BATCH {"batch": 603, "rows": 1, "groups": 1, "written_ms": 1796735071410, "p50_lag_ms": 3194, "p95_lag_ms": 3194, "alerts": 0}
+SPEED_BATCH {"batch": 604, "rows": 1, "groups": 1, "written_ms": 1796735076566, "p50_lag_ms": 1766, "p95_lag_ms": 1766, "alerts": 0}
+SPEED_BATCH {"batch": 605, "rows": 1, "groups": 1, "written_ms": 1796735091273, "p50_lag_ms": 5860, "p95_lag_ms": 5860, "alerts": 0}
+SPEED_BATCH {"batch": 606, "rows": 27, "groups": 27, "written_ms": 1796735922556, "p50_lag_ms": 4910, "p95_lag_ms": 4913, "alerts": 0}
+SPEED_BATCH {"batch": 607, "rows": 0}
+SPEED_BATCH {"batch": 608, "rows": 127, "groups": 127, "written_ms": 1796735947174, "p50_lag_ms": 6683, "p95_lag_ms": 6685, "alerts": 0}
+SPEED_BATCH {"batch": 609, "rows": 1, "groups": 1, "written_ms": 1796735956511, "p50_lag_ms": 5539, "p95_lag_ms": 5539, "alerts": 0}
+SPEED_BATCH {"batch": 610, "rows": 1, "groups": 1, "written_ms": 1796735971402, "p50_lag_ms": 2693, "p95_lag_ms": 2693, "alerts": 0}
+SPEED_BATCH {"batch": 611, "rows": 1, "groups": 1, "written_ms": 1796735981913, "p50_lag_ms": 2218, "p95_lag_ms": 2218, "alerts": 0}
+SPEED_BATCH {"batch": 612, "rows": 35, "groups": 35, "written_ms": 1796736827284, "p50_lag_ms": 3454, "p95_lag_ms": 3455, "alerts": 0}
+SPEED_BATCH {"batch": 613, "rows": 0}
+SPEED_BATCH {"batch": 614, "rows": 3, "groups": 3, "written_ms": 1796736877155, "p50_lag_ms": 2810, "p95_lag_ms": 2810, "alerts": 0}
+SPEED_BATCH {"batch": 615, "rows": 241, "groups": 241, "written_ms": 1796736907120, "p50_lag_ms": 5308, "p95_lag_ms": 5317, "alerts": 0}
+26/12/08 13:35:16 WARN FileStreamSinkLog: Compacting took 12003 ms for compact batch 169
+SPEED_BATCH {"batch": 616, "rows": 1, "groups": 1, "written_ms": 1796736921698, "p50_lag_ms": 5447, "p95_lag_ms": 5447, "alerts": 0}
+SPEED_BATCH {"batch": 617, "rows": 1, "groups": 1, "written_ms": 1796736936307, "p50_lag_ms": 4322, "p95_lag_ms": 4322, "alerts": 0}
+SPEED_BATCH {"batch": 618, "rows": 1, "groups": 1, "written_ms": 1796736941563, "p50_lag_ms": 4294, "p95_lag_ms": 4294, "alerts": 0}
+SPEED_BATCH {"batch": 619, "rows": 60, "groups": 60, "written_ms": 1796736946854, "p50_lag_ms": 4187, "p95_lag_ms": 4188, "alerts": 0}
+SPEED_BATCH {"batch": 620, "rows": 18, "groups": 18, "written_ms": 1796736951436, "p50_lag_ms": 3721, "p95_lag_ms": 3722, "alerts": 0}
+SPEED_BATCH {"batch": 621, "rows": 27, "groups": 27, "written_ms": 1796736957190, "p50_lag_ms": 6077, "p95_lag_ms": 6077, "alerts": 0}
+SPEED_BATCH {"batch": 622, "rows": 1, "groups": 1, "written_ms": 1796737776782, "p50_lag_ms": 5334, "p95_lag_ms": 5334, "alerts": 0}
+SPEED_BATCH {"batch": 623, "rows": 0}
+SPEED_BATCH {"batch": 624, "rows": 58, "groups": 58, "written_ms": 1796737811897, "p50_lag_ms": 3183, "p95_lag_ms": 3185, "alerts": 0}
+SPEED_BATCH {"batch": 625, "rows": 1, "groups": 1, "written_ms": 1796737826332, "p50_lag_ms": 6093, "p95_lag_ms": 6093, "alerts": 0}
+SPEED_BATCH {"batch": 626, "rows": 1, "groups": 1, "written_ms": 1796737846286, "p50_lag_ms": 4777, "p95_lag_ms": 4777, "alerts": 0}
+SPEED_BATCH {"batch": 627, "rows": 1, "groups": 1, "written_ms": 1796737851643, "p50_lag_ms": 4676, "p95_lag_ms": 4676, "alerts": 0}
+SPEED_BATCH {"batch": 628, "rows": 10, "groups": 10, "written_ms": 1796737863233, "p50_lag_ms": 6192, "p95_lag_ms": 6193, "alerts": 0}
+SPEED_BATCH {"batch": 629, "rows": 1, "groups": 1, "written_ms": 1796738672031, "p50_lag_ms": 2958, "p95_lag_ms": 2958, "alerts": 0}
+SPEED_BATCH {"batch": 630, "rows": 0}
+SPEED_BATCH {"batch": 631, "rows": 1, "groups": 1, "written_ms": 1796738701441, "p50_lag_ms": 1795, "p95_lag_ms": 1795, "alerts": 0}
+SPEED_BATCH {"batch": 632, "rows": 1, "groups": 1, "written_ms": 1796738721510, "p50_lag_ms": 3907, "p95_lag_ms": 3907, "alerts": 0}
+SPEED_BATCH {"batch": 633, "rows": 1, "groups": 1, "written_ms": 1796738726353, "p50_lag_ms": 2232, "p95_lag_ms": 2232, "alerts": 0}
+SPEED_BATCH {"batch": 634, "rows": 57, "groups": 57, "written_ms": 1796739587980, "p50_lag_ms": 4660, "p95_lag_ms": 4660, "alerts": 0}
+SPEED_BATCH {"batch": 635, "rows": 0}
+SPEED_BATCH {"batch": 636, "rows": 275, "groups": 275, "written_ms": 1796739622839, "p50_lag_ms": 4596, "p95_lag_ms": 4600, "alerts": 0}
+26/12/08 14:20:26 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6315 milliseconds
+SPEED_BATCH {"batch": 637, "rows": 1, "groups": 1, "written_ms": 1796739636565, "p50_lag_ms": 6150, "p95_lag_ms": 6150, "alerts": 0}
+SPEED_BATCH {"batch": 638, "rows": 1, "groups": 1, "written_ms": 1796739651316, "p50_lag_ms": 1510, "p95_lag_ms": 1510, "alerts": 0}
+SPEED_BATCH {"batch": 639, "rows": 1, "groups": 1, "written_ms": 1796739662845, "p50_lag_ms": 6273, "p95_lag_ms": 6273, "alerts": 0}
+SPEED_BATCH {"batch": 640, "rows": 62, "groups": 62, "written_ms": 1796739667333, "p50_lag_ms": 7013, "p95_lag_ms": 7013, "alerts": 0}
+SPEED_BATCH {"batch": 641, "rows": 58, "groups": 58, "written_ms": 1796739672391, "p50_lag_ms": 7121, "p95_lag_ms": 7121, "alerts": 0}
+SPEED_BATCH {"batch": 642, "rows": 8, "groups": 8, "written_ms": 1796740481937, "p50_lag_ms": 6557, "p95_lag_ms": 6557, "alerts": 0}
+SPEED_BATCH {"batch": 643, "rows": 0}
+SPEED_BATCH {"batch": 644, "rows": 144, "groups": 144, "written_ms": 1796740506932, "p50_lag_ms": 3804, "p95_lag_ms": 3805, "alerts": 0}
+SPEED_BATCH {"batch": 645, "rows": 1, "groups": 1, "written_ms": 1796740521924, "p50_lag_ms": 5865, "p95_lag_ms": 5865, "alerts": 0}
+SPEED_BATCH {"batch": 646, "rows": 1, "groups": 1, "written_ms": 1796740541314, "p50_lag_ms": 3441, "p95_lag_ms": 3441, "alerts": 0}
+SPEED_BATCH {"batch": 647, "rows": 1, "groups": 1, "written_ms": 1796740546741, "p50_lag_ms": 3363, "p95_lag_ms": 3363, "alerts": 0}
+SPEED_BATCH {"batch": 648, "rows": 1, "groups": 1, "written_ms": 1796740562362, "p50_lag_ms": 3205, "p95_lag_ms": 3205, "alerts": 0}
+26/12/08 14:36:14 WARN FileStreamSinkLog: Compacting took 10397 ms for compact batch 179
+SPEED_BATCH {"batch": 649, "rows": 1, "groups": 1, "written_ms": 1796741376565, "p50_lag_ms": 6445, "p95_lag_ms": 6445, "alerts": 0}
+SPEED_BATCH {"batch": 650, "rows": 0}
+SPEED_BATCH {"batch": 651, "rows": 7, "groups": 7, "written_ms": 1796741396933, "p50_lag_ms": 2389, "p95_lag_ms": 2390, "alerts": 0}
+SPEED_BATCH {"batch": 652, "rows": 1, "groups": 1, "written_ms": 1796741411407, "p50_lag_ms": 6107, "p95_lag_ms": 6107, "alerts": 0}
+SPEED_BATCH {"batch": 653, "rows": 1, "groups": 1, "written_ms": 1796741421438, "p50_lag_ms": 2087, "p95_lag_ms": 2087, "alerts": 0}
+SPEED_BATCH {"batch": 654, "rows": 1, "groups": 1, "written_ms": 1796741431557, "p50_lag_ms": 3541, "p95_lag_ms": 3541, "alerts": 0}
+SPEED_BATCH {"batch": 655, "rows": 1, "groups": 1, "written_ms": 1796742281626, "p50_lag_ms": 3355, "p95_lag_ms": 3355, "alerts": 0}
+SPEED_BATCH {"batch": 656, "rows": 0}
+SPEED_BATCH {"batch": 657, "rows": 1, "groups": 1, "written_ms": 1796742311353, "p50_lag_ms": 3889, "p95_lag_ms": 3889, "alerts": 0}
+SPEED_BATCH {"batch": 658, "rows": 1, "groups": 1, "written_ms": 1796742321307, "p50_lag_ms": 3639, "p95_lag_ms": 3639, "alerts": 0}
+SPEED_BATCH {"batch": 659, "rows": 1, "groups": 1, "written_ms": 1796742341579, "p50_lag_ms": 3609, "p95_lag_ms": 3609, "alerts": 0}
+SPEED_BATCH {"batch": 660, "rows": 1, "groups": 1, "written_ms": 1796742351465, "p50_lag_ms": 4779, "p95_lag_ms": 4779, "alerts": 0}
+SPEED_BATCH {"batch": 661, "rows": 55, "groups": 55, "written_ms": 1796743179177, "p50_lag_ms": 7452, "p95_lag_ms": 7452, "alerts": 0}
+SPEED_BATCH {"batch": 662, "rows": 0}
+SPEED_BATCH {"batch": 663, "rows": 353, "groups": 353, "written_ms": 1796743203428, "p50_lag_ms": 5785, "p95_lag_ms": 5790, "alerts": 0}
+SPEED_BATCH {"batch": 664, "rows": 1, "groups": 1, "written_ms": 1796743206545, "p50_lag_ms": 2404, "p95_lag_ms": 2404, "alerts": 0}
+SPEED_BATCH {"batch": 665, "rows": 1, "groups": 1, "written_ms": 1796743221192, "p50_lag_ms": 2416, "p95_lag_ms": 2416, "alerts": 0}
+SPEED_BATCH {"batch": 666, "rows": 1, "groups": 1, "written_ms": 1796743231462, "p50_lag_ms": 2186, "p95_lag_ms": 2186, "alerts": 0}
+SPEED_BATCH {"batch": 667, "rows": 52, "groups": 52, "written_ms": 1796743241904, "p50_lag_ms": 6942, "p95_lag_ms": 6943, "alerts": 0}
+SPEED_BATCH {"batch": 668, "rows": 26, "groups": 26, "written_ms": 1796743246849, "p50_lag_ms": 2956, "p95_lag_ms": 2958, "alerts": 0}
+SPEED_BATCH {"batch": 669, "rows": 24, "groups": 24, "written_ms": 1796743251876, "p50_lag_ms": 5012, "p95_lag_ms": 5012, "alerts": 0}
+SPEED_BATCH {"batch": 670, "rows": 10, "groups": 10, "written_ms": 1796744082081, "p50_lag_ms": 6089, "p95_lag_ms": 6089, "alerts": 0}
+SPEED_BATCH {"batch": 671, "rows": 0}
+SPEED_BATCH {"batch": 672, "rows": 52, "groups": 52, "written_ms": 1796744112173, "p50_lag_ms": 3546, "p95_lag_ms": 3547, "alerts": 0}
+SPEED_BATCH {"batch": 673, "rows": 1, "groups": 1, "written_ms": 1796744121929, "p50_lag_ms": 2911, "p95_lag_ms": 2911, "alerts": 0}
+SPEED_BATCH {"batch": 674, "rows": 1, "groups": 1, "written_ms": 1796744140915, "p50_lag_ms": 5578, "p95_lag_ms": 5578, "alerts": 0}
+SPEED_BATCH {"batch": 675, "rows": 1, "groups": 1, "written_ms": 1796744146455, "p50_lag_ms": 5868, "p95_lag_ms": 5868, "alerts": 0}
+SPEED_BATCH {"batch": 676, "rows": 6, "groups": 6, "written_ms": 1796744151380, "p50_lag_ms": 4643, "p95_lag_ms": 4643, "alerts": 0}
+SPEED_BATCH {"batch": 677, "rows": 2, "groups": 2, "written_ms": 1796744156466, "p50_lag_ms": 2642, "p95_lag_ms": 2642, "alerts": 0}
+SPEED_BATCH {"batch": 678, "rows": 3, "groups": 3, "written_ms": 1796744163893, "p50_lag_ms": 5076, "p95_lag_ms": 5076, "alerts": 0}
+SPEED_BATCH {"batch": 679, "rows": 1, "groups": 1, "written_ms": 1796744976691, "p50_lag_ms": 2295, "p95_lag_ms": 2295, "alerts": 0}
+SPEED_BATCH {"batch": 680, "rows": 0}
+SPEED_BATCH {"batch": 681, "rows": 19, "groups": 19, "written_ms": 1796745004101, "p50_lag_ms": 5913, "p95_lag_ms": 5915, "alerts": 0}
+SPEED_BATCH {"batch": 682, "rows": 1, "groups": 1, "written_ms": 1796745012425, "p50_lag_ms": 4227, "p95_lag_ms": 4227, "alerts": 0}
+SPEED_BATCH {"batch": 683, "rows": 1, "groups": 1, "written_ms": 1796745031484, "p50_lag_ms": 2841, "p95_lag_ms": 2841, "alerts": 0}
+SPEED_BATCH {"batch": 684, "rows": 1, "groups": 1, "written_ms": 1796745041352, "p50_lag_ms": 5991, "p95_lag_ms": 5991, "alerts": 0}
+26/12/08 15:51:10 WARN FileStreamSinkLog: Compacting took 8825 ms for compact batch 189
+SPEED_BATCH {"batch": 685, "rows": 1, "groups": 1, "written_ms": 1796745881911, "p50_lag_ms": 4711, "p95_lag_ms": 4711, "alerts": 0}
+SPEED_BATCH {"batch": 686, "rows": 0}
+SPEED_BATCH {"batch": 687, "rows": 1, "groups": 1, "written_ms": 1796745906735, "p50_lag_ms": 4060, "p95_lag_ms": 4060, "alerts": 0}
+SPEED_BATCH {"batch": 688, "rows": 1, "groups": 1, "written_ms": 1796745916732, "p50_lag_ms": 2836, "p95_lag_ms": 2836, "alerts": 0}
+SPEED_BATCH {"batch": 689, "rows": 1, "groups": 1, "written_ms": 1796745931346, "p50_lag_ms": 2785, "p95_lag_ms": 2785, "alerts": 0}
+SPEED_BATCH {"batch": 690, "rows": 1, "groups": 1, "written_ms": 1796745936547, "p50_lag_ms": 2044, "p95_lag_ms": 2044, "alerts": 0}
+SPEED_BATCH {"batch": 691, "rows": 16, "groups": 16, "written_ms": 1796746772279, "p50_lag_ms": 4107, "p95_lag_ms": 4108, "alerts": 0}
+SPEED_BATCH {"batch": 692, "rows": 0}
+SPEED_BATCH {"batch": 693, "rows": 285, "groups": 285, "written_ms": 1796746797127, "p50_lag_ms": 3460, "p95_lag_ms": 3462, "alerts": 0}
+SPEED_BATCH {"batch": 694, "rows": 1, "groups": 1, "written_ms": 1796746811473, "p50_lag_ms": 6454, "p95_lag_ms": 6454, "alerts": 0}
+SPEED_BATCH {"batch": 695, "rows": 1, "groups": 1, "written_ms": 1796746826619, "p50_lag_ms": 4629, "p95_lag_ms": 4629, "alerts": 0}
+SPEED_BATCH {"batch": 696, "rows": 1, "groups": 1, "written_ms": 1796746831375, "p50_lag_ms": 3760, "p95_lag_ms": 3760, "alerts": 0}
+SPEED_BATCH {"batch": 697, "rows": 32, "groups": 32, "written_ms": 1796746837105, "p50_lag_ms": 3614, "p95_lag_ms": 3614, "alerts": 0}
+SPEED_BATCH {"batch": 698, "rows": 28, "groups": 28, "written_ms": 1796746842005, "p50_lag_ms": 4673, "p95_lag_ms": 4673, "alerts": 0}
+SPEED_BATCH {"batch": 699, "rows": 29, "groups": 29, "written_ms": 1796746847498, "p50_lag_ms": 5405, "p95_lag_ms": 5406, "alerts": 0}
+SPEED_BATCH {"batch": 700, "rows": 26, "groups": 26, "written_ms": 1796746851378, "p50_lag_ms": 4956, "p95_lag_ms": 4956, "alerts": 0}
+SPEED_BATCH {"batch": 701, "rows": 47, "groups": 47, "written_ms": 1796747682208, "p50_lag_ms": 3375, "p95_lag_ms": 3376, "alerts": 0}
+SPEED_BATCH {"batch": 702, "rows": 0}
+SPEED_BATCH {"batch": 703, "rows": 139, "groups": 139, "written_ms": 1796747717053, "p50_lag_ms": 4495, "p95_lag_ms": 4496, "alerts": 0}
+SPEED_BATCH {"batch": 704, "rows": 1, "groups": 1, "written_ms": 1796747721384, "p50_lag_ms": 1877, "p95_lag_ms": 1877, "alerts": 0}
+SPEED_BATCH {"batch": 705, "rows": 1, "groups": 1, "written_ms": 1796747741297, "p50_lag_ms": 1572, "p95_lag_ms": 1572, "alerts": 0}
+SPEED_BATCH {"batch": 706, "rows": 1, "groups": 1, "written_ms": 1796747751336, "p50_lag_ms": 3922, "p95_lag_ms": 3922, "alerts": 0}
+SPEED_BATCH {"batch": 707, "rows": 1, "groups": 1, "written_ms": 1796747756603, "p50_lag_ms": 3152, "p95_lag_ms": 3152, "alerts": 0}
+SPEED_BATCH {"batch": 708, "rows": 1, "groups": 1, "written_ms": 1796747762358, "p50_lag_ms": 6097, "p95_lag_ms": 6097, "alerts": 0}
+SPEED_BATCH {"batch": 709, "rows": 1, "groups": 1, "written_ms": 1796747771283, "p50_lag_ms": 2723, "p95_lag_ms": 2723, "alerts": 0}
+SPEED_BATCH {"batch": 710, "rows": 3, "groups": 3, "written_ms": 1796748576716, "p50_lag_ms": 1797, "p95_lag_ms": 1797, "alerts": 0}
+SPEED_BATCH {"batch": 711, "rows": 0}
+SPEED_BATCH {"batch": 712, "rows": 1, "groups": 1, "written_ms": 1796748606697, "p50_lag_ms": 2466, "p95_lag_ms": 2466, "alerts": 0}
+SPEED_BATCH {"batch": 713, "rows": 1, "groups": 1, "written_ms": 1796748626802, "p50_lag_ms": 3996, "p95_lag_ms": 3996, "alerts": 0}
+SPEED_BATCH {"batch": 714, "rows": 1, "groups": 1, "written_ms": 1796748631670, "p50_lag_ms": 3479, "p95_lag_ms": 3479, "alerts": 0}
+SPEED_BATCH {"batch": 715, "rows": 1, "groups": 1, "written_ms": 1796749486622, "p50_lag_ms": 6556, "p95_lag_ms": 6556, "alerts": 0}
+SPEED_BATCH {"batch": 716, "rows": 0}
+26/12/08 17:05:09 WARN FileStreamSinkLog: Compacting took 7663 ms for compact batch 199
+SPEED_BATCH {"batch": 717, "rows": 1, "groups": 1, "written_ms": 1796749516484, "p50_lag_ms": 4124, "p95_lag_ms": 4124, "alerts": 0}
+SPEED_BATCH {"batch": 718, "rows": 1, "groups": 1, "written_ms": 1796749526729, "p50_lag_ms": 6268, "p95_lag_ms": 6268, "alerts": 0}
+SPEED_BATCH {"batch": 719, "rows": 1, "groups": 1, "written_ms": 1796749536310, "p50_lag_ms": 1416, "p95_lag_ms": 1416, "alerts": 0}
+SPEED_BATCH {"batch": 720, "rows": 1, "groups": 1, "written_ms": 1796749541323, "p50_lag_ms": 1685, "p95_lag_ms": 1685, "alerts": 0}
+SPEED_BATCH {"batch": 721, "rows": 56, "groups": 56, "written_ms": 1796750378212, "p50_lag_ms": 4840, "p95_lag_ms": 4841, "alerts": 0}
+SPEED_BATCH {"batch": 722, "rows": 0}
+SPEED_BATCH {"batch": 723, "rows": 258, "groups": 258, "written_ms": 1796750404613, "p50_lag_ms": 8460, "p95_lag_ms": 8464, "alerts": 0}
+26/12/08 17:20:05 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5263 milliseconds
+SPEED_BATCH {"batch": 724, "rows": 1, "groups": 1, "written_ms": 1796750406687, "p50_lag_ms": 2866, "p95_lag_ms": 2866, "alerts": 0}
+SPEED_BATCH {"batch": 725, "rows": 1, "groups": 1, "written_ms": 1796750431231, "p50_lag_ms": 6226, "p95_lag_ms": 6226, "alerts": 0}
+SPEED_BATCH {"batch": 726, "rows": 29, "groups": 29, "written_ms": 1796750436992, "p50_lag_ms": 2648, "p95_lag_ms": 2648, "alerts": 0}
+SPEED_BATCH {"batch": 727, "rows": 28, "groups": 28, "written_ms": 1796750441873, "p50_lag_ms": 4411, "p95_lag_ms": 4412, "alerts": 0}
+SPEED_BATCH {"batch": 728, "rows": 27, "groups": 27, "written_ms": 1796750446738, "p50_lag_ms": 5456, "p95_lag_ms": 5457, "alerts": 0}
+SPEED_BATCH {"batch": 729, "rows": 26, "groups": 26, "written_ms": 1796750451458, "p50_lag_ms": 6486, "p95_lag_ms": 6487, "alerts": 0}

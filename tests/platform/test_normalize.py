@@ -112,6 +112,11 @@ def test_catalog_from_api_dump(spark, tmp_path):
     assert cat == {1: "VN", 2: "TH"}
 
 
+def test_cluster_mode_shares_the_commit_file_system():
+    assert "spark.hadoop.fs.defaultFS" not in N.s3a_settings({})
+    assert N.s3a_settings({"AQP_CLUSTER": "1"})["spark.hadoop.fs.defaultFS"] == f"s3a://{N.CURATED_BUCKET}"
+
+
 def test_tls_and_region_follow_the_environment():
     local = N.s3a_settings({})
     assert local["spark.hadoop.fs.s3a.connection.ssl.enabled"] == "false"

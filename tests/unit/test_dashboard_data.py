@@ -52,6 +52,26 @@ def test_redis_error_is_degraded_not_an_exception(monkeypatch):
     assert D.try_speed("pm25") == (None, "ConnectionError")
 
 
+def test_hanoi_alerts_newest_first_and_redis_error_is_degraded(monkeypatch):
+    import json
+
+    class R:
+        def lrange(self, key, a, b):
+            assert key == "aq:alerts"
+            return [json.dumps({"start": 1735689600, "hour": 1735696800, "mean_24h": 61.2, "threshold": 50.0})]
+
+    a = D.hanoi_alerts(R())
+    assert list(a.columns) == ["episode_start_utc", "raised_at_hour_utc", "mean_24h", "threshold"]
+    assert (a.mean_24h[0], str(a.episode_start_utc[0])) == (61.2, "2025-01-01 00:00:00+00:00")
+
+    class Broken:
+        def lrange(self, *args):
+            raise ConnectionError("down")
+
+    monkeypatch.setattr(D, "redis_client", lambda: Broken())
+    assert D.try_alerts() == (None, "ConnectionError")
+
+
 def test_speed_latest_reads_only_the_parameter():
     class Pipe:
         def __init__(self):

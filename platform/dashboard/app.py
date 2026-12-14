@@ -59,6 +59,15 @@ c1.metric("Stations shown", len(table))
 c2.metric("From speed view", int((table.source == "speed").sum()))
 c3.metric("From batch view", int((table.source == "batch").sum()))
 
+st.subheader("Hanoi pollution-episode alerts (speed layer)")
+alerts, why = D.try_alerts()
+if alerts is None:
+    st.caption(f"Alerts unavailable while the speed view is down ({why}).")
+elif alerts.empty:
+    st.caption("No episode raised yet: rolling 24 h mean of Hanoi PM2.5 above the QCVN limit for 3 hours in a row.")
+else:
+    st.dataframe(alerts, hide_index=True, width="stretch")
+
 st.subheader(f"Newest hourly {parameter} per station")
 st.map(table.dropna(subset=["lat", "lon"]), latitude="lat", longitude="lon", size=300)
 st.dataframe(table[["country", "station_id", "name", "hour", "value_1h", "mean_24h", "source", "age_h"]],

@@ -115,8 +115,47 @@ def test_stale_latest_values_are_counted_not_sent():
     assert (st["stale"], st["new"], prod.sent) == (1, 0, [])
 
 
+def test_stop_ends_between_parameters_and_keeps_what_was_sent(tmp_path):
+    c, s = clock()
+    calls = []
+
+    def stop():  # SIGTERM arrives after the first parameter
+        calls.append(1)
+        return len(calls) > 2
+
+    last, prod = {}, FakeProducer()
+    pages = {1: [[row(80, 17, "2026-12-05T07:00:00Z")]], 2: [[row(70, 17, "2026-12-05T07:00:00Z")]]}
+    st = P.cycle(FakeApi(pages), P.Limiter(clock=c, sleep=s), prod, CATALOG, last, now=NOW, stop=stop)
+    assert st["stopped"] and st["new"] == 2 and set(last) == {"80", "70"}  # L8: both saved before exit
+
+
 def test_new_only_compares_per_sensor():
     recs = {(70, "2026-12-05T07:00:00Z"): {"sensors_id": 70, "datetime": "2026-12-05T07:00:00Z"},
             (71, "2026-12-05T05:00:00Z"): {"sensors_id": 71, "datetime": "2026-12-05T05:00:00Z"}}
     out = P.new_only(recs, {"70": "2026-12-05T07:00:00Z", "71": "2026-12-05T04:00:00Z"})
     assert [m["sensors_id"] for m in out] == [71]
+
+
+def test_http_errors_are_counted_per_status_and_the_first_one_is_kept():
+    """L9: the 2026-12-07 outage showed only a count; now the status and the start of the body are in the stats."""
+    answers = iter([(504, {"error": "Gateway Timeout"}, {}), (504, {"error": "again"}, {}), (503, {"error": "x"}, {})])
+    stats = {"requests": 0, "pages": 0, "http_429": 0, "http_errors": 0}
+    limiter = P.Limiter(per_minute=1000, clock=lambda: 0.0, sleep=lambda s: None)
+    for pid in (1, 2, 3):
+        assert P.latest(lambda path: next(answers), limiter, pid, stats) == []
+    assert stats["http_errors"] == 3 and stats["pages"] == 0
+    assert stats["error_statuses"] == {"504": 2, "503": 1}
+    assert stats["first_error"] == {"status": 504, "body": "Gateway Timeout"}
+
+
+def test_http_get_blanks_the_key_in_an_error_body(monkeypatch):
+    """L6 with L9: an error page that echoes the key must not put it in a log line."""
+    import io
+    import urllib.error
+
+    def boom(req, timeout=60):
+        raise urllib.error.HTTPError(req.full_url, 502, "Bad Gateway", {}, io.BytesIO(b"bad key SECRET123 here"))
+
+    monkeypatch.setattr(P.urllib.request, "urlopen", boom)
+    status, body, _ = P.http_get("/x", "SECRET123")
+    assert status == 502 and "SECRET123" not in body["error"] and "***" in body["error"]

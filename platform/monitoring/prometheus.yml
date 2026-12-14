@@ -1,0 +1,9 @@
+# Optional monitoring module (compose profile "monitoring"): what Prometheus scrapes, every 10 s.
+global:
+  scrape_interval: 10s
+
+scrape_configs:
+  - job_name: cadvisor          # CPU, RAM, network per container
+    static_configs: [{targets: ["cadvisor:8080"]}]
+  - job_name: kafka             # messages per topic and partition, broker state
+    static_configs: [{targets: ["kafka-exporter:9308"]}]

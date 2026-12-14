@@ -61,9 +61,14 @@ def s3a_settings(env) -> dict[str, str]:
     """Where the S3 store is. TLS follows the endpoint's scheme. A stalled request fails and is retried
     within minutes (Hadoop defaults: 200 s socket timeout, 5 attempts). Input stream "classic": with the
     default here ("analytics", Hadoop 3.5) every opened file leaves its statistics on the heap (3,675 of
-    3,675 after one read of KH; 505,614 files filled a 6 GB driver), "classic" leaves 0."""
+    3,675 after one read of KH; 505,614 files filled a 6 GB driver), "classic" leaves 0.
+    AQP_CLUSTER=1 (several machines): the staging committer hands each task's commit data to the driver through
+    the cluster file system; with the local default each executor wrote it to its own disk, the driver found
+    "No pending uploads to commit" and the job ended without error and without a single file in curated
+    (found 2026-12-07 on the container cluster). Setting the default file system to the bucket shares it."""
     endpoint = env.get("S3_ENDPOINT") or "http://seaweed-filer:8333"
-    return {"spark.hadoop.fs.s3a.endpoint": endpoint,
+    shared = ({"spark.hadoop.fs.defaultFS": f"s3a://{CURATED_BUCKET}"} if env.get("AQP_CLUSTER") else {})
+    return {**shared, "spark.hadoop.fs.s3a.endpoint": endpoint,
             "spark.hadoop.fs.s3a.connection.ssl.enabled": str(endpoint.startswith("https://")).lower(),
             "spark.hadoop.fs.s3a.endpoint.region": env.get("S3_REGION") or "us-east-1",
             "spark.hadoop.fs.s3a.connection.timeout": "60s",

@@ -1,0 +1,2 @@
+at,reference,candidate,ref_partitions,new_partitions,identical_partitions,different_counters,pass
+2026-12-11T11:56:56+00:00,r2_n1_normalize4_station.log,vps_n1_normalize.log,286,286,286,,True

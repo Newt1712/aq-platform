@@ -76,3 +76,23 @@ def try_speed(parameter: str) -> tuple[pd.DataFrame | None, str | None]:
         return speed_latest(redis_client(), parameter), None
     except Exception as e:  # any Redis or network error means degraded mode
         return None, type(e).__name__
+
+
+def hanoi_alerts(client, prefix: str = "aq", limit: int = 20) -> pd.DataFrame:
+    """Hanoi pollution-episode alerts raised by the speed layer (S8), newest first; raises on a Redis error."""
+    import json
+    rows = []
+    for line in client.lrange(f"{prefix}:alerts", 0, limit - 1):
+        a = json.loads(line)
+        rows.append({"episode_start_utc": pd.to_datetime(a["start"], unit="s", utc=True),
+                     "raised_at_hour_utc": pd.to_datetime(a["hour"], unit="s", utc=True),
+                     "mean_24h": a["mean_24h"], "threshold": a["threshold"]})
+    return pd.DataFrame(rows, columns=["episode_start_utc", "raised_at_hour_utc", "mean_24h", "threshold"])
+
+
+def try_alerts() -> tuple[pd.DataFrame | None, str | None]:
+    """D3 again: (rows, None) or (None, reason)."""
+    try:
+        return hanoi_alerts(redis_client()), None
+    except Exception as e:
+        return None, type(e).__name__

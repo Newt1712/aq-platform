@@ -1,0 +1,69 @@
+﻿docker : WARNING: Using incubator modules: jdk.incubator.vector
+At line:1 char:302
++ ... tch {} } }; docker compose --env-file .env.r2 --profile batch run --r ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Using ...ncubator.vector:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/05 03:06:36 INFO SparkContext: Running Spark version 4.3.0
+26/12/05 03:06:36 INFO SparkContext: OS info Linux, 5.10.16.3-microsoft-standard-WSL2, amd64
+26/12/05 03:06:36 INFO SparkContext: Java version 21.0.13+9-LTS
+26/12/05 03:06:36 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java 
+classes where applicable
+26/12/05 03:06:36 INFO ResourceUtils: ==============================================================
+26/12/05 03:06:36 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/05 03:06:36 INFO ResourceUtils: ==============================================================
+26/12/05 03:06:36 INFO SparkContext: Submitted application: aq-views
+26/12/05 03:06:36 INFO SecurityManager: Changing view acls to: spark
+26/12/05 03:06:36 INFO SecurityManager: Changing modify acls to: spark
+26/12/05 03:06:36 INFO SecurityManager: Changing view acls groups to: spark
+26/12/05 03:06:36 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/05 03:06:36 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view 
+permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify 
+permissions: EMPTY; RPC SSL disabled
+26/12/05 03:06:37 INFO Utils: Successfully started service 'sparkDriver' on port 46579.
+26/12/05 03:06:37 INFO SparkEnv: Registering MapOutputTracker
+26/12/05 03:06:38 INFO SparkEnv: Registering BlockManagerMaster
+26/12/05 03:06:38 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting 
+topology information
+26/12/05 03:06:38 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/05 03:06:38 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/05 03:06:38 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-d57a6e59-7dd1-4961-9ae1-7ea6c528abc2
+26/12/05 03:06:38 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/05 03:06:38 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/05 03:06:39 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/05 03:06:39 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, 
+amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, 
+amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/05 03:06:39 INFO ResourceProfile: Limiting resource is cpu
+26/12/05 03:06:39 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/05 03:06:39 INFO SecurityManager: Changing view acls to: spark
+26/12/05 03:06:39 INFO SecurityManager: Changing modify acls to: spark
+26/12/05 03:06:39 INFO SecurityManager: Changing view acls groups to: spark
+26/12/05 03:06:39 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/05 03:06:39 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view 
+permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify 
+permissions: EMPTY; RPC SSL disabled
+26/12/05 03:06:39 INFO StreamingShuffleManager: Using StreamingShuffleManager
+26/12/05 03:06:39 INFO Executor: Starting executor ID driver on host eb5749fc7ea4
+26/12/05 03:06:39 INFO Executor: Running Spark version 4.3.0
+26/12/05 03:06:39 INFO Executor: OS info Linux, 5.10.16.3-microsoft-standard-WSL2, amd64
+26/12/05 03:06:39 INFO Executor: Java version 21.0.13+9-LTS
+26/12/05 03:06:39 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/05 03:06:39 INFO Executor: Created or updated repl class loader 
+org.apache.spark.util.MutableURLClassLoader@2ac2b6aa for default.
+26/12/05 03:06:39 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' 
+on port 45417.
+26/12/05 03:06:40 INFO NettyBlockTransferService: Server created on eb5749fc7ea4:45417
+26/12/05 03:06:40 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication 
+policy
+26/12/05 03:06:40 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, eb5749fc7ea4, 45417, None)
+26/12/05 03:06:40 INFO BlockManagerMasterEndpoint: Registering block manager eb5749fc7ea4:45417 with 2.2 GiB RAM, 
+BlockManagerId(driver, eb5749fc7ea4, 45417, None)
+26/12/05 03:06:40 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, eb5749fc7ea4, 45417, None)
+26/12/05 03:06:40 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, eb5749fc7ea4, 45417, None)
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+VIEWS_STATS {"min_hours": 18, "hourly": {"rows": 39237079, "checksum": "41474034020083921701091"}, "daily": {"rows": 1840835, "checksum": "-8305784947489129283284"}, "coverage": {"rows": 72386, "checksum": "1204485721124217068391"}, "monthly": {"rows": 1380, "checksum": "38056279678818808193"}, "stations": {"rows": 891, "checksum": "-214525196453438724041"}}

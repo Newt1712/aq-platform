@@ -142,6 +142,7 @@ services:
   kafka1: &kafka
     image: apache/kafka:4.3.1
     profiles: [stream]
+    restart: unless-stopped  # a reboot of the machine brings the long-running services back
     environment: &kafka-env
       KAFKA_NODE_ID: 1
       CLUSTER_ID: U6Cw1WRMTyWeb-OGDGhTvg  # kafka-storage.sh random-uuid; fixed so the volumes keep working
@@ -238,6 +239,7 @@ services:
   redis:
     image: redis:8.2
     profiles: [stream]
+    restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
     volumes: [redis:/data]
     ports: ["127.0.0.1:16379:6379"]  # 16379: another project on this machine uses 6379
@@ -251,6 +253,7 @@ services:
   speed:
     image: aqp-spark:latest
     profiles: [stream]
+    restart: unless-stopped
     environment:
       <<: *store
       AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-}
@@ -263,12 +266,47 @@ services:
       kafka-init: {condition: service_completed_successfully}
       redis: {condition: service_healthy}
 
+  # ---- profile cluster: a Spark standalone cluster of containers, each limited like a small VM ("node") ----
+  # Stands in for the VM cluster on one machine: master + 2 workers (2 cores, 3 GB container, 2 GB executor).
+  # Run a job on it: docker compose --env-file .env.r2 --profile cluster run --rm --no-deps spark-job \
+  #   --master spark://spark-master:7077 --executor-memory 1500m normalize.py --months 2025-03 --verify
+  # UI: http://localhost:18080. S4 (lose a machine): docker kill aq-platform-spark-worker1-1 while the job runs.
+  spark-master:
+    image: aqp-spark:latest
+    profiles: [cluster]
+    entrypoint: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master"]
+    mem_limit: 768m
+    ports: ["127.0.0.1:18080:8080"]
+  spark-worker1: &spark-worker
+    image: aqp-spark:latest
+    profiles: [cluster]
+    entrypoint: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077",
+                 "--cores", "2", "--memory", "2g"]
+    environment:
+      <<: *store
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-}
+    mem_limit: 3g
+    depends_on: [spark-master]
+  spark-worker2:
+    <<: *spark-worker
+  spark-job:
+    image: aqp-spark:latest
+    profiles: [cluster]
+    environment:
+      <<: *store
+      AQP_CLUSTER: "1"  # normalize.py: the bucket is the default file system, see s3a_settings
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-}
+    depends_on: [spark-master, spark-worker1, spark-worker2]
+
   # serving layer: http://localhost:8501. Without Redis it shows batch values only (degraded mode, S9).
   #   docker compose --env-file .env.r2 --profile dashboard up -d --no-deps dashboard
   dashboard:
     build: {context: ., dockerfile: platform/dashboard/Dockerfile}
     image: aqp-dashboard:latest
     profiles: [dashboard]
+    restart: unless-stopped
     environment:
       <<: *store
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
@@ -276,7 +314,52 @@ services:
       REDIS_URL: redis://redis:6379/0
     ports: ["127.0.0.1:8501:8501"]
 
+  # ---- profile monitoring: an optional side module, nothing else depends on it (Linux host: cAdvisor reads /sys) ----
+  # CPU / RAM / network per container (cAdvisor) and messages per topic (kafka-exporter), over time, in Grafana.
+  # Start it for a load test or a demo, stop it afterwards (about 1 GB of RAM in the limits below):
+  #   docker compose --profile stream --profile monitoring up -d cadvisor kafka-exporter prometheus grafana
+  # Ports are bound to localhost; reach them over an SSH tunnel: ssh -L 13000:localhost:13000 <vps>
+  # Grafana: http://localhost:13000 (user admin, password GRAFANA_PASSWORD from .env, default admin).
+  # Dashboards: Dashboards > New > Import, search grafana.com for "cAdvisor" and "Kafka Exporter Overview".
+  # Spark Structured Streaming keeps its offsets in its checkpoint, not in a Kafka consumer group, so the
+  # speed layer's lag is not in kafka-exporter; use the Spark UI or aq:batches in Redis for it.
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
+    profiles: [monitoring]
+    restart: unless-stopped
+    command: ["--docker_only=true", "--housekeeping_interval=10s"]
+    volumes: ["/:/rootfs:ro", "/var/run:/var/run:rw", "/sys:/sys:ro", "/var/lib/docker/:/var/lib/docker:ro"]
+    mem_limit: 256m
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.9.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    command: ["--kafka.server=kafka1:9092", "--kafka.server=kafka2:9092", "--kafka.server=kafka3:9092"]
+    mem_limit: 128m
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=3d"]
+    volumes: ["./platform/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "prometheus:/prometheus"]
+    ports: ["127.0.0.1:19090:9090"]
+    mem_limit: 384m
+  grafana:
+    image: grafana/grafana:12.1.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}  # localhost only; set GRAFANA_PASSWORD in .env
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./platform/monitoring/grafana-datasource.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - grafana:/var/lib/grafana
+    ports: ["127.0.0.1:13000:3000"]
+    mem_limit: 384m
+
 volumes:
+  prometheus: {}
+  grafana: {}
   poller-state: {}
   redis: {}
   spark-checkpoints: {}

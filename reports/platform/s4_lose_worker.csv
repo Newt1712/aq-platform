@@ -1,0 +1,2 @@
+at,run,month,killed_after_s,stage_tasks_at_kill,job_seconds,baseline_seconds,executors_lost,tasks_lost,job_finished,partitions,identical,pass,job_log
+2026-12-07T12:16:09+00:00,20261207185431,2025-03,401,"[382, 117]",1284,730,1,0,True,4,True,True,s4_job_20261207185431.log

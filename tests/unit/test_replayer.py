@@ -75,6 +75,14 @@ def test_late_and_dup_shares_and_same_plan_for_same_seed():
     assert plan == R.schedule(df, 0.1, 60, 0.05, seed=7)
 
 
+def test_measured_delays_replace_the_late_share():
+    df = frame(500)
+    plan = R.schedule(df, 0.5, 60, 0.0, seed=3, lags=[600.0, 1800.0, 7200.0])
+    assert {k for *_, k in plan} == {"late"} and len(plan) == 500           # every record gets a measured delay
+    delays = {int((e - df.ts_utc[i].to_pydatetime()).total_seconds()) for e, _, i, _ in plan}
+    assert delays == {600, 1800, 7200}
+
+
 def test_message_format():
     df = frame(1)
     m = json.loads(R.message(df.loc[0], datetime(2024, 1, 5, 0, 0, 3, 456000, tzinfo=timezone.utc)))

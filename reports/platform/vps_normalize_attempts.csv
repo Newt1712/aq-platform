@@ -1,0 +1,4 @@
+attempt,master,driver_gb,start_utc,end_utc,exit_code,outcome,log
+1,"local[32,4]",3,2026-12-10T17:05:32Z,2026-12-10T19:40:06Z,52,"OutOfMemoryError (Java heap space) in stage 13 (write) after the read stage finished; nothing written to R2",batch_runs/vps_n1_normalize_try1_oom.log
+2,"local[16,4]",3,2026-12-11T03:00:42Z,2026-12-11T05:33:52Z,52,"same OutOfMemoryError in stage 13; fewer threads did not help",batch_runs/vps_n1_normalize_try2_oom.log
+3,"local[16,4]",4,2026-12-11T07:12:53Z,2026-12-11T09:50:44Z,0,"ok: 40766382 rows_out; 286/286 partition checksums equal to the laptop run (normalize_compare.csv); speed layer stopped 07:12:46Z-11:55:50Z",batch_runs/vps_n1_normalize.log

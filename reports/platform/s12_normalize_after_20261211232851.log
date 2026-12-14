@@ -1,0 +1,53 @@
+ Container s12-after-20261211232851 Creating 
+ Container s12-after-20261211232851 Created 
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/11 16:33:49 INFO SparkContext: Running Spark version 4.3.0
+26/12/11 16:33:49 INFO SparkContext: OS info Linux, 5.15.0-46-generic, amd64
+26/12/11 16:33:49 INFO SparkContext: Java version 21.0.13+9-LTS
+26/12/11 16:33:50 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/11 16:33:50 INFO ResourceUtils: ==============================================================
+26/12/11 16:33:50 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/11 16:33:50 INFO ResourceUtils: ==============================================================
+26/12/11 16:33:50 INFO SparkContext: Submitted application: aq-normalize
+26/12/11 16:33:50 INFO SecurityManager: Changing view acls to: spark
+26/12/11 16:33:50 INFO SecurityManager: Changing modify acls to: spark
+26/12/11 16:33:50 INFO SecurityManager: Changing view acls groups to: spark
+26/12/11 16:33:50 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/11 16:33:50 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/11 16:33:51 INFO Utils: Successfully started service 'sparkDriver' on port 34561.
+26/12/11 16:33:51 INFO SparkEnv: Registering MapOutputTracker
+26/12/11 16:33:51 INFO SparkEnv: Registering BlockManagerMaster
+26/12/11 16:33:51 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/11 16:33:51 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/11 16:33:51 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/11 16:33:51 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-c0ef5052-d336-41e0-bcbb-854f6ad972af
+26/12/11 16:33:51 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/11 16:33:52 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/11 16:33:52 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/11 16:33:53 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/11 16:33:53 INFO ResourceProfile: Limiting resource is cpu
+26/12/11 16:33:53 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/11 16:33:53 INFO SecurityManager: Changing view acls to: spark
+26/12/11 16:33:53 INFO SecurityManager: Changing modify acls to: spark
+26/12/11 16:33:53 INFO SecurityManager: Changing view acls groups to: spark
+26/12/11 16:33:53 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/11 16:33:53 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/11 16:33:53 INFO StreamingShuffleManager: Using StreamingShuffleManager
+26/12/11 16:33:53 INFO Executor: Starting executor ID driver on host 1ff8ba9c5bab
+26/12/11 16:33:53 INFO Executor: Running Spark version 4.3.0
+26/12/11 16:33:53 INFO Executor: OS info Linux, 5.15.0-46-generic, amd64
+26/12/11 16:33:53 INFO Executor: Java version 21.0.13+9-LTS
+26/12/11 16:33:53 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/11 16:33:53 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@77b6c4a7 for default.
+26/12/11 16:33:53 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 34381.
+26/12/11 16:33:53 INFO NettyBlockTransferService: Server created on 1ff8ba9c5bab:34381
+26/12/11 16:33:53 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/11 16:33:53 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 1ff8ba9c5bab, 34381, None)
+26/12/11 16:33:53 INFO BlockManagerMasterEndpoint: Registering block manager 1ff8ba9c5bab:34381 with 434.4 MiB RAM, BlockManagerId(driver, 1ff8ba9c5bab, 34381, None)
+26/12/11 16:33:53 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 1ff8ba9c5bab, 34381, None)
+26/12/11 16:33:53 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 1ff8ba9c5bab, 34381, None)
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+NORMALIZE_STATS {"rows_in": 405499, "N1_unkeyed": 0, "N3_unknown_country": 0, "N4_duplicates": 30, "rows_out": 405469, "N6_location_id_not_station": 0, "N5_qc_flag_before_dedupe": {"missing": 0, "sentinel": 0, "negative": 0, "ok": 405499}, "partitions": {"KH/2025-03": {"rows": 554, "keys": 554, "checksum": "111803147476310999875"}, "KH/2025-04": {"rows": 7900, "keys": 7900, "checksum": "-69727752252186911351"}, "KH/2025-05": {"rows": 12035, "keys": 12035, "checksum": "653333820746595621626"}, "KH/2025-06": {"rows": 10305, "keys": 10305, "checksum": "460020290437312517557"}, "KH/2025-07": {"rows": 10340, "keys": 10340, "checksum": "-93227570735434253415"}, "KH/2025-08": {"rows": 17420, "keys": 17420, "checksum": "19878717935253552729"}, "KH/2025-09": {"rows": 33925, "keys": 33925, "checksum": "601412327116804953586"}, "KH/2025-10": {"rows": 40545, "keys": 40545, "checksum": "-2534473327770704595637"}, "KH/2025-11": {"rows": 33455, "keys": 33455, "checksum": "911332533122379869214"}, "KH/2025-12": {"rows": 25045, "keys": 25045, "checksum": "1161466543703586598943"}, "KH/2026-01": {"rows": 22765, "keys": 22765, "checksum": "-856704910987682946079"}, "KH/2026-02": {"rows": 21994, "keys": 21994, "checksum": "-1140502519561279024721"}, "KH/2026-03": {"rows": 21882, "keys": 21882, "checksum": "141736400165561639861"}, "KH/2026-04": {"rows": 24278, "keys": 24278, "checksum": "480298441876422279494"}, "KH/2026-05": {"rows": 18820, "keys": 18820, "checksum": "818397674981846371187"}, "KH/2026-06": {"rows": 19465, "keys": 19465, "checksum": "967134185277376095753"}, "KH/2026-07": {"rows": 18205, "keys": 18205, "checksum": "175938499602706837934"}, "KH/2026-08": {"rows": 18530, "keys": 18530, "checksum": "-468030522408461845789"}, "KH/2026-09": {"rows": 15445, "keys": 15445, "checksum": "-814565820280598737037"}, "KH/2026-10": {"rows": 15600, "keys": 15600, "checksum": "-757012097752548389027"}, "LA/2025-01": {"rows": 1446, "keys": 1446, "checksum": "90190878653960794774"}, "LA/2025-02": {"rows": 4089, "keys": 4089, "checksum": "1226819114477708922203"}, "LA/2025-03": {"rows": 11426, "keys": 11426, "checksum": "-307881386864222668087"}}}

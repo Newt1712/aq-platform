@@ -14,8 +14,9 @@ Rules
   P1 order      messages leave in event-time order, paced: replay clock = start + (wall - wall0) x speed;
                 speed 0 = as fast as possible
   P2 late       a share --late-share of the records is held back by a random delay (exponential, mean
-                --late-mean-min) after its event time: the speed layer's watermark sees them late. Until S6
-                measures the real delay distribution this is a stand-in, said so in every stats line
+                --late-mean-min) after its event time: the speed layer's watermark sees them late. This is a
+                stand-in; --late-from-csv delays EVERY record by a delay drawn from measured delays (S6: the
+                poller's ingest_ts - datetime, reports/platform/s6_lag_sample.csv)
   P3 duplicates a share --dup-share is sent twice (second copy after a random delay, same content, new
                 ingest_ts), as a poller that fetches the same measurement again
   P4 delivery   acks=all, idempotent producer: a broker loss does not lose or duplicate an accepted message;
@@ -34,6 +35,7 @@ import signal
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pandas as pd
 
@@ -79,13 +81,17 @@ def read_curated(first: datetime, last: datetime, countries: list[str] | None, a
     return df
 
 
-def schedule(df: pd.DataFrame, late_share: float, late_mean_min: float, dup_share: float, seed: int):
-    """P1-P3: [(emit_time, seq, row index, kind)] in emission order; kind is on_time | late | dup."""
+def schedule(df: pd.DataFrame, late_share: float, late_mean_min: float, dup_share: float, seed: int,
+             lags: list[float] | None = None):
+    """P1-P3: [(emit_time, seq, row index, kind)] in emission order; kind is on_time | late | dup.
+    lags (seconds, e.g. measured by S6) replaces P2: every record is delayed by a delay drawn from them."""
     rng = random.Random(seed)
     heap = []
     for seq, (i, ts) in enumerate(zip(df.index, df["ts_utc"])):
         t = ts.to_pydatetime()
-        if rng.random() < late_share:
+        if lags:
+            heap.append((t + timedelta(seconds=rng.choice(lags)), seq, i, "late"))
+        elif rng.random() < late_share:
             heap.append((t + timedelta(minutes=rng.expovariate(1 / late_mean_min)), seq, i, "late"))
         else:
             heap.append((t, seq, i, "on_time"))
@@ -157,6 +163,7 @@ def main() -> None:
     p.add_argument("--late-share", type=float, default=0.0)
     p.add_argument("--late-mean-min", type=float, default=60.0)
     p.add_argument("--dup-share", type=float, default=0.0)
+    p.add_argument("--late-from-csv", type=Path, help="CSV with a column lag_s: measured delays, replaces --late-share")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--limit", type=int, help="replay at most N records (after scheduling)")
     p.add_argument("--all-flags", action="store_true", help="also replay rows whose qc_flag is not ok")
@@ -168,7 +175,8 @@ def main() -> None:
     df = read_curated(first, last, a.countries.split(",") if a.countries else None, a.all_flags)
     df = df.sort_values(["ts_utc", "station_id", "sensors_id"], kind="stable").reset_index(drop=True)
     read_s = time.time() - t
-    plan = schedule(df, a.late_share, a.late_mean_min, a.dup_share, a.seed)[: a.limit]
+    lags = pd.read_csv(a.late_from_csv)["lag_s"].tolist() if a.late_from_csv else None
+    plan = schedule(df, a.late_share, a.late_mean_min, a.dup_share, a.seed, lags)[: a.limit]
     stopping = []
     signal.signal(signal.SIGTERM, lambda *_: stopping.append(1))
     t = time.time()
@@ -178,7 +186,8 @@ def main() -> None:
     stats.update({"from": first.isoformat(), "to": last.isoformat(), "countries": a.countries or "all",
                   "rows": len(df), "read_seconds": round(read_s, 1), "replay_seconds": round(wall, 1),
                   "events_per_s": round(stats["sent"] / wall, 1) if wall else None, "speed": a.speed,
-                  "late_model": f"exponential mean {a.late_mean_min} min (stand-in until S6)",
+                  "late_model": (f"measured delays from {a.late_from_csv.name} ({len(lags)} values)" if lags
+                                 else f"exponential mean {a.late_mean_min} min (stand-in)"),
                   "late_share": a.late_share, "dup_share": a.dup_share, "seed": a.seed, "topic": a.topic,
                   "stopped": bool(stopping)})
     print("REPLAY_STATS " + json.dumps(stats))

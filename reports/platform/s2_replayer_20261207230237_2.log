@@ -1,0 +1,3 @@
+ Container aq-platform-replayer-run-95b2e5308c50 Creating 
+ Container aq-platform-replayer-run-95b2e5308c50 Created 
+REPLAY_STATS {"sent": 568783, "delivered": 568783, "failed": 0, "on_time": 568783, "late": 0, "dup": 0, "partitions": {"3": 142525, "4": 81090, "0": 81883, "2": 90521, "5": 100642, "1": 72122}, "from": "2025-02-01T00:00:00+00:00", "to": "2025-03-01T00:00:00+00:00", "countries": "all", "rows": 568783, "read_seconds": 3.4, "replay_seconds": 136.6, "events_per_s": 4164.5, "speed": 38451.0, "late_model": "exponential mean 60.0 min (stand-in)", "late_share": 0.0, "dup_share": 0.0, "seed": 1, "topic": "openaq.replay", "stopped": false}

@@ -1,0 +1,28 @@
+scenario,quantity,low,high,unit,basis
+A: whole Asia-20 archive,rows,457329042.958,457329042.958,rows,N1 rows x (Asia gz bytes / N1 gz bytes); ASSUMPTION same bytes per row
+A: whole Asia-20 archive,normalize time on ONE 4 vCPU node,14.945,29.46,hours,"normalize rows/s: low=VPS full N1 (4 vCPU), high=laptop full N1"
+A: whole Asia-20 archive,normalize nodes for 4 h rebuild,8,14,nodes,ceil(load/capacity/0.6) + 1
+A: whole Asia-20 archive,views time on ONE 4 vCPU node,1.318,12.029,hours,"views rows/s: low=VPS full N1 (4 vCPU), high=laptop full N1"
+A: whole Asia-20 archive,views nodes for 4 h rebuild,2,7,nodes,ceil(load/capacity/0.6) + 1
+A: whole Asia-20 archive,"storage landing+curated+views, one copy",9.256,13.884,GB,"bytes per row from N1 (landing 11.3, curated 4.7, views 4.1); high = compression 1.5x worse"
+A: whole Asia-20 archive,storage with RF 3 on self-hosted object storage,27.768,41.652,GB,R2 itself needs no RF; this is the self-hosted case (replication 3)
+A: whole Asia-20 archive,R2 storage cost per month,0.0,0.058,USD/month,"Standard $0.015/GB-month, first 10 GB free"
+A: whole Asia-20 archive,"R2 request cost, one full ingest (PUT) + one full read (GET)",19.468,21.621,USD,"Class A $4.50/M, Class B $0.36/M, free 1M / 10M a month; high = three full reads in a month"
+"B: real-time, whole world","events per day, N1 measured",13708.8,13708.8,events/day,mean new records per 15-minute cycle x 96 (includes a 2 h API outage)
+"B: real-time, whole world","events per day, whole world",470689.091,941378.183,events/day,x (all rows / in-scope rows in a cycle); high = load x2
+"B: real-time, whole world",mean events per second,5.448,10.896,events/s,
+"B: real-time, whole world",speed-layer nodes,2,2,nodes,"peak = 10x mean, load x2; the one node of the current design is enough, N+1 adds the spare"
+"B: real-time, whole world",landing growth,0.16,0.32,GB/month,"raw sink bytes per event taken from N1 landing; low = measured load, high = load x2"
+"B: real-time, whole world",polling API requests per cycle,84,84,requests,the poller already reads all rows (77k) and filters on the client; cost does not grow with scope
+"B: real-time, whole world",shortest possible poll cycle at 50 requests/minute,1.68,1.68,minutes,"the API rate limit, not compute, bounds freshness"
+"C: 1 million sensors, one reading per minute",events per second,16666.667,16666.667,events/s,"1,000,000 sensors / 60 s; needs a push ingest, the API cannot deliver this"
+"C: 1 million sensors, one reading per minute",speed-layer nodes,9,9,nodes,"capacity 3,564 events/s per node is a lower bound, so this is an upper bound; Kafka brokers extra (see report)"
+"C: 1 million sensors, one reading per minute",events per day,1440000000.0,1440000000.0,events/day,
+"C: 1 million sensors, one reading per minute",landing + curated per day,23.178,34.768,GB/day,bytes per event from N1; high = compression 1.5x worse
+"C: 1 million sensors, one reading per minute",R2 storage cost after one year of retention,126.902,190.353,USD/month,storage only; excludes request cost
+H: HDFS NameNode heap (paper),"NameNode heap, N1 landing, 505,614 small files",151.684,151.684,MB,2 objects per file x 150 B; ASSUMES each file is smaller than one 128 MB block
+H: HDFS NameNode heap (paper),"NameNode heap, Asia-20 landing, 5.33 M small files",1597.889,1597.889,MB,2 objects per file x 150 B; ASSUMES each file is smaller than one 128 MB block
+H: HDFS NameNode heap (paper),"NameNode heap, N1 curated + views after compaction (688 files)",0.206,0.206,MB,same rule; every file smaller than one block
+H: HDFS NameNode heap (paper),raw bytes on disk for N1 landing with HDFS replication 3,1387.912,1387.912,MB,replication 3 (slide 3.3); R2 does not charge or expose copies
+"B: real-time, whole world",node cost per month at the assumed price,17.391,17.391,USD/month,2 nodes x $8.70 ASSUMED; price +-50 % gives 8.7 to 26.1
+"C: 1 million sensors, one reading per minute",node cost per month at the assumed price,78.261,78.261,USD/month,9 nodes x $8.70 ASSUMED; price +-50 % gives 39.1 to 117.4

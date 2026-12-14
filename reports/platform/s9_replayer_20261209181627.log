@@ -1,0 +1,4 @@
+ Container aq-platform-replayer-run-4569c988d171 Creating 
+ Container aq-platform-replayer-run-4569c988d171 Created 
+%4|1796815037.053|GETPID|aqp-replayer#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka1:9092/1: Broker: Coordinator load in progress: retrying
+REPLAY_STATS {"sent": 2921, "delivered": 2921, "failed": 0, "on_time": 2921, "late": 0, "dup": 0, "partitions": {"1": 576, "2": 468, "4": 848, "5": 360, "3": 669}, "from": "2025-02-01T00:00:00+00:00", "to": "2025-02-04T00:00:00+00:00", "countries": "VN", "rows": 2921, "read_seconds": 2.1, "replay_seconds": 142.3, "events_per_s": 20.5, "speed": 1800.0, "late_model": "exponential mean 60.0 min (stand-in)", "late_share": 0.0, "dup_share": 0.0, "seed": 1, "topic": "openaq.replay", "stopped": false}

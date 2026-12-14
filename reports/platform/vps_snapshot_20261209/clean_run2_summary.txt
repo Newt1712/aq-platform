@@ -1,0 +1,13 @@
+rc=0 12s docker compose --env-file .env --env-file .env.r2 --profile batch --profile stream --profile dashboard --profile cluster down -v
+rc=0 6s docker compose --env-file .env --env-file .env.r2 --profile batch --profile stream --profile dashboard build spark replayer dashboard
+rc=0 2s docker compose --env-file .env --env-file .env.r2 --profile stream up -d kafka1 kafka2 kafka3 redis
+rc=0 27s docker compose --env-file .env --env-file .env.r2 --profile stream run --rm kafka-init
+rc=0 14s docker compose --env-file .env --env-file .env.r2 --profile stream up -d poller speed
+rc=0 1s docker compose --env-file .env.r2 --profile dashboard up -d --no-deps dashboard
+POLL_STATS {"requests": 85, "pages": 85, "http_429": 0, "http_errors": 0, "rows": 77635, "in_scope": 2252, "stale": 1583, "new": 669, "delivered": 669, "failed": 0, "seconds": 91.6, "rate_wait_s": 2.2, "lag_p50_s": 1436.666, "lag_p95_s": 15836.656, "at": "2026-12-09T11:24:45+00:00"}
+dash 200
+rc=0 90s docker compose --profile batch run --rm --no-deps --entrypoint python3 spark -m pytest -q tests/platform
+s3_broker_loss rc=0 91s
+s5_restart rc=0 297s
+s9_redis_loss rc=0 322s
+DONE

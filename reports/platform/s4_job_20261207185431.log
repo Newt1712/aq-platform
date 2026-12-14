@@ -1,0 +1,117 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/07 11:54:52 INFO SparkContext: Running Spark version 4.3.0
+26/12/07 11:54:52 INFO SparkContext: OS info Linux, 5.10.16.3-microsoft-standard-WSL2, amd64
+26/12/07 11:54:52 INFO SparkContext: Java version 21.0.13+9-LTS
+26/12/07 11:54:52 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/07 11:54:52 INFO ResourceUtils: ==============================================================
+26/12/07 11:54:52 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/07 11:54:52 INFO ResourceUtils: ==============================================================
+26/12/07 11:54:52 INFO SparkContext: Submitted application: aq-normalize
+26/12/07 11:54:53 INFO SecurityManager: Changing view acls to: spark
+26/12/07 11:54:53 INFO SecurityManager: Changing modify acls to: spark
+26/12/07 11:54:53 INFO SecurityManager: Changing view acls groups to: spark
+26/12/07 11:54:53 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/07 11:54:53 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/07 11:54:53 INFO Utils: Successfully started service 'sparkDriver' on port 33455.
+26/12/07 11:54:53 INFO SparkEnv: Registering MapOutputTracker
+26/12/07 11:54:53 INFO SparkEnv: Registering BlockManagerMaster
+26/12/07 11:54:53 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/07 11:54:53 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/07 11:54:53 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/07 11:54:54 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-a188a191-0f1c-4204-829c-5221774f5220
+26/12/07 11:54:54 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/07 11:54:54 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/07 11:54:55 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/07 11:54:55 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 2, script: , vendor: , memory -> name: memory, amount: 1500, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/07 11:54:55 INFO ResourceProfile: Limiting resource is cpus at 2 tasks per executor
+26/12/07 11:54:55 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/07 11:54:55 INFO SecurityManager: Changing view acls to: spark
+26/12/07 11:54:55 INFO SecurityManager: Changing modify acls to: spark
+26/12/07 11:54:55 INFO SecurityManager: Changing view acls groups to: spark
+26/12/07 11:54:55 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/07 11:54:55 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/07 11:54:55 INFO StreamingShuffleManager: Using StreamingShuffleManager
+26/12/07 11:54:55 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/12/07 11:54:55 INFO TransportClientFactory: Successfully created connection to spark-master/172.23.0.9:7077 after 59 ms (0 ms spent in bootstraps)
+26/12/07 11:54:56 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261207115456-0000
+26/12/07 11:54:56 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 44917.
+26/12/07 11:54:56 INFO NettyBlockTransferService: Server created on 7e6d8081a3b8:44917
+26/12/07 11:54:56 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/07 11:54:56 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 7e6d8081a3b8, 44917, None)
+26/12/07 11:54:56 INFO BlockManagerMasterEndpoint: Registering block manager 7e6d8081a3b8:44917 with 434.4 MiB RAM, BlockManagerId(driver, 7e6d8081a3b8, 44917, None)
+26/12/07 11:54:56 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 7e6d8081a3b8, 44917, None)
+26/12/07 11:54:56 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 7e6d8081a3b8, 44917, None)
+26/12/07 11:54:56 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261207115456-0000/0 on worker-20261207115435-172.23.0.11-34409 (172.23.0.11:34409) with 2 core(s)
+26/12/07 11:54:56 INFO StandaloneSchedulerBackend: Granted executor ID app-20261207115456-0000/0 on hostPort 172.23.0.11:34409 with 2 core(s), 1500.0 MiB RAM
+26/12/07 11:54:56 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261207115456-0000/1 on worker-20261207115435-172.23.0.10-34835 (172.23.0.10:34835) with 2 core(s)
+26/12/07 11:54:56 INFO StandaloneSchedulerBackend: Granted executor ID app-20261207115456-0000/1 on hostPort 172.23.0.10:34835 with 2 core(s), 1500.0 MiB RAM
+26/12/07 11:54:56 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261207115456-0000/0 is now RUNNING
+26/12/07 11:54:56 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261207115456-0000/1 is now RUNNING
+26/12/07 11:54:57 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+26/12/07 11:55:09 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (172.23.0.11:49354) with ID 0, ResourceProfileId 0
+26/12/07 11:55:09 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (172.23.0.10:53452) with ID 1, ResourceProfileId 0
+26/12/07 11:55:10 INFO BlockManagerMasterEndpoint: Registering block manager 172.23.0.11:43985 with 720.0 MiB RAM, BlockManagerId(0, 172.23.0.11, 43985, None)
+26/12/07 11:55:10 INFO BlockManagerMasterEndpoint: Registering block manager 172.23.0.10:36691 with 720.0 MiB RAM, BlockManagerId(1, 172.23.0.10, 36691, None)
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+26/12/07 11:57:47 WARN SharedInMemoryCache: Evicting cached table partition metadata from memory due to size constraints (spark.sql.hive.filesourcePartitionFileCacheSize = 262144000 bytes). This may impact query planning performance.
+26/12/07 12:01:22 ERROR TaskSchedulerImpl: Lost executor 0 on 172.23.0.11: worker lost: 172.23.0.11:34409 got disassociated
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_59!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_108!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_9!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_34!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_106!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_12!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_51!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_83!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_105!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_74!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_71!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_114!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_101!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_24!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_21!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_50!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_13!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_43!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_66!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_75!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_88!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_54!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_78!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_93!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_67!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_16!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_63!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_98!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_113!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_86!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_94!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_20!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_39!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_62!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_28!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_97!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_110!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_90!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_30!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_42!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_0!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_2!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_17!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_25!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_58!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_79!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_47!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_46!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_70!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_102!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_82!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_8!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_35!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_117!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_55!
+26/12/07 12:01:22 WARN BlockManagerMasterEndpoint: No more replicas available for rdd_19_38!
+NORMALIZE_STATS {"rows_in": 1025421, "N1_unkeyed": 0, "N3_unknown_country": 0, "N4_duplicates": 0, "rows_out": 1025421, "N6_location_id_not_station": 0, "N5_qc_flag_before_dedupe": {"missing": 0, "sentinel": 94, "negative": 32, "ok": 1025295}, "partitions": {"KH/2025-03": {"rows": 554, "keys": 554, "checksum": "111803147476310999875"}, "LA/2025-03": {"rows": 247257, "keys": 247257, "checksum": "2354900257813871385807"}, "TH/2025-03": {"rows": 755760, "keys": 755760, "checksum": "877640956913024469474"}, "VN/2025-03": {"rows": 21850, "keys": 21850, "checksum": "1166601253123887610026"}}}

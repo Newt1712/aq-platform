@@ -95,6 +95,21 @@ def test_key_never_printed(capsys):
     assert KEY not in out.out + out.err  # F4
 
 
+def test_rate_limit_answer_waits_and_repeats_it_is_not_a_failure():
+    class Throttled(FakeApi):
+        def __call__(self, url):
+            if "data_availability" not in url and not self.calls:
+                self.calls.append(url)
+                return "You have exceeded your transaction limit. Try again later."
+            return super().__call__(url)
+
+    waits, s3 = [], FakeS3()
+    st = F.ingest(s3, Throttled(), "https://api", KEY, date(2024, 1, 1), date(2024, 1, 12), pause=0,
+                  sleep=waits.append)
+    assert (st["written"], st["failed"], st["rate_limited"], st["complete"]) == (6, 0, 1, True)
+    assert F.RATE_WAIT in waits
+
+
 def test_only_known_servers_get_the_key():
     assert F.api_base(None) == F.APIS[0] and F.api_base(F.APIS[1] + "/") == F.APIS[1]
     with pytest.raises(SystemExit):
