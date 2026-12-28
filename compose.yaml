@@ -249,6 +249,59 @@ services:
       REDIS_URL: redis://redis:6379/0
     ports: ["127.0.0.1:8501:8501"]
 
+  # ---- profile dev-gateway: runs on the server; team members run the dashboard locally without any store key ----
+  #   docker compose --env-file .env.r2 --profile dev-gateway up -d views-sync views-gateway redis-dev
+  # They reach the two ports over SSH with platform/dev/compose.yaml (docs/platform_build.md, 7.1).
+  # views-sync holds the store key and has no port; views-gateway and redis-dev have a port and no store key.
+
+  # hourly copy of the views the dashboard reads (its countries only). A failed run keeps the last good copy.
+  views-sync:
+    image: rclone/rclone:1.76.1
+    profiles: [dev-gateway]
+    restart: unless-stopped
+    environment:
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ENDPOINT: ${S3_ENDPOINT:-}
+      RCLONE_CONFIG_R2_REGION: ${S3_REGION:-auto}
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-}
+      SOURCE: r2:${CURATED_BUCKET:-curated}/views
+      VIEWS: "/{stations,coverage,hourly,daily,monthly,fire_exposure,ml_predictions}/country={VN,LA,KH,TH}/**"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          if rclone sync "$$SOURCE" /data/curated/views --include "$$VIEWS" --fast-list --delete-after; then
+            touch /data/.synced
+            echo "synced $$(date -u +%FT%TZ)"
+          else
+            echo "sync failed, keeping the last copy"
+          fi
+          sleep 3600
+        done
+    volumes: [dev-views:/data]
+    healthcheck: {test: ["CMD", "test", "-f", "/data/.synced"], interval: 5s, retries: 120}  # the first copy is complete
+    mem_limit: 256m
+  # that copy as a read-only S3 bucket "curated"; it hides files that are still being copied
+  views-gateway:
+    image: rclone/rclone:1.76.1
+    profiles: [dev-gateway]
+    restart: unless-stopped
+    command: ["serve", "s3", "/data", "--addr", ":9000", "--auth-key", "dev-readonly,dev-readonly", "--read-only", "--dir-cache-time", "1m", "--exclude", "*.partial"]
+    depends_on: {views-sync: {condition: service_healthy}}
+    volumes: [dev-views:/data:ro]
+    ports: ["127.0.0.1:19000:9000"]
+    mem_limit: 256m
+  # a replica of the speed view: whatever a client does here does not reach the real Redis
+  redis-dev:
+    image: redis:8.2
+    profiles: [dev-gateway]
+    restart: unless-stopped
+    command: ["redis-server", "--replicaof", "redis", "6379", "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:16380:6379"]
+    mem_limit: 320m
+
   # ---- profile monitoring: an optional side module, nothing else depends on it (Linux host: cAdvisor reads /sys) ----
   # CPU / RAM / network per container (cAdvisor) and messages per topic (kafka-exporter), over time, in Grafana.
   # Start it for a load test or a demo, stop it afterwards (about 1 GB of RAM in the limits below):
@@ -293,6 +346,7 @@ services:
     mem_limit: 384m
 
 volumes:
+  dev-views: {}
   prometheus: {}
   grafana: {}
   poller-state: {}

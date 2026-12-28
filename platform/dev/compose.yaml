@@ -1,0 +1,82 @@
+# The dashboard on a team member's machine, with live data and live reload, without any store key.
+#   cd platform/dev
+#   docker compose run --rm tunnel key     (once) prints your public key: send it to the server owner
+#   docker compose up                      http://localhost:8501, reloads when platform/dashboard/*.py is saved
+# The server address goes into platform/dev/.env (copy .env.example); git ignores that file.
+# Server side: profile dev-gateway in the main compose.yaml. Guide: docs/platform_build.md, 7.1.
+name: aqp-dev
+
+services:
+  # SSH tunnel to two localhost ports of the server; your key is created here and stays in the volume "ssh"
+  tunnel:
+    image: alpine/git:v2.49.1  # has the OpenSSH client
+    init: true
+    restart: unless-stopped
+    environment:
+      DEV_SERVER: ${DEV_SERVER:-}
+      DEV_SSH_PORT: ${DEV_SSH_PORT:-22}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        key=/ssh/id_ed25519
+        [ -f "$$key" ] || ssh-keygen -q -t ed25519 -N "" -C aqp-dev -f "$$key"
+        if [ "$$1" = key ]; then cat "$$key.pub"; exit 0; fi
+        if [ -z "$$DEV_SERVER" ]; then echo "Set DEV_SERVER in platform/dev/.env"; exit 1; fi
+        ssh -N -i "$$key" -p "$$DEV_SSH_PORT" \
+          -o UserKnownHostsFile=/ssh/known_hosts -o StrictHostKeyChecking=accept-new \
+          -o BatchMode=yes -o ExitOnForwardFailure=yes -o ConnectTimeout=10 \
+          -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+          -L 0.0.0.0:9000:127.0.0.1:19000 -L 0.0.0.0:6379:127.0.0.1:16380 "aqdev@$$DEV_SERVER"
+        echo "Not connected. If it says 'Permission denied', the server owner has to add this public key:"
+        cat "$$key.pub"
+        sleep 5
+        exit 1
+      - tunnel
+    volumes: [ssh:/ssh]
+    healthcheck: {test: ["CMD", "nc", "-z", "127.0.0.1", "9000"], interval: 3s, retries: 15}
+
+  # local copy of the views (first start: about 170 MB), refreshed every 10 minutes: pages do not wait for the network
+  views:
+    image: rclone/rclone:1.76.1
+    init: true
+    restart: unless-stopped
+    environment:  # not secrets: the server serves a read-only copy, on its own localhost, behind SSH
+      RCLONE_CONFIG_DEV_TYPE: s3
+      RCLONE_CONFIG_DEV_PROVIDER: Rclone
+      RCLONE_CONFIG_DEV_ENDPOINT: http://tunnel:9000
+      RCLONE_CONFIG_DEV_ACCESS_KEY_ID: dev-readonly
+      RCLONE_CONFIG_DEV_SECRET_ACCESS_KEY: dev-readonly
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        # a rebuilt view has new file names, so name and size are enough to compare
+        copy() { rclone sync dev:curated /data/curated --size-only --fast-list --delete-after && touch /data/.synced; }
+        echo "copying the views..."
+        until copy || [ -f /data/.synced ]; do sleep 5; done
+        echo "views ready"
+        while sleep 600; do copy; done &
+        exec rclone serve s3 /data --addr :9000 --auth-key dev-readonly,dev-readonly --read-only --dir-cache-time 1m --exclude "*.partial"
+    volumes: [views:/data]
+    depends_on: {tunnel: {condition: service_healthy}}
+    healthcheck: {test: ["CMD", "nc", "-z", "127.0.0.1", "9000"], interval: 3s, retries: 300}
+
+  dashboard:
+    build: {context: ../.., dockerfile: platform/dashboard/Dockerfile}
+    image: aqp-dashboard:dev
+    # polling: file events do not cross a Windows or macOS bind mount
+    command: ["--server.runOnSave=true", "--server.fileWatcherType=poll"]
+    environment:
+      S3_ENDPOINT: http://views:9000
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY: dev-readonly
+      S3_SECRET_KEY: dev-readonly
+      CURATED_BUCKET: curated
+      REDIS_URL: redis://tunnel:6379/0
+    volumes: ["../dashboard:/app:ro"]
+    ports: ["127.0.0.1:${DASHBOARD_PORT:-8501}:8501"]
+    depends_on: {views: {condition: service_healthy}}
+
+volumes:
+  ssh:
+  views:

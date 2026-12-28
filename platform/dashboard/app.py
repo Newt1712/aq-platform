@@ -33,7 +33,7 @@ def batch_last(parameter: str) -> pd.DataFrame:
         c = (pc.field("year") == y) & (pc.field("month") == m)
         flt = c if flt is None else flt | c
     h = D.read_view("hourly", ["station_id", "parameter", "hour_start", "value"], flt & scope)
-    return h.sort_values("hour_start").groupby("station_id").tail(1)
+    return h.loc[h.groupby("station_id").hour_start.idxmax()]  # no sort: millions of rows
 
 
 @st.cache_data(ttl=3600)

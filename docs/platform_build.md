@@ -125,6 +125,38 @@ Cùng các lệnh trên. File key chép lên bằng `scp`. Cổng chỉ mở tr�
 ssh -L 8501:127.0.0.1:8501 <user>@<máy-chủ>
 ```
 
+### 7.1. Thành viên chạy dashboard ở máy mình, không cần key
+
+Máy chủ giữ key R2. Thành viên chỉ đọc bản chép của các view dashboard cần, qua SSH; không ghi được vào R2 hay Redis thật.
+
+**Trên máy chủ (một lần):**
+
+```bash
+docker compose --env-file .env.r2 --profile dev-gateway up -d views-sync views-gateway redis-dev
+docker compose --profile dev-gateway logs views-sync      # "synced ...": đã chép xong; gateway chỉ khởi động sau lần chép đầu
+sudo useradd --create-home --shell /usr/sbin/nologin aqdev
+sudo install -d -m 700 -o aqdev -g aqdev /home/aqdev/.ssh
+```
+
+Mỗi thành viên gửi **public key** (lệnh `tunnel key` bên dưới in ra). Thêm mỗi người một dòng vào `/home/aqdev/.ssh/authorized_keys` (chủ sở hữu `aqdev`, quyền 600). Dòng này chỉ cho mở đúng hai cổng, không cho chạy lệnh:
+
+```text
+restrict,port-forwarding,permitopen="127.0.0.1:19000",permitopen="127.0.0.1:16380" ssh-ed25519 AAAA... <tên>
+```
+
+Bỏ quyền của một người: xóa dòng của họ.
+
+**Trên máy thành viên** (chỉ cần Docker và repo):
+
+```bash
+cd platform/dev
+cp .env.example .env                    # điền DEV_SERVER=<máy-chủ>
+docker compose run --rm tunnel key      # một lần: in ra public key, gửi cho người giữ máy chủ
+docker compose up                       # sau khi key đã được thêm
+```
+
+Mở http://localhost:8501. Lưu file trong `platform/dashboard/` là trang tự chạy lại. Đổi `requirements.txt` thì chạy `docker compose up --build`. Lần đầu máy tải khoảng 170 MB view, các lần sau chỉ tải phần đổi (kiểm tra mỗi 10 phút). Số live lấy thẳng từ máy chủ, tải lại trang để thấy số mới. Tắt: `Ctrl+C`, rồi `docker compose down` (thêm `-v` sẽ xóa cả bản chép view và SSH key, phải gửi key mới).
+
 ## 8. Tắt
 
 ```bash
