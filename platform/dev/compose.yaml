@@ -1,8 +1,7 @@
 # The dashboard on a team member's machine, with live data and live reload, without any store key.
-# First time: run the one-line command from the server owner (it clones the repo, joins and starts). Later:
-#   docker compose up                      http://localhost:8501, reloads when platform/dashboard/*.py is saved
-# "join <code>" keeps the server address and the team's tunnel key in the volume "ssh"; neither is in git.
-# Server side and how to make the command: docs/platform_build.md, 7.1.
+#   1. platform/dev/.env    server address and team key: take the file from the server owner (never in git)
+#   2. docker compose up    http://localhost:8501, reloads when platform/dashboard/*.py is saved
+# Server side and how to make the file: docs/platform_build.md, 7.1.
 name: aqp-dev
 
 services:
@@ -11,29 +10,25 @@ services:
     image: alpine/git:v2.49.1  # has the OpenSSH client
     init: true
     restart: unless-stopped
+    environment:
+      DEV_SERVER: ${DEV_SERVER:?missing. Put the .env file from the server owner into platform/dev}
+      DEV_KEY: ${DEV_KEY:?missing. Put the .env file from the server owner into platform/dev}
     entrypoint:
       - /bin/sh
       - -c
       - |
-        # code = <server>:<body of the OpenSSH private key, on one line>
-        if [ "$$1" = join ]; then
-          server=$${2%%:*}; body=$${2#*:}
-          umask 077
-          { echo "-----BEGIN OPENSSH PRIVATE KEY-----"; echo "$$body" | fold -w 70; echo "-----END OPENSSH PRIVATE KEY-----"; } > /ssh/new
-          if ! ssh-keygen -y -P "" -f /ssh/new > /dev/null 2>&1; then echo "Incomplete code: copy the whole command again."; exit 1; fi
-          mv /ssh/new /ssh/key; echo "$$server" > /ssh/server
-          echo "Joined."; exit 0
-        fi
-        if [ ! -f /ssh/server ]; then echo "Not joined yet: run the command from the server owner first."; sleep 5; exit 1; fi
-        ssh -N -i /ssh/key \
+        umask 077
+        # DEV_KEY = body of the OpenSSH private key on one line
+        { echo "-----BEGIN OPENSSH PRIVATE KEY-----"; echo "$$DEV_KEY" | fold -w 70; echo "-----END OPENSSH PRIVATE KEY-----"; } > /tmp/key
+        if ! ssh-keygen -y -P "" -f /tmp/key > /dev/null 2>&1; then echo "DEV_KEY is incomplete: copy the whole line into platform/dev/.env"; sleep 5; exit 1; fi
+        ssh -N -i /tmp/key \
           -o UserKnownHostsFile=/ssh/known_hosts -o StrictHostKeyChecking=accept-new \
           -o BatchMode=yes -o ExitOnForwardFailure=yes -o ConnectTimeout=10 \
           -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
-          -L 0.0.0.0:9000:127.0.0.1:19000 -L 0.0.0.0:6379:127.0.0.1:16380 "aqdev@$$(cat /ssh/server)"
-        echo "Not connected. 'Permission denied' means the team key was replaced: ask for the new command."
+          -L 0.0.0.0:9000:127.0.0.1:19000 -L 0.0.0.0:6379:127.0.0.1:16380 "aqdev@$$DEV_SERVER"
+        echo "Not connected. 'Permission denied' means the team key was replaced: ask for the new .env file."
         sleep 5
         exit 1
-      - tunnel
     volumes: [ssh:/ssh]
     healthcheck: {test: ["CMD", "nc", "-z", "127.0.0.1", "9000"], interval: 3s, retries: 15}
 

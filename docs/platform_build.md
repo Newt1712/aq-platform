@@ -150,21 +150,21 @@ Thêm một dòng vào `/home/aqdev/.ssh/authorized_keys` trên máy chủ (ch�
 restrict,port-forwarding,permitopen="127.0.0.1:19000",permitopen="127.0.0.1:16380" <nội dung aqp_team.pub>
 ```
 
-Mã tham gia là `<máy-chủ>:<phần thân của file aqp_team, nối thành một dòng>`:
+Tạo file `.env` cho nhóm: địa chỉ máy chủ, và phần thân của file `aqp_team` nối thành một dòng.
 
 ```bash
-echo "<máy-chủ>:$(grep -v -- ----- ~/.ssh/aqp_team | tr -d '\r\n')"
+printf 'DEV_SERVER=%s\nDEV_KEY=%s\n' <máy-chủ> "$(grep -v -- ----- ~/.ssh/aqp_team | tr -d '\r\n')" > aqp_team.env
 ```
 
-Gửi riêng cho nhóm lệnh ở dưới với mã này. Ai có mã đều đọc được bản chép view và Redis. Đổi key: thay dòng trên máy chủ rồi gửi lệnh mới; key cũ mất quyền ở lần nối sau.
+Gửi riêng file này cho nhóm. Ai có file đều đọc được bản chép view và Redis. Đổi key: thay dòng trên máy chủ rồi gửi file mới; key cũ mất quyền ở lần nối sau.
 
-**Trên máy thành viên** (cần Git và Docker đang chạy), dán một dòng vào PowerShell, Git Bash hoặc terminal của macOS, Linux:
+**Trên máy thành viên** (cần Git và Docker đang chạy):
 
-```bash
-git clone https://github.com/Newt1712/aq-platform.git; cd aq-platform/platform/dev; docker compose run --rm tunnel join <mã>; docker compose up
-```
+1. Tải code: `git clone https://github.com/Newt1712/aq-platform.git`, rồi `cd aq-platform/platform/dev`.
+2. Đặt file nhận được vào thư mục đó, tên là `.env`.
+3. Chạy `docker compose up` và mở http://localhost:8501.
 
-Mở http://localhost:8501. Các lần sau chỉ cần `docker compose up` trong `aq-platform/platform/dev`. Lưu file trong `platform/dashboard/` là trang tự chạy lại; đổi `requirements.txt` thì chạy `docker compose up --build`. Lần đầu máy tải khoảng 170 MB view, các lần sau chỉ tải phần đổi (kiểm tra mỗi 10 phút). Số live lấy thẳng từ máy chủ, tải lại trang để thấy số mới. Tắt: `Ctrl+C`, rồi `docker compose down` (thêm `-v` sẽ xóa cả bản chép view và mã tham gia).
+Các lần sau chỉ cần bước 3. Lưu file trong `platform/dashboard/` là trang tự chạy lại; đổi `requirements.txt` thì chạy `docker compose up --build`. Lần đầu máy tải khoảng 170 MB view, các lần sau chỉ tải phần đổi (kiểm tra mỗi 10 phút). Số live lấy thẳng từ máy chủ, tải lại trang để thấy số mới. Tắt: `Ctrl+C`, rồi `docker compose down` (thêm `-v` sẽ xóa cả bản chép view).
 
 ## 8. Tắt
 
