@@ -13,6 +13,7 @@ RUN apt-get update \
 COPY platform/dashboard/requirements.txt .
 RUN pip install -r requirements.txt
 COPY platform/dashboard/*.py ./
+COPY platform/dashboard/.streamlit ./.streamlit
 RUN useradd --create-home --uid 1000 app
 USER app
 EXPOSE 8501

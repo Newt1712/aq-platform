@@ -1,0 +1,24 @@
+# Dashboard theme. Light or dark follows the viewer's system; each has its own colour steps.
+[client]
+toolbarMode = "minimal"
+
+[theme]
+primaryColor = "#257de0"
+baseRadius = "0.6rem"
+showWidgetBorder = true
+
+[theme.light]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3f5f8"
+textColor = "#191919"
+borderColor = "#e2e6ec"
+dataframeHeaderBackgroundColor = "#f3f5f8"
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600"]
+
+[theme.dark]
+backgroundColor = "#191919"
+secondaryBackgroundColor = "#232428"
+textColor = "#efefef"
+borderColor = "#34363c"
+dataframeHeaderBackgroundColor = "#232428"
+chartCategoricalColors = ["#338ced", "#e76624", "#00a888", "#d28e05"]
