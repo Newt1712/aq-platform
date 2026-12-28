@@ -59,6 +59,12 @@ def test_label_dedupe_and_valid_values(spark, conventions):
     assert (st[(1, 11, "2024-01-05 10:00:00")].n) == 1  # K1: -999 and -2 not averaged
 
 
+def test_k1_pm25_ceiling_as_views_v9(spark, conventions):
+    st = state(spark, [msg("2024-01-05T10:05:00Z", 20.0, sensor=11), msg("2024-01-05T10:10:00Z", 985.0, sensor=11),
+                       msg("2024-01-05T10:15:00Z", 3333.0, sensor=11)], conventions)
+    assert (st[(1, 11, "2024-01-05 10:00:00")].total, st[(1, 11, "2024-01-05 10:00:00")].n) == (20.0, 1)
+
+
 def test_station_hour_is_mean_of_sensor_means():
     assert S.station_hours({"10": "30.0,3,0", "11": "40.0,1,0"}) == (10.0 + 40.0) / 2
     assert S.station_hours({}) is None

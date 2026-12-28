@@ -15,6 +15,8 @@ Rules
                country as in views.py), frp_r100 = sum of fire radiative power within 100 km
   X4 outage    if the satellite delivered nothing on day D or D - 1 (coverage.viirs_missing) the exposure is NULL,
                not 0: no data is not "no fire"
+  X6 scope     only countries inside the FIRMS box (views.CORE): elsewhere no detection was ever fetched, and X5
+               would report that as 0 fires
   X5 zero      a station-day with no detection within R km (satellite delivered) has 0
 Idempotent: rebuilt from its inputs; --verify prints rows and an order-independent checksum.
 
@@ -112,7 +114,7 @@ def main() -> None:
     events = spark.read.parquet(f"{a.curated.rstrip('/')}/firms/events")
     coverage = spark.read.parquet(f"{a.curated.rstrip('/')}/firms/coverage")
     stations = spark.read.parquet(f"{views}/stations").select("station_id", "country", "lat", "lon")
-    daily = spark.read.parquet(f"{views}/daily").where(F.col("parameter") == a.parameter)
+    daily = V.scope(spark.read.parquet(f"{views}/daily"), V.CORE).where(F.col("parameter") == a.parameter)  # X6
     if a.first:
         daily = daily.where(F.col("date") >= a.first)
     if a.last:

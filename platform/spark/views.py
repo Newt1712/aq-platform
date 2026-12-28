@@ -18,7 +18,9 @@ Rules
                 to until_archive_utc: their hour is the hour of ts_utc. hour_start = start of the hour (UTC)
   V3 hourly     mean per sensor and hour first, then the mean of the sensors of the station: a sensor that
                 repeats a period (as at a label change) is not counted twice, a 5-minute sensor counts once
-  V4 local day  calendar date of hour_start in the country's time zone (TZ; all N1 countries are UTC+7)
+  V4 local day  calendar date of hour_start in the country's time zone (TZ; a country without one stops the
+                job). India is UTC+5:30: the hour 18:00-19:00 UTC straddles local midnight and goes to the day
+                it starts in
   V5 valid day  value = mean of the hourly values if the day has >= MIN_HOURS hours, else null (the row
                 stays, so coverage can count it). Same rule as the DS side (transform/daily.py D3)
   V6 coverage   per station, parameter and local month: days with any hour, valid days, share of the
@@ -26,11 +28,19 @@ Rules
   V7 monthly    per country: mean of the valid station-days, number of stations and station-days
   V8 stations   per station: latest name and position, first and last record, parameters, how many
                 location_ids the archive used for it (normalize N6)
+  V9 ceiling    a PM2.5 record >= CEILING µg/m³ is not a measurement and is not averaged: 985 is the
+                out-of-range value of a reference monitor, values near 1,670 and 3,333 are saturated low-cost
+                sensors (found 2026-12-23: 4,710 of 9,954,412 PM2.5 station-hours in N1). Other parameters keep
+                their values (no evidence for them; PM10 can be that high in dust)
+  V10 stuck     a PM2.5 day whose hours all have the same value is a stuck sensor, not air: value null, the row
+                stays (as V5). N1 2026-12-23: 1,144 such days, most of them at 0
 
 Idempotent: every view is rebuilt from curated; rerunning on the same curated gives the same rows
 (--verify prints rows and an order-independent checksum per view).
 
-Usage: spark-submit views.py [--curated URI] [--conventions URI] [--views URI] [--verify]
+--countries rebuilds only the partitions of those countries (every view is partitioned by country).
+
+Usage: spark-submit views.py [--countries IN,KR] [--curated URI] [--conventions URI] [--views URI] [--verify]
 """
 import argparse
 import json
@@ -43,7 +53,11 @@ import normalize as N
 VIEWS = f"s3a://{N.CURATED_BUCKET}/views/"
 CONVENTIONS = f"s3a://{N.LANDING_BUCKET}/openaq_meta/openaq_time_convention.csv"
 MIN_HOURS = 18
-TZ = {"VN": "Asia/Ho_Chi_Minh", "LA": "Asia/Vientiane", "KH": "Asia/Phnom_Penh", "TH": "Asia/Bangkok"}
+CEILING = 985.0
+CHECKED = "pm25"  # parameter that V9 and V10 apply to
+TZ = {"VN": "Asia/Ho_Chi_Minh", "LA": "Asia/Vientiane", "KH": "Asia/Phnom_Penh", "TH": "Asia/Bangkok",
+      "IN": "Asia/Kolkata", "KR": "Asia/Seoul", "TW": "Asia/Taipei", "HK": "Asia/Hong_Kong"}
+CORE = ("VN", "LA", "KH", "TH")  # countries inside the FIRMS box: the fire and forecast jobs use only these
 PARTITIONS = {"hourly": ["country", "year", "month"], "daily": ["country", "year"], "coverage": ["country"],
               "monthly": ["country"], "stations": ["country"]}
 SORT = {"hourly": ["station_id", "parameter", "units", "hour_start"],
@@ -60,9 +74,10 @@ def read_conventions(spark: SparkSession, path: str) -> DataFrame:
 
 
 def hour_label(curated: DataFrame, conventions: DataFrame) -> DataFrame:
-    """V1, V2: valid rows with hour_start."""
+    """V1, V2, V9: valid rows with hour_start."""
     starts = (F.col("_start_until").isNotNull() & (F.col("ts_utc") <= F.col("_start_until")))
-    return (curated.where(F.col("qc_flag") == "ok")
+    above = (F.col("parameter") == CHECKED) & (F.col("value") >= CEILING)
+    return (curated.where((F.col("qc_flag") == "ok") & ~above)
                    .join(F.broadcast(conventions), "sensors_id", "left")
                    .withColumn("hour_start", F.when(starts, F.date_trunc("hour", "ts_utc"))
                                .otherwise(F.date_trunc("hour", F.col("ts_utc") - F.expr("INTERVAL 1 SECOND"))))
@@ -86,12 +101,14 @@ def local_tz() -> F.Column:
 
 
 def daily(hourly_view: DataFrame) -> DataFrame:
-    """V4, V5."""
+    """V4, V5, V10."""
     d = hourly_view.withColumn("date", F.to_date(F.from_utc_timestamp("hour_start", local_tz())))
+    stuck = (F.col("parameter") == CHECKED) & (F.col("_lo") == F.col("_hi"))
     return (d.groupBy("country", "station_id", "parameter", "units", "date")
-             .agg(F.count("*").alias("n_hours"), F.avg(F.col("value").cast("decimal(24,6)")).alias("_mean"))
-             .withColumn("value", F.when(F.col("n_hours") >= MIN_HOURS, F.col("_mean").cast("double")))
-             .drop("_mean").withColumn("year", F.year("date")))
+             .agg(F.count("*").alias("n_hours"), F.avg(F.col("value").cast("decimal(24,6)")).alias("_mean"),
+                  F.min("value").alias("_lo"), F.max("value").alias("_hi"))
+             .withColumn("value", F.when((F.col("n_hours") >= MIN_HOURS) & ~stuck, F.col("_mean").cast("double")))
+             .drop("_mean", "_lo", "_hi").withColumn("year", F.year("date")))
 
 
 def coverage(daily_view: DataFrame) -> DataFrame:
@@ -144,8 +161,17 @@ def checksum(df: DataFrame) -> dict:
     return {"rows": r["rows"], "checksum": r["checksum"]}
 
 
-def run(spark: SparkSession, curated: str, conventions: str, views: str, verify: bool) -> dict:
-    built = build(spark.read.parquet(curated), read_conventions(spark, conventions))
+def scope(df: DataFrame, countries: list[str] | None) -> DataFrame:
+    return df.where(F.col("country").isin(list(countries))) if countries else df
+
+
+def run(spark: SparkSession, curated: str, conventions: str, views: str, verify: bool,
+        countries: list[str] | None = None) -> dict:
+    source = scope(spark.read.parquet(curated), countries)
+    no_tz = {r.country for r in source.select("country").distinct().collect()} - set(TZ) - {"unknown"}
+    if no_tz:  # V4: a wrong day boundary would not show in any row count
+        raise SystemExit(f"no time zone for {sorted(no_tz)}: add them to views.TZ")
+    built = build(source, read_conventions(spark, conventions))
     stats = {}
     for name, df in built.items():
         write(name, df, views)
@@ -154,7 +180,7 @@ def run(spark: SparkSession, curated: str, conventions: str, views: str, verify:
         df.unpersist()
     if verify:
         for name in built:
-            stats[name] = checksum(spark.read.parquet(f"{views.rstrip('/')}/{name}"))
+            stats[name] = checksum(scope(spark.read.parquet(f"{views.rstrip('/')}/{name}"), countries))
     return stats
 
 
@@ -163,11 +189,13 @@ def main() -> None:
     p.add_argument("--curated", default=N.CURATED)
     p.add_argument("--conventions", default=CONVENTIONS)
     p.add_argument("--views", default=VIEWS)
+    p.add_argument("--countries", help="only these countries, e.g. IN,KR (default: all)")
     p.add_argument("--verify", action="store_true", help="read back: rows and checksum per view")
     a = p.parse_args()
     spark = N.session("aq-views")
     spark.sparkContext.setLogLevel("WARN")
-    stats = run(spark, a.curated, a.conventions, a.views, a.verify)
+    stats = run(spark, a.curated, a.conventions, a.views, a.verify,
+                a.countries.split(",") if a.countries else None)
     print("VIEWS_STATS " + json.dumps({"min_hours": MIN_HOURS, **stats}))
     spark.stop()
 

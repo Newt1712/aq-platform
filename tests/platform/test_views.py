@@ -72,7 +72,8 @@ def test_hourly_mean_per_sensor_then_per_station(spark, conventions):
 
 def day_rows(day_utc_start: str, n: int, value: float):
     start = datetime.fromisoformat(day_utc_start)
-    return [rec(str(start + timedelta(hours=i + 1)), value) for i in range(n)]  # end label: start + 1 h
+    # end label: start + 1 h; value -1 / +1 alternately (mean = value for even n), so the day is not flat (V10)
+    return [rec(str(start + timedelta(hours=i + 1)), value + (1 if i % 2 else -1)) for i in range(n)]
 
 
 def test_daily_local_date_and_min_hours(spark, conventions):
@@ -84,8 +85,8 @@ def test_daily_local_date_and_min_hours(spark, conventions):
 
 def test_coverage_monthly_stations(spark, conventions):
     rows = day_rows("2024-01-04 17:00:00", 18, 10.0) + day_rows("2024-01-05 17:00:00", 17, 30.0)
-    rows += [rec(str(r[9]), 20.0, station=2, sensor=20, loc=8) for r in day_rows("2024-01-04 17:00:00", 24, 0)]
-    rows[-1] = rec(str(rows[-1][9]), 20.0, station=2, sensor=20, loc=9, name="Site renamed")
+    rows += [rec(str(r[9]), 20.0 + r[8], station=2, sensor=20, loc=8) for r in day_rows("2024-01-04 17:00:00", 24, 0)]
+    rows[-1] = rec(str(rows[-1][9]), 21.0, station=2, sensor=20, loc=9, name="Site renamed")
     v = V.build(curated(spark, rows), conventions)
     cov = {r.station_id: r for r in v["coverage"].collect()}
     assert (cov[1].days_with_data, cov[1].valid_days, cov[1].days_in_month, cov[1].valid_share) == (2, 1, 31, 0.0323)
@@ -106,3 +107,52 @@ def test_rerun_gives_the_same_views(spark, conventions, tmp_path):
     first = V.run(spark, cur, conv.as_uri(), out, True)
     assert first == V.run(spark, cur, conv.as_uri(), out, True)
     assert first["daily"]["rows"] == 2 and first["hourly"]["rows"] == 21 and first["stations"]["rows"] == 2
+
+
+def test_v9_pm25_ceiling_not_averaged_other_parameters_kept(spark, conventions):
+    rows = [rec("2024-01-05 10:00:00", 20.0, sensor=11), rec("2024-01-05 10:00:00", 985.0, sensor=12),
+            rec("2024-01-05 10:00:00", 990.0, sensor=13, par="pm10")]
+    h = {(r.parameter, str(r.hour_start)): r for r in
+         V.hourly(V.hour_label(curated(spark, rows), conventions)).collect()}
+    assert (h[("pm25", "2024-01-05 09:00:00")].value, h[("pm25", "2024-01-05 09:00:00")].n_sensors) == (20.0, 1)
+    assert h[("pm10", "2024-01-05 09:00:00")].value == 990.0
+
+
+def test_v10_flat_pm25_day_is_not_valid_row_kept(spark, conventions):
+    start = datetime.fromisoformat("2024-01-04 17:00:00")
+    flat = [rec(str(start + timedelta(hours=i + 1)), 0.0) for i in range(24)]
+    flat10 = [rec(str(start + timedelta(hours=i + 1)), 5.0, sensor=30, station=3, par="pm10") for i in range(24)]
+    d = {(r.station_id, r.parameter): r for r in
+         V.daily(V.hourly(V.hour_label(curated(spark, flat + flat10), conventions))).collect()}
+    assert (d[(1, "pm25")].n_hours, d[(1, "pm25")].value) == (24, None)
+    assert d[(3, "pm10")].value == 5.0
+
+
+def test_local_day_follows_the_country(spark, conventions):
+    """V4: the same UTC hour (15:00-16:00) is still 5 January in India and Taiwan, already 6 January in Korea."""
+    rows = [rec("2024-01-05 16:00:00", 10.0, sensor=i, station=i, country=c) for i, c in ((1, "IN"), (2, "TW"), (3, "KR"))]
+    d = V.daily(V.hourly(V.hour_label(curated(spark, rows), conventions))).collect()
+    assert {r.country: str(r.date) for r in d} == {"IN": "2024-01-05", "TW": "2024-01-05", "KR": "2024-01-06"}
+
+
+def test_countries_rebuild_only_their_partitions(spark, tmp_path):
+    cur, out = tmp_path.as_uri() + "/curated", tmp_path.as_uri() + "/views"
+    conv = tmp_path / "conv.csv"
+    conv.write_text("location_id,sensors_id,label,until_archive_utc\n", encoding="utf-8", newline="\n")
+    vn_day = day_rows("2024-01-04 19:00:00", 20, 12.5)  # a valid local day in both zones: no view is empty
+    in_day = [rec(str(r[9]), r[8], sensor=20, station=2, country="IN") for r in vn_day]
+    N.write(curated(spark, vn_day + in_day).select(N.COLUMNS), cur)
+    V.run(spark, cur, conv.as_uri(), out, False, ["VN"])
+    vn = V.checksum(spark.read.parquet(f"{out}/hourly"))
+    stats = V.run(spark, cur, conv.as_uri(), out, True, ["IN"])
+    assert (stats["hourly"]["rows"], stats["monthly"]["rows"]) == (20, 1)
+    assert V.checksum(V.scope(spark.read.parquet(f"{out}/hourly"), ["VN"])) == vn
+
+
+def test_a_country_without_time_zone_stops_the_job(spark, tmp_path):
+    cur = tmp_path.as_uri() + "/curated"
+    conv = tmp_path / "conv.csv"
+    conv.write_text("location_id,sensors_id,label,until_archive_utc\n", encoding="utf-8", newline="\n")
+    N.write(curated(spark, [rec("2024-01-05 10:00:00", 1.0, country="JP")]).select(N.COLUMNS), cur)
+    with pytest.raises(SystemExit, match="JP"):
+        V.run(spark, cur, conv.as_uri(), tmp_path.as_uri() + "/views", False)

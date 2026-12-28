@@ -113,17 +113,58 @@ def test_catalog_from_api_dump(spark, tmp_path):
 
 
 def test_cluster_mode_shares_the_commit_file_system():
-    assert "spark.hadoop.fs.defaultFS" not in N.s3a_settings({})
-    assert N.s3a_settings({"AQP_CLUSTER": "1"})["spark.hadoop.fs.defaultFS"] == f"s3a://{N.CURATED_BUCKET}"
+    env = {"S3_ENDPOINT": "http://example.invalid"}
+    assert "spark.hadoop.fs.defaultFS" not in N.s3a_settings(env)
+    cluster = N.s3a_settings({**env, "AQP_CLUSTER": "1"})
+    assert cluster["spark.hadoop.fs.defaultFS"] == f"s3a://{N.CURATED_BUCKET}"
+
+
+def test_missing_endpoint_stops_the_job():
+    with pytest.raises(SystemExit, match="S3_ENDPOINT"):
+        N.s3a_settings({})
 
 
 def test_tls_and_region_follow_the_environment():
-    local = N.s3a_settings({})
-    assert local["spark.hadoop.fs.s3a.connection.ssl.enabled"] == "false"
-    assert local["spark.hadoop.fs.s3a.endpoint.region"] == "us-east-1"
+    plain = N.s3a_settings({"S3_ENDPOINT": "http://example.invalid"})
+    assert plain["spark.hadoop.fs.s3a.connection.ssl.enabled"] == "false"
+    assert plain["spark.hadoop.fs.s3a.endpoint.region"] == "us-east-1"
     remote = N.s3a_settings({"S3_ENDPOINT": "https://example.invalid", "S3_REGION": "auto"})
     assert remote["spark.hadoop.fs.s3a.endpoint"] == "https://example.invalid"
     assert remote["spark.hadoop.fs.s3a.connection.ssl.enabled"] == "true"
     assert remote["spark.hadoop.fs.s3a.endpoint.region"] == "auto"
     assert remote["spark.hadoop.fs.s3a.connection.timeout"] == "60s"  # a stalled request must not hang the job
     assert remote["spark.hadoop.fs.s3a.input.stream.type"] == "classic"  # "analytics" keeps per-file stats
+
+
+def test_9999_is_an_error_code_for_every_pollutant(spark, catalog):
+    out = N.normalize(raw(spark, [
+        (1, 10, "2026-01-05T07:00:00+09:00", "pm25", BROKEN, 9999.0, 2026, 1),
+        (1, 11, "2026-01-05T07:00:00+09:00", "no2", "ppm", 9999.0, 2026, 1),
+        (1, 12, "2026-01-05T07:00:00+09:00", "co", BROKEN, 9998.0, 2026, 1),  # high CO in µg/m³ is possible
+    ]), catalog).collect()
+    assert {r.sensors_id: r.qc_flag for r in out} == {10: "sentinel", 11: "sentinel", 12: "ok"}
+
+
+def test_countries_read_only_their_folders_and_leave_the_others(spark, tmp_path):
+    head = "location_id,sensors_id,location,datetime,lat,lon,parameter,units,value\n"
+    landing, curated = tmp_path / "landing", tmp_path.as_uri() + "/curated"
+
+    def put(station, value):
+        d = landing / f"locationid={station}" / "year=2024" / "month=01"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "a.csv").write_text(f"{head}{station},{station}0,Site,2024-01-05T07:00:00+07:00,21.0,105.8,pm25,ug,{value}\n",
+                                 encoding="utf-8", newline="\n")
+
+    cat = tmp_path / "locations.json"
+    cat.write_text(json.dumps({"VN": [{"id": 1}], "IN": [{"id": 2}, {"id": 3}]}), encoding="utf-8", newline="\n")
+    put(1, 10.0), put(2, 20.0)  # station 3 is in the catalog but has no folder
+    N.run(spark, landing.as_uri(), cat.as_uri(), curated, None, True, ["VN"])
+    first = N.checksums(spark.read.parquet(curated))
+    assert sorted(first) == ["VN/2024-01"]
+    put(1, 99.0)  # must not be read by the run for IN
+    stats = N.run(spark, landing.as_uri(), cat.as_uri(), curated, None, True, ["IN"])
+    after = N.checksums(spark.read.parquet(curated))
+    assert stats["rows_in"] == 1 and sorted(after) == ["IN/2024-01", "VN/2024-01"]
+    assert after["VN/2024-01"] == first["VN/2024-01"]
+    with pytest.raises(SystemExit, match="no landing folder"):
+        N.run(spark, landing.as_uri(), cat.as_uri(), curated, None, False, ["KR"])

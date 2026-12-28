@@ -68,6 +68,8 @@ Mỗi script tự bật phần còn thiếu, ghi một dòng vào `reports/platf
 | S11 năng lực batch | `python3 platform/scenarios/s11_capacity.py` (mỗi mức thread 10 đến 30 phút) | không |
 | S4 mất worker (cụm giả lập) | `docker compose --env-file .env.r2 --profile cluster up -d spark-master spark-worker1 spark-worker2` rồi `python platform/scenarios/s4_lose_worker.py` | không |
 | S1, S14 từ log live | `python platform/scenarios/s1_s14_live_stats.py` | poller và speed đã chạy một thời gian |
+| Dự báo vượt ngưỡng (Spark MLlib) | `docker compose --env-file .env.r2 --profile batch run --rm --no-deps -v "$PWD/reports/platform:/out" spark --master "local[16,4]" --driver-memory 6g forecast.py --report /out --verify` (cần views `hourly` và `fire_exposure`; ghi `views/ml_*` và `reports/platform/ml_*`) | không |
+| Tổng quan và xu hướng PM2.5 (trang Overview, Trends) | `python platform/scenarios/trend_analysis.py` (đọc view `daily` từ R2 theo `.env.r2`; cần `pandas`, `pyarrow`, `boto3`; ghi `reports/platform/trend_*.csv`, `overview_*.csv`) | không |
 
 ## 5. Kiểm thử không cần dữ liệu
 

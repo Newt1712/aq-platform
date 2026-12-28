@@ -29,7 +29,8 @@ ADD --checksum=sha256:014b4ef36884478a932641818b080c36a8f8e2e92dc771e800c9d2694f
 ADD --checksum=sha256:f77a5060d6936a9144023584232f9de3f2248f1abfe156e9d31795f18770674f \
     ${MAVEN}/org/apache/commons/commons-pool2/2.13.1/commons-pool2-2.13.1.jar /opt/spark/jars/
 RUN chmod 644 /opt/spark/jars/*.jar \
- && python3 -m pip install --no-cache-dir pytest==9.2.0 redis==8.1.0
+ && python3 -m pip install --no-cache-dir pytest==9.2.0 redis==8.1.0 numpy==2.2.6
+# numpy: pyspark.ml (Spark MLlib, forecast.py) imports it
 
 # lets plain `python3` (pytest) import pyspark the way spark-submit does
 ENV PYTHONPATH=/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.9-src.zip

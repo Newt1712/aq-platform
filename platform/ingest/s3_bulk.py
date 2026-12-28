@@ -1,4 +1,4 @@
-"""Bulk ingest: OpenAQ public S3 archive -> landing bucket (SeaweedFS), no local copy on the way.
+"""Bulk ingest: OpenAQ public S3 archive -> landing bucket (Cloudflare R2), no local copy on the way.
 
 Which files: rows of the S3 inventory (`aqp ingest openaq-inventory`) for the chosen countries and months.
 Key layout:  records/csv.gz/<rest> in the archive  ->  s3://landing/openaq/<rest>  (what Spark reads)
@@ -241,8 +241,9 @@ def main() -> None:
         p.error("--workers and --limit must be positive")
     countries = [c.strip().upper() for c in a.countries.split(",") if c.strip()]
     key, secret = os.environ.get("S3_ACCESS_KEY"), os.environ.get("S3_SECRET_KEY")
-    if not key or not secret:
-        raise SystemExit("S3_ACCESS_KEY/S3_SECRET_KEY not set (.env)")
+    endpoint = os.environ.get("S3_ENDPOINT")
+    if not key or not secret or not endpoint:
+        raise SystemExit("S3_ENDPOINT/S3_ACCESS_KEY/S3_SECRET_KEY not set (.env.r2)")
 
     inventory = pd.read_parquet(a.inventory, columns=["key", "bytes", "day", "iso"])
     wanted = select(inventory, countries, a.first, a.last)
@@ -250,7 +251,7 @@ def main() -> None:
         raise SystemExit("no files in the inventory for this scope")
     del inventory
     source = client(a.workers)
-    target = client(a.workers, os.environ.get("S3_ENDPOINT") or "http://127.0.0.1:8333", key, secret,
+    target = client(a.workers, endpoint, key, secret,
                     os.environ.get("S3_REGION") or "us-east-1")
     print(f"target bucket: {BUCKET}", flush=True)
     if not a.dry_run:

@@ -16,8 +16,9 @@ Rules (row counts per rule are printed as one JSON line starting with NORMALIZE_
                  archive wrote it; rows where the two differ are counted
   N4 duplicates  one row per (sensors_id, ts_utc): the archive and the live API both repeat records.
                  The kept row is chosen by a total order, so a rerun keeps the same row
-  N5 qc_flag     missing / sentinel (value <= -50, e.g. -999) / negative / ok. Nothing else is dropped:
-                 deeper QC belongs to the consumers of curated
+  N5 qc_flag     missing / sentinel (value <= -50, e.g. -999, or exactly 9999: the Korean network's error code
+                 for every pollutant, ppm included) / negative / ok. Nothing else is dropped: deeper QC belongs
+                 to the consumers of curated
 
 Idempotent: partitions follow the landing files, and only the partitions present in this run are replaced.
 On S3 this is the S3A "partitioned" staging committer with conflict-mode=replace: files are uploaded as
@@ -25,9 +26,15 @@ multipart uploads completed at job commit, no rename (a rename on S3 is copy + d
 partition overwrite cannot be used there: the default S3A committer (magic, Hadoop 3.5) rejects it.
 Rerunning on the same landing gives the same rows; --verify prints a checksum per partition.
 
-Usage: spark-submit normalize.py [--landing URI] [--catalog URI] [--curated URI] [--months 2024-01,...] [--verify]
-Storage is any S3 API through S3A; S3_ENDPOINT, S3_REGION, LANDING_BUCKET, CURATED_BUCKET,
-AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY set it (defaults: the local SeaweedFS). Any Hadoop URI works (file://, hdfs://), so storage stays swappable.
+--countries reads only the folders of the stations the catalog places in those countries, so one country can be
+normalized (or redone) without listing or touching the others. Folders outside the catalog ("unknown") are only
+seen by a run without --countries. N4 works within one run: a record repeated in two months is kept twice if the
+months are normalized in separate runs.
+
+Usage: spark-submit normalize.py [--landing URI] [--catalog URI] [--curated URI] [--countries IN,KR] [--months 2024-01,...] [--verify]
+Storage is an S3 API through S3A (the platform uses Cloudflare R2); S3_ENDPOINT (required), S3_REGION,
+LANDING_BUCKET, CURATED_BUCKET, AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY set it. --landing and --curated
+take any Hadoop URI.
 """
 import argparse
 import json
@@ -44,6 +51,7 @@ CATALOG = f"s3a://{LANDING_BUCKET}/openaq_meta/locations_asia.json"
 CURATED = f"s3a://{CURATED_BUCKET}/openaq/"
 
 SENTINEL_MAX = -50.0
+SENTINEL_CODES = (9999.0,)
 PARTITIONS = ["country", "year", "month"]
 KEY = ["sensors_id", "ts_utc"]
 CSV_SCHEMA = StructType([
@@ -66,7 +74,9 @@ def s3a_settings(env) -> dict[str, str]:
     the cluster file system; with the local default each executor wrote it to its own disk, the driver found
     "No pending uploads to commit" and the job ended without error and without a single file in curated
     (found 2026-12-07 on the container cluster). Setting the default file system to the bucket shares it."""
-    endpoint = env.get("S3_ENDPOINT") or "http://seaweed-filer:8333"
+    endpoint = env.get("S3_ENDPOINT")
+    if not endpoint:
+        raise SystemExit("S3_ENDPOINT not set: run with --env-file .env.r2")
     shared = ({"spark.hadoop.fs.defaultFS": f"s3a://{CURATED_BUCKET}"} if env.get("AQP_CLUSTER") else {})
     return {**shared, "spark.hadoop.fs.s3a.endpoint": endpoint,
             "spark.hadoop.fs.s3a.connection.ssl.enabled": str(endpoint.startswith("https://")).lower(),
@@ -97,10 +107,24 @@ def session(app: str) -> SparkSession:
             .getOrCreate())
 
 
-def read_landing(spark: SparkSession, landing: str, months: list[str] | None = None) -> DataFrame:
-    """Raw rows + station_id/year/month of the file they came from (partition discovery on the path)."""
+def station_folders(spark: SparkSession, landing: str, catalog: DataFrame, countries: list[str]) -> list[str]:
+    """The landing folders locationid=<id> of the stations in `countries` (a catalog station may have no folder)."""
+    ids = {r.station_id for r in catalog.where(F.col("country").isin(countries)).collect()}
+    path = spark.sparkContext._jvm.org.apache.hadoop.fs.Path(landing)
+    entries = path.getFileSystem(spark.sparkContext._jsc.hadoopConfiguration()).listStatus(path)
+    names = [e.getPath().getName() for e in entries]
+    found = [n for n in names if n.startswith("locationid=") and int(n.split("=")[1]) in ids]
+    if not found:
+        raise SystemExit(f"no landing folder for countries {countries}")
+    return [f"{landing.rstrip('/')}/{n}/" for n in sorted(found)]
+
+
+def read_landing(spark: SparkSession, landing: str, months: list[str] | None = None,
+                 folders: list[str] | None = None) -> DataFrame:
+    """Raw rows + station_id/year/month of the file they came from (partition discovery on the path).
+    folders: read only these station folders (default: all of landing)."""
     raw = (spark.read.option("header", "true").option("basePath", landing).schema(CSV_SCHEMA)
-           .csv(landing))
+           .csv(folders or landing))
     return (only_months(raw, months)
             .withColumn("station_id", F.col("locationid").cast("long")).drop("locationid"))
 
@@ -135,7 +159,7 @@ def label(raw: DataFrame, catalog: DataFrame) -> DataFrame:
     units = (F.when(F.col("units").rlike("^\\W?g/m\\W?$"), F.lit("µg/m³"))
               .otherwise(F.lower(F.trim("units"))))
     value = F.col("value")
-    qc = (F.when(value.isNull(), "missing").when(value <= SENTINEL_MAX, "sentinel")
+    qc = (F.when(value.isNull(), "missing").when((value <= SENTINEL_MAX) | value.isin(*SENTINEL_CODES), "sentinel")
            .when(value < 0, "negative").otherwise("ok"))
     return (raw.withColumn("ts_utc", F.try_to_timestamp("datetime"))  # ANSI: a bad value must not kill the job
                .withColumn("_keyed", F.col("sensors_id").isNotNull() & F.col("ts_utc").isNotNull())
@@ -179,8 +203,10 @@ def checksums(df: DataFrame) -> dict[str, dict]:
 
 
 def run(spark: SparkSession, landing: str, catalog_path: str, curated: str,
-        months: list[str] | None, verify: bool) -> dict:
-    labelled = label(read_landing(spark, landing, months), read_catalog(spark, catalog_path)).persist()
+        months: list[str] | None, verify: bool, countries: list[str] | None = None) -> dict:
+    catalog = read_catalog(spark, catalog_path)
+    folders = station_folders(spark, landing, catalog, countries) if countries else None
+    labelled = label(read_landing(spark, landing, months, folders), catalog).persist()
     keyed = F.col("_keyed")
     flags = ("missing", "sentinel", "negative", "ok")
     c = labelled.groupBy().agg(  # one pass over landing; the rest reads the cache
@@ -198,7 +224,8 @@ def run(spark: SparkSession, landing: str, catalog_path: str, curated: str,
     write(dedupe(labelled.where("_keyed").drop("_keyed")).select(COLUMNS), curated)
     labelled.unpersist()
     if verify:
-        parts = checksums(only_months(spark.read.parquet(curated), months))
+        back = only_months(spark.read.parquet(curated), months)
+        parts = checksums(back.where(F.col("country").isin(countries)) if countries else back)
         stats["partitions"] = parts
         rows = sum(p["rows"] for p in parts.values())
         assert rows == stats["rows_out"], f"curated has {rows} rows, expected {stats['rows_out']}"
@@ -213,11 +240,13 @@ def main() -> None:
     p.add_argument("--catalog", default=CATALOG)
     p.add_argument("--curated", default=CURATED)
     p.add_argument("--months", help="only these landing months, e.g. 2024-01,2024-02 (default: all)")
+    p.add_argument("--countries", help="only stations of these countries, e.g. IN,KR (default: all of landing)")
     p.add_argument("--verify", action="store_true", help="read back: row count, no duplicate keys, checksums")
     a = p.parse_args()
     spark = session("aq-normalize")
     spark.sparkContext.setLogLevel("WARN")
-    stats = run(spark, a.landing, a.catalog, a.curated, a.months.split(",") if a.months else None, a.verify)
+    stats = run(spark, a.landing, a.catalog, a.curated, a.months.split(",") if a.months else None, a.verify,
+                a.countries.split(",") if a.countries else None)
     print("NORMALIZE_STATS " + json.dumps(stats, ensure_ascii=False))
     spark.stop()
 

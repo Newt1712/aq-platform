@@ -11,6 +11,7 @@ Nền tảng dữ liệu chất lượng không khí xây trên kho lưu trữ c
 | Dự án trả lời câu hỏi gì? | [`docs/problem.md`](docs/problem.md) |
 | Dữ liệu từ đâu, có giới hạn nào? | [`docs/data_card.md`](docs/data_card.md) |
 | Các thành phần nối với nhau thế nào? (file sống, cập nhật cùng code) | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
+| Build và chạy nền tảng (`platform/`) thế nào? | [`docs/platform_build.md`](docs/platform_build.md) |
 
 ## 🗂️ Cấu trúc
 
@@ -21,7 +22,7 @@ src/aqp/        package: config.py (khung thời gian, HANOI_BBOX, đường d�
   transform/    build_hourly (raw -> theo giờ), qc (gắn cờ Q1-Q11), daily, weather, fires
   integrate/    ghép bảng cho phân tích: features (trạm × giờ), features_daily (trạm × ngày)
   analysis/     trả lời câu hỏi nghiên cứu: stats (block bootstrap), q1_cycles, q1_extras, q2_weather, q4_holidays, q6_exceedance
-platform/       nền tảng: spark/ (job batch + Dockerfile), seaweedfs/ (cấu hình); chạy bằng compose profile batch
+platform/       nền tảng: ingest/, spark/ (job batch + Dockerfile), stream/, dashboard/; kho là Cloudflare R2; chạy bằng compose profile
 tests/          data/ (data contract, cần dữ liệu local), unit/ (không cần dữ liệu), platform/ (chạy trong image Spark)
 docs/           onboarding.md, problem.md, data_card.md, ARCHITECTURE.md
 reports/        đầu ra sinh tự động: data_quality.md, qc/*.csv, data_capture.csv, weather_groups.csv, fire_groups.csv, q4_matchability.csv, cross_source.csv, cams_check.csv, missingness.md, missingness/, q1_cycles.md, q1/, q2_weather.md, q2/, q4_holidays.md, q4/, q6_exceedance.md, q6/, timestamp_check.csv, figures/

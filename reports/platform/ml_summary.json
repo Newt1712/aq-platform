@@ -1,0 +1,68 @@
+{
+  "rules": {
+    "ceiling": 985.0,
+    "min_hours": 18,
+    "min_days_7": 4,
+    "limit": 37.5,
+    "limit_source": "WHO 2021 AQG, PM2.5 24-hour interim target 3",
+    "select_end": "2023-12-31",
+    "train_end": "2024-12-31",
+    "seed": 42
+  },
+  "counts": {
+    "hours": 9949702,
+    "hours_c1": 0,
+    "station_days": 474723,
+    "days_c2": 382754,
+    "days_c3_stuck": 1144,
+    "clean_days": 381610,
+    "examples": 311616,
+    "train": {
+      "rows": 42446,
+      "positives": 6811,
+      "first": "2019-01-06",
+      "last": "2023-12-31",
+      "stations": 225
+    },
+    "validation": {
+      "rows": 55804,
+      "positives": 10124,
+      "first": "2024-01-01",
+      "last": "2024-12-31",
+      "stations": 391
+    },
+    "test": {
+      "rows": 213366,
+      "positives": 37652,
+      "first": "2025-01-01",
+      "last": "2026-10-31",
+      "stations": 686
+    }
+  },
+  "models": {
+    "logistic_regression": {
+      "threshold": 0.32,
+      "validation_f1": 0.7745,
+      "validation_pr_auc": 0.8604,
+      "train_seconds": 15.1
+    },
+    "random_forest": {
+      "threshold": 0.36,
+      "validation_f1": 0.7752,
+      "validation_pr_auc": 0.8545,
+      "train_seconds": 16.8
+    },
+    "gbt": {
+      "threshold": 0.3,
+      "validation_f1": 0.765,
+      "validation_pr_auc": 0.8483,
+      "train_seconds": 39.1
+    }
+  },
+  "chosen": "logistic_regression",
+  "seconds_total": 346.5,
+  "ml_predictions": {
+    "rows": 213366,
+    "checksum": "-3489035635386496071466"
+  }
+}

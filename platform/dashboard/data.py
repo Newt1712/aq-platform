@@ -17,7 +17,9 @@ REDIS_URL = os.environ.get("REDIS_URL") or "redis://redis:6379/0"
 
 def s3():
     from pyarrow import fs
-    endpoint = os.environ.get("S3_ENDPOINT") or "http://seaweed-filer:8333"
+    endpoint = os.environ.get("S3_ENDPOINT")
+    if not endpoint:
+        raise RuntimeError("S3_ENDPOINT not set: run with --env-file .env.r2")
     return fs.S3FileSystem(access_key=os.environ.get("S3_ACCESS_KEY"), secret_key=os.environ.get("S3_SECRET_KEY"),
                            endpoint_override=endpoint.split("://", 1)[1], scheme=endpoint.split("://", 1)[0],
                            region=os.environ.get("S3_REGION") or "us-east-1")

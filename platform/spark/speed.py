@@ -7,7 +7,8 @@ Writes  Redis (speed view, see SPEED VIEW below) and <raw> Parquet (raw sink: ev
 Two queries in one application, each with its own checkpoint (restart resumes from the last committed offsets).
 
 Rules (the same definitions as the batch views, so S7 compares like with like)
-  K1 valid      value not null, > SENTINEL_MAX and >= 0 (normalize N5 "ok"); the rest is counted, not averaged
+  K1 valid      value not null, > SENTINEL_MAX and >= 0 (normalize N5 "ok"), and not a PM2.5 value >= the ceiling
+                (views V9); the rest is counted, not averaged
   K2 hour label hour of (datetime - 1 s), or of datetime for sensors listed in <conventions> (views V2)
   K3 duplicates one record per (sensors_id, datetime) within the watermark (dropDuplicatesWithinWatermark)
   K4 late       watermark WATERMARK on the hour label: a record later than that is dropped by Spark and does
@@ -41,6 +42,7 @@ from pyspark.sql.types import DoubleType, LongType, StringType, StructField, Str
 
 import alerting as A
 import normalize as N
+import views as V
 
 TOPIC = os.environ.get("MEASUREMENTS_TOPIC") or "openaq.measurements"
 BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP") or "kafka1:9092,kafka2:9092,kafka3:9092"
@@ -67,8 +69,9 @@ def parse(kafka: DataFrame) -> DataFrame:
 def label(parsed: DataFrame, conventions: DataFrame) -> DataFrame:
     """K1, K2."""
     starts = F.col("_start_until").isNotNull() & (F.col("event_time") <= F.col("_start_until"))
+    above = (F.col("parameter") == V.CHECKED) & (F.col("value") >= V.CEILING)  # V9
     return (parsed.where(F.col("value").isNotNull() & (F.col("value") > N.SENTINEL_MAX) & (F.col("value") >= 0)
-                         & F.col("event_time").isNotNull() & F.col("sensors_id").isNotNull())
+                         & ~above & F.col("event_time").isNotNull() & F.col("sensors_id").isNotNull())
                   .join(F.broadcast(conventions), "sensors_id", "left")
                   .withColumn("label_time", F.when(starts, F.col("event_time"))
                               .otherwise(F.col("event_time") - F.expr("INTERVAL 1 SECOND")))

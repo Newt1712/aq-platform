@@ -86,7 +86,7 @@ Hiện hai phần **chưa nối với nhau**: phần phân tích tự tải dữ
 | ✅ Kiểm ngày đo đáng ngờ bằng CAMS EAC4, kèm số trước/sau Q11 | `reports/clean_days_check.md` |
 | ✅ Lớp biên ban đêm (NB): tách gió khỏi lớp biên, phép so trên ngày khô, ô thời tiết cho cảnh báo | `reports/night_blh.md` |
 | ⬜ Dashboard | Chưa có |
-| ✅ Nền tảng: lưu trữ S3 (SeaweedFS local hoặc Cloudflare R2), nạp hàng loạt vào landing, Spark landing → curated, đo file nhỏ trước/sau | Đã chạy cho VN, LA, KH, TH 2019–2026; xem mục 9 |
+| ✅ Nền tảng: lưu trữ Cloudflare R2 (S3 API), nạp hàng loạt vào landing, Spark landing → curated, đo file nhỏ trước/sau | Đã chạy cho VN, LA, KH, TH 2019–2026; xem mục 9 |
 | 🚧 Nền tảng: nạp điểm cháy FIRMS vào landing | Có code và test (6/6), chưa commit; **chưa nạp được** vì tại 2026-12-05 mạng hiện tại không vào được máy chủ FIRMS; xem mục 9 |
 | ⬜ Nền tảng: batch view, chạy trên kho 20 nước châu Á | Chưa có |
 | ⬜ Nền tảng: luồng live (Kafka, streaming, Redis) | Chưa có |
@@ -474,7 +474,7 @@ src/aqp/
     method_check.py, activity_check.py, covid_check.py, panel_check.py,
     multivariate.py, exceedance_weather.py, descriptive.py, missing_bounds.py,
     clean_days_check.py, night_blh.py   kiểm bổ sung
-platform/          nền tảng: ingest/ (nạp hàng loạt), spark/ (job batch), seaweedfs/ (cấu hình)
+platform/          nền tảng: ingest/ (nạp hàng loạt), spark/ (job batch), stream/, dashboard/, scenarios/
 tests/unit/        chạy không cần dữ liệu (dữ liệu giả nhỏ)
 tests/data/        kiểm tra trên dữ liệu thật hoặc file lập tay
 tests/platform/    test Spark, chạy trong image Spark
@@ -499,17 +499,17 @@ references/        PDF văn bản gốc, không commit; nguồn tải ghi trong 
 
 | Tầng | Ý nghĩa | Công nghệ |
 |---|---|---|
-| Bronze (`landing`) | File thô `csv.gz`, bất biến | Kho S3: SeaweedFS chạy local, hoặc Cloudflare R2 |
+| Bronze (`landing`) | File thô `csv.gz`, bất biến | Cloudflare R2 (S3 API) |
 | Silver (`curated`) | Parquet đã chuẩn hóa, giờ UTC, bỏ trùng | Spark ghi |
 | Batch view, speed layer | Bảng gộp; luồng live | Kế hoạch (Spark, Kafka, Redis) |
 
-Vì sao cần Spark: kho OpenAQ của 20 nước châu Á được đo là khoảng 5,33 triệu file rất nhỏ (5,19 GB nén). Đây là bài toán **small files** điển hình. Lý do chọn SeaweedFS và các phương án đã loại: `ARCHITECTURE.md` mục 5.
+Vì sao cần Spark: kho OpenAQ của 20 nước châu Á được đo là khoảng 5,33 triệu file rất nhỏ (5,19 GB nén). Đây là bài toán **small files** điển hình. Lý do chọn Cloudflare R2 và các phương án đã loại: `ARCHITECTURE.md` mục 5.
 
 ✅ **Hiện có:**
 
 | Thành phần | Việc |
 |---|---|
-| `compose.yaml` profile `batch` | Cụm SeaweedFS (S3 API) chạy local |
+| `compose.yaml` profile `batch` | Job nạp và Spark batch, đọc ghi Cloudflare R2 |
 | `platform/ingest/s3_bulk.py` (service `bulk-ingest`) | Tải thẳng từ kho OpenAQ công khai vào `landing` (không qua `data/raw/`), tạo bucket nếu chưa có, chạy lại thì chỉ tải phần còn thiếu (quy tắc I1–I4) |
 | `platform/spark/normalize.py` | `landing` → `curated`, quy tắc N1–N5, chạy lại cho cùng kết quả; `--verify` đọc lại và in checksum |
 | `platform/spark/small_files.py` | Đo cùng một truy vấn trên `landing` và trên `curated` (kịch bản S10) |
@@ -517,17 +517,16 @@ Vì sao cần Spark: kho OpenAQ của 20 nước châu Á được đo là kho�
 🚧 **Đang làm:** `platform/ingest/firms_landing.py` nạp điểm cháy FIRMS (VIIRS S-NPP và MODIS, hộp 97–110 E, 5–24 N, phủ VN, LA, KH, TH, 2019-01 → 2026-10) thẳng vào `s3://landing/firms/area/<sensor>/`, không lưu bản sao trên máy. Mỗi lần gọi API lấy 5 ngày; phần đã có bản chuẩn (SP) và phần gần thời gian thực (NRT) không trộn trong một lần gọi. Quy tắc F1–F4: bucket là checkpoint (chạy lại không tải lại), chỉ ghi khi câu trả lời đúng là CSV FIRMS, dừng sau 5 lần gọi hỏng liên tiếp, và không bao giờ in URL vì URL chứa key. Dùng chung image và service `bulk-ingest`. Test chạy không cần mạng (`tests/unit/test_firms_landing.py`, 6/6). **Chưa nạp được:** ngày 2026-12-05, mạng đang dùng không vào được máy chủ FIRMS qua cổng 443 (`--dry-run` báo `URLError`); chạy từ mạng khác. Dữ liệu FIRMS đã có trong `data/raw/firms_area` của phần phân tích **không dùng thay được**: hộp của nó (100–111 E, 16–26 N) không chứa trạm nào ở KH và chỉ 82/656 trạm ở TH.
 
 ```bash
-# cần Docker, và S3_ACCESS_KEY / S3_SECRET_KEY trong .env
-docker compose --profile batch up -d --wait seaweed-filer
-docker compose --profile batch run --rm bulk-ingest --countries VN,LA,KH,TH --from 2019-01 --to 2026-10 --workers 64
-docker compose --profile batch run --rm --entrypoint python bulk-ingest firms_landing.py --dry-run   # FIRMS; bỏ --dry-run để nạp
-docker compose --profile batch run --rm spark normalize.py --verify
+# cần Docker, và .env.r2 (S3_ENDPOINT, S3_REGION, S3_ACCESS_KEY, S3_SECRET_KEY, tên bucket)
+docker compose --env-file .env.r2 --profile batch run --rm bulk-ingest --countries VN,LA,KH,TH --from 2019-01 --to 2026-10 --workers 64
+docker compose --env-file .env.r2 --profile batch run --rm --entrypoint python bulk-ingest firms_landing.py --dry-run   # FIRMS; bỏ --dry-run để nạp
+docker compose --env-file .env.r2 --profile batch run --rm spark normalize.py --verify
 docker compose --profile batch run --rm --entrypoint python3 spark -m pytest -q tests/platform
 ```
 
 `bulk-ingest` cần `data/interim/s3_inventory_asia.parquet` (danh sách file) và `data/raw/openaq_meta/locations_asia.json` (danh mục trạm). Cả hai do `aqp ingest openaq-inventory` tạo; lệnh này liệt kê toàn bộ kho châu Á nên chạy lâu hơn nhiều so với các bước Hà Nội. Nếu bạn chạy theo mục 7.2 thì chưa có hai file này. Thêm `--dry-run` để xem còn bao nhiêu file, hoặc `--limit N` để chạy thử.
 
-💡 **Kho S3 khác** (ví dụ Cloudflare R2): khai báo `S3_ENDPOINT`, `S3_REGION`, `LANDING_BUCKET`, `CURATED_BUCKET` và key trong một file `.env.<tên>` (không commit; mẫu ở cuối `.env.example`), rồi chạy với `--env-file` và `--no-deps`. Chi tiết: `ARCHITECTURE.md`.
+💡 **Cấu hình kho:** khai báo `S3_ENDPOINT`, `S3_REGION`, `LANDING_BUCKET`, `CURATED_BUCKET` và key trong `.env.r2` (không commit; mẫu ở cuối `.env.example`), rồi chạy mọi lệnh với `--env-file .env.r2`. Riêng nạp FIRMS thêm cả `--env-file .env` để có `FIRMS_MAP_KEY`. Chi tiết: `ARCHITECTURE.md`.
 
 📏 **Số đo đầu tiên** (VN, LA, KH, TH 2019-01 → 2026-10, trên R2; đầy đủ ở `ARCHITECTURE.md` mục 3): `landing` có 505.614 object (463 MB), liệt kê mất 363 s và truy vấn mẫu mất 2.278 s; `curated` có 304 object (193 MB), liệt kê 0,7 s và cùng truy vấn 14,3 s, cùng số dòng và cùng checksum. Đọc file nhỏ qua mạng tốn kém nên Spark chạy `local[32]` để có nhiều kết nối song song.
 
