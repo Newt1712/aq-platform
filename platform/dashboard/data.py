@@ -5,8 +5,8 @@ D1 merge     one row per station and parameter: the newer of the speed view's ne
              when Redis does not answer (degraded mode, S9)
 D2 freshness each row says where its value comes from (`speed` | `batch`) and how old it is
 D4 units     stations report NO2, O3, CO and SO2 in different units, so every value is shown with its own: the unit
-             of the station's newest batch hour. A station has changed its unit over the years, but none in the
-             views reports one pollutant in two units at the same time, so the live value has that unit too
+             of the station's newest batch hour. Checked on the live messages of 2026-12-29: the same unit for every
+             station and pollutant, except CO, NO2 and SO2 in India, which the page does not show (ui.PM25_ONLY)
 D3 no Redis  any Redis error -> degraded, never an exception on the page; the traceback goes to the log
 """
 import logging

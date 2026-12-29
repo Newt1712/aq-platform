@@ -15,7 +15,8 @@ import streamlit as st
 # the places of the dashboard, order = colour slot; the fire and forecast views hold the first four (analytics.COUNTRIES)
 COUNTRIES = {"VN": "Vietnam", "LA": "Laos", "KH": "Cambodia", "TH": "Thailand",
              "IN": "India", "KR": "South Korea", "TW": "Taiwan", "HK": "Hong Kong"}
-# India's archive still has impossible values and wrong units for the other pollutants (NO2 up to 953 µg/m³, CO in "ppb")
+# India's archive still has impossible values and wrong units for the other pollutants (NO2 up to 953 µg/m³, CO in
+# "ppb"), and its live CO, NO2 and SO2 come in another unit than the archive
 PM25_ONLY = ["IN"]
 POLLUTANTS = {"pm25": "PM2.5", "pm10": "PM10", "no2": "NO₂", "o3": "O₃", "co": "CO", "so2": "SO₂"}
 # eight categorical colours validated in this order for colour-blind separation, stepped for each background
