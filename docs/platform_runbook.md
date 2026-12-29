@@ -73,6 +73,15 @@ docker compose --profile stream --profile dashboard logs -t --since 6h 2>&1 | gr
 | `SPEED_REDIS_DOWN` | speed không ghi được Redis, đang thử lại |
 | `speed view unavailable`, `alerts unavailable` | dashboard không đọc được Redis (chế độ degraded) |
 
+**Xem log trên trình duyệt (Dozzle).** Bật một lần, sau đó tự chạy lại cùng máy:
+
+```bash
+docker compose --profile logs up -d --no-deps dozzle      # trên máy chạy hệ thống
+ssh -N -L 8888:127.0.0.1:8888 <user>@<server>             # trên máy mình, giữ nguyên cửa sổ này
+```
+
+Mở http://localhost:8888, chọn container ở cột trái. Dozzle đọc Docker socket (tương đương toàn quyền trên máy) nên chỉ nghe trên localhost, không mở ra internet. Nó không lưu log: log của container đã tạo lại vẫn mất.
+
 ## 4. Kịch bản
 
 Mỗi script tự bật phần còn thiếu, ghi một dòng vào `reports/platform/<kịch bản>.csv` và in một dòng bắt đầu bằng tên kịch bản. Cột `pass` là kết quả tự kiểm.
@@ -104,7 +113,7 @@ docker compose --profile batch run --rm --no-deps --entrypoint python3 spark -m 
 ## 6. Tắt và về trạng thái sạch
 
 ```bash
-docker compose --profile batch --profile stream --profile dashboard --profile cluster down -v
+docker compose --profile batch --profile stream --profile dashboard --profile cluster --profile logs down -v
 ```
 
 `-v` xóa volume Kafka, Redis, checkpoint và trạng thái poller trên máy này; dữ liệu trên R2 giữ nguyên.

@@ -358,7 +358,26 @@ services:
     ports: ["127.0.0.1:13000:3000"]
     mem_limit: 384m
 
+  # ---- profile logs: one web page with the logs of every container (Dozzle), for tracing errors ----
+  #   docker compose --profile logs up -d --no-deps dozzle
+  # Open: ssh -L 8888:127.0.0.1:8888 <server>, then http://localhost:8888
+  # It reads the Docker socket, which gives control of the whole machine: the port stays on localhost and Dozzle's
+  # container actions and shell stay off (its default). It stores no logs: those of a recreated container are gone.
+  dozzle:
+    logging: *logs
+    image: amir20/dozzle:v11.6.7
+    profiles: [logs]
+    restart: unless-stopped
+    environment:
+      DOZZLE_NO_ANALYTICS: "true"
+      DOZZLE_RELEASE_CHECK_MODE: manual  # no calls out to look for new releases or images
+      DOZZLE_DISABLE_SETUP_WIZARD: "true"
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro", "dozzle:/data"]  # /data: alert rules
+    ports: ["127.0.0.1:8888:8080"]
+    mem_limit: 256m
+
 volumes:
+  dozzle: {}
   dev-views: {}
   prometheus: {}
   grafana: {}
