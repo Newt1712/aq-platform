@@ -34,6 +34,10 @@ Rules
                 their values (no evidence for them; PM10 can be that high in dust)
   V10 stuck     a PM2.5 day whose hours all have the same value is a stuck sensor, not air: value null, the row
                 stays (as V5). N1 2026-12-23: 1,144 such days, most of them at 0
+  V11 garbage   whatever the parameter, a record >= GARBAGE or equal to a code in CODES is not a measurement
+                and is not averaged. India 2026-12-29: 10,676 of 268,551,934 rows, up to 9.5e30, with the
+                out-of-range codes 99999.01 and 9999.9; none in the other seven places. The highest real
+                readings kept are CO near 78,000 µg/m³ and particle counts up to 65,535
 
 Idempotent: every view is rebuilt from curated; rerunning on the same curated gives the same rows
 (--verify prints rows and an order-independent checksum per view).
@@ -55,6 +59,8 @@ CONVENTIONS = f"s3a://{N.LANDING_BUCKET}/openaq_meta/openaq_time_convention.csv"
 MIN_HOURS = 18
 CEILING = 985.0
 CHECKED = "pm25"  # parameter that V9 and V10 apply to
+GARBAGE = 99999.0
+CODES = (9999.9,)
 TZ = {"VN": "Asia/Ho_Chi_Minh", "LA": "Asia/Vientiane", "KH": "Asia/Phnom_Penh", "TH": "Asia/Bangkok",
       "IN": "Asia/Kolkata", "KR": "Asia/Seoul", "TW": "Asia/Taipei", "HK": "Asia/Hong_Kong"}
 CORE = ("VN", "LA", "KH", "TH")  # countries inside the FIRMS box: the fire and forecast jobs use only these
@@ -74,10 +80,11 @@ def read_conventions(spark: SparkSession, path: str) -> DataFrame:
 
 
 def hour_label(curated: DataFrame, conventions: DataFrame) -> DataFrame:
-    """V1, V2, V9: valid rows with hour_start."""
+    """V1, V2, V9, V11: valid rows with hour_start."""
     starts = (F.col("_start_until").isNotNull() & (F.col("ts_utc") <= F.col("_start_until")))
     above = (F.col("parameter") == CHECKED) & (F.col("value") >= CEILING)
-    return (curated.where((F.col("qc_flag") == "ok") & ~above)
+    garbage = (F.col("value") >= GARBAGE) | F.col("value").isin(*CODES)
+    return (curated.where((F.col("qc_flag") == "ok") & ~above & ~garbage)
                    .join(F.broadcast(conventions), "sensors_id", "left")
                    .withColumn("hour_start", F.when(starts, F.date_trunc("hour", "ts_utc"))
                                .otherwise(F.date_trunc("hour", F.col("ts_utc") - F.expr("INTERVAL 1 SECOND"))))

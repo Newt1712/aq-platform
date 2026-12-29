@@ -118,6 +118,16 @@ def test_v9_pm25_ceiling_not_averaged_other_parameters_kept(spark, conventions):
     assert h[("pm10", "2024-01-05 09:00:00")].value == 990.0
 
 
+def test_v11_garbage_values_and_codes_not_averaged(spark, conventions):
+    t = "2024-01-05 10:00:00"
+    rows = [rec(t, 9.46e30, sensor=11, par="no2"), rec(t, 40.0, sensor=12, par="no2"),
+            rec(t, 99999.01, sensor=13, par="pm10"), rec(t, 9999.9, sensor=14, par="pm10"),
+            rec(t, 80.0, sensor=15, par="pm10"), rec(t, 65535.0, sensor=16, par="um003")]
+    h = {r.parameter: (r.value, r.n_sensors) for r in
+         V.hourly(V.hour_label(curated(spark, rows), conventions)).collect()}
+    assert h == {"no2": (40.0, 1), "pm10": (80.0, 1), "um003": (65535.0, 1)}
+
+
 def test_v10_flat_pm25_day_is_not_valid_row_kept(spark, conventions):
     start = datetime.fromisoformat("2024-01-04 17:00:00")
     flat = [rec(str(start + timedelta(hours=i + 1)), 0.0) for i in range(24)]
