@@ -13,7 +13,7 @@ secondaryBackgroundColor = "#f3f5f8"
 textColor = "#191919"
 borderColor = "#e2e6ec"
 dataframeHeaderBackgroundColor = "#f3f5f8"
-chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600"]
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 
 [theme.dark]
 backgroundColor = "#191919"
@@ -21,4 +21,4 @@ secondaryBackgroundColor = "#232428"
 textColor = "#efefef"
 borderColor = "#34363c"
 dataframeHeaderBackgroundColor = "#232428"
-chartCategoricalColors = ["#338ced", "#e76624", "#00a888", "#d28e05"]
+chartCategoricalColors = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]

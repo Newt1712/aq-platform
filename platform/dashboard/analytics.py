@@ -25,7 +25,8 @@ ALPHA = 0.05
 # WHO 2021 guidelines, PM2.5 24-hour interim target 3: one limit for every country and year, so they can be
 # compared (= platform/spark/forecast.py LIMIT). The Hanoi alerts (alerting.py A3) keep the Vietnamese limit
 LIMIT = 37.5
-# The analysis scope (= platform/spark/views.py CORE); the batch views also hold countries outside it
+# The scope of the reports, the fire view and the forecast (= platform/spark/views.py CORE). The PM2.5 pages of the
+# dashboard show more places (ui.py COUNTRIES)
 COUNTRIES = ["VN", "LA", "KH", "TH"]
 BINS = [0, 15, 25, 35, 50, 75, 150, np.inf]
 BIN_LABELS = ["0-15", "15-25", "25-35", "35-50", "50-75", "75-150", "150+"]

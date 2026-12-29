@@ -17,7 +17,7 @@ NOW = datetime(2025, 3, 8, 12, tzinfo=timezone.utc)
 STATIONS = pd.DataFrame({"station_id": [1, 2, 3], "name": ["A", "B", "C"], "lat": [21.0] * 3, "lon": [105.8] * 3,
                          "country": ["VN", "VN", "TH"]})
 BATCH = pd.DataFrame({"station_id": [1, 2], "hour_start": pd.to_datetime(["2025-03-07 10:00", "2025-03-06 12:00"]),
-                      "value": [30.0, 50.0]})
+                      "value": [30.0, 50.0], "units": ["µg/m³", "ppm"]})
 
 
 def speed():
@@ -30,6 +30,13 @@ def test_speed_wins_where_present_batch_elsewhere():
     assert (t.loc[1, "source"], t.loc[1, "value_1h"], t.loc[1, "age_h"]) == ("speed", 40.0, 1.0)
     assert (t.loc[2, "source"], t.loc[2, "value_1h"], t.loc[2, "age_h"]) == ("batch", 50.0, 48.0)
     assert 3 not in t.index  # no value anywhere -> not shown
+
+
+def test_every_value_has_the_unit_of_its_station():
+    t = D.merge(STATIONS, speed(), BATCH, NOW).set_index("station_id")
+    assert (t.loc[1, "source"], t.loc[1, "units"], t.loc[2, "units"]) == ("speed", "µg/m³", "ppm")
+    only_live = speed().assign(station_id=3)  # not in the batch view yet: shown, unit unknown
+    assert D.merge(STATIONS, only_live, BATCH, NOW).set_index("station_id").loc[3, "units"] == ""
 
 
 def test_newer_batch_hour_wins_over_an_old_replayed_speed_hour():

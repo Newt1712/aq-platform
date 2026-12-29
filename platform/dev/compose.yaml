@@ -32,7 +32,7 @@ services:
     volumes: [ssh:/ssh]
     healthcheck: {test: ["CMD", "nc", "-z", "127.0.0.1", "9000"], interval: 3s, retries: 15}
 
-  # local copy of the views (first start: about 170 MB), refreshed every 10 minutes: pages do not wait for the network
+  # local copy of the views (first start: about 60 MB), refreshed every 10 minutes: pages do not wait for the network
   views:
     image: rclone/rclone:1.76.1
     init: true
@@ -43,11 +43,12 @@ services:
       RCLONE_CONFIG_DEV_ENDPOINT: http://tunnel:9000
       RCLONE_CONFIG_DEV_ACCESS_KEY_ID: dev-readonly
       RCLONE_CONFIG_DEV_SECRET_ACCESS_KEY: dev-readonly
+      VIEWS: "/views/{stations,latest,daily,monthly,fire_exposure,ml_predictions}/**"  # what the pages read
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
         # a rebuilt view has new file names, so name and size are enough to compare
-        copy() { rclone sync dev:curated /data/curated --size-only --fast-list --delete-after && touch /data/.synced; }
+        copy() { rclone sync dev:curated /data/curated --include "$$VIEWS" --size-only --fast-list --delete-after && touch /data/.synced; }
         echo "copying the views..."
         until copy || [ -f /data/.synced ]; do sleep 5; done
         echo "views ready"

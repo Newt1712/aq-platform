@@ -14,7 +14,7 @@ import ui
 
 st.set_page_config(page_title="Air quality platform", page_icon=":material/air:", layout="wide")
 PARAMS = list(ui.POLLUTANTS)
-ALL_COUNTRIES = A.COUNTRIES
+ALL_COUNTRIES = list(ui.COUNTRIES)
 PERIODS = {"30 days": 30, "90 days": 90, "1 year": 365, "All": None}
 
 
@@ -26,21 +26,21 @@ def stations() -> pd.DataFrame:
 @st.cache_data(ttl=3600)
 def batch_last(parameter: str) -> pd.DataFrame:
     """Newest batch hour per station (the batch layer has it ready: view `latest`, rule V12 in views.py)."""
-    d = D.read_view("latest", ["station_id", "parameter", "hour_start", "value"],
+    d = D.read_view("latest", ["station_id", "parameter", "units", "hour_start", "value"],
                     (pc.field("parameter") == parameter) & pc.field("country").isin(ALL_COUNTRIES))
     return d.loc[d.groupby("station_id").hour_start.idxmax()]  # a station can have the parameter in two units
 
 
 @st.cache_data(ttl=3600)
 def daily(station: int, parameter: str) -> pd.DataFrame:
-    d = D.read_view("daily", ["station_id", "parameter", "date", "value", "n_hours"],
+    d = D.read_view("daily", ["station_id", "parameter", "units", "date", "value", "n_hours"],
                     (pc.field("station_id") == station) & (pc.field("parameter") == parameter))
     return d.sort_values("date")
 
 
 @st.cache_data(ttl=3600)
 def monthly(parameter: str) -> pd.DataFrame:
-    return D.read_view("monthly", ["country", "parameter", "month_start", "value", "stations"],
+    return D.read_view("monthly", ["country", "parameter", "units", "month_start", "value", "stations"],
                        pc.field("parameter") == parameter)
 
 
@@ -72,8 +72,13 @@ def predictions() -> pd.DataFrame:
 
 
 def by_country(frame: pd.DataFrame, index: str, value: str) -> pd.DataFrame:
-    """Long rows -> one column per country, as the charts take them."""
-    return frame.pivot_table(index=index, columns="country", values=value).rename(columns=ui.COUNTRIES)
+    """Long rows -> one column per place in the order of ui.COUNTRIES, as the charts take them."""
+    wide = frame.pivot_table(index=index, columns="country", values=value)
+    return wide[[c for c in ui.COUNTRIES if c in wide]].rename(columns=ui.COUNTRIES)
+
+
+def names_of(codes) -> str:
+    return ", ".join(ui.COUNTRIES[c] for c in codes)
 
 
 def table_of(frame: pd.DataFrame, column_config: dict | None = None, **kwargs) -> None:
@@ -100,6 +105,12 @@ def live(countries: list[str], parameter: str) -> None:
                  color="green")
 
     table = D.merge(stations(), speed, batch_last(parameter))
+    if parameter != "pm25":
+        hidden = [c for c in countries if c in ui.PM25_ONLY]
+        countries = [c for c in countries if c not in hidden]
+        if hidden:
+            st.caption(f"{names_of(hidden)}: PM2.5 only. The archive's other pollutants there still have impossible "
+                       "values and wrong units.")
     table = table[table.country.isin(countries)]
     k = st.columns(4)
     k[0].metric("Stations shown", len(table), border=True)
@@ -124,13 +135,15 @@ def live(countries: list[str], parameter: str) -> None:
             st.info("No station to show.")
 
     with list_tab:
-        table_of(table[["country", "station_id", "name", "hour", "value_1h", "mean_24h", "source", "age_h"]],
+        number = "%.1f" if parameter == "pm25" or "ppm" not in set(table.units) else "%.3f"
+        table_of(table[["country", "station_id", "name", "hour", "value_1h", "mean_24h", "units", "source",
+                        "age_h"]],
                  height=560, column_config={
                      "hour": st.column_config.DatetimeColumn("Last hour (UTC)", format="YYYY-MM-DD HH:mm",
                                                              timezone="UTC"),
-                     "value_1h": st.column_config.NumberColumn(f"{label} 1 h", format="%.1f"),
-                     "mean_24h": st.column_config.NumberColumn("24 h mean", format="%.1f"),
-                     "source": "Source",
+                     "value_1h": st.column_config.NumberColumn(f"{label} 1 h", format=number),
+                     "mean_24h": st.column_config.NumberColumn("24 h mean", format=number),
+                     "units": "Unit", "source": "Source",
                      "age_h": st.column_config.NumberColumn("Age (h)", format="%.1f")})
 
     with history_tab:
@@ -145,20 +158,26 @@ def live(countries: list[str], parameter: str) -> None:
                 when = pd.to_datetime(d.date)
                 d = d[when > when.max() - pd.Timedelta(days=PERIODS[period])]
             country = table.loc[table.station_id == pick, "country"].iloc[0]
-            st.line_chart(d.set_index("date")["value"], y_label=f"daily mean {label}", color=ui.colours([country])[0])
+            for units, one in d.groupby("units", observed=True):  # a station may have changed its unit: one chart each
+                st.line_chart(one.set_index("date")["value"], y_label=f"daily mean {label}, {units}",
+                              color=ui.colours([country])[0])
             st.caption("Batch daily view: the mean of the station's hours, empty when the day has fewer than 18.")
         else:
             st.info("No station to show.")
 
     with monthly_tab:
         m = monthly(parameter)
-        m = by_country(m[m.country.isin(countries)], "month_start", "value")
-        if len(m.columns):
-            st.line_chart(m, color=ui.colours(m.columns), y_label=f"monthly mean {label}")
+        m = m[m.country.isin(countries)].dropna(subset=["value"])
+        if len(m):
+            for units, one in m.groupby("units", observed=True):  # never two units on one axis
+                wide = by_country(one, "month_start", "value")
+                if len(wide) < 2:  # one month makes no line
+                    continue
+                st.line_chart(wide, color=ui.colours(wide.columns), y_label=f"monthly mean {label}, {units}")
             st.caption("Mean over whichever stations reported that month: the station set changes, so do not read "
                        "a trend from this line (see the Trends page).")
         else:
-            st.info("No monthly values for the selected countries.")
+            st.info("No monthly values for the selected places.")
 
     with alert_tab:
         st.caption("Hanoi PM2.5 only, whatever the filters say: rolling 24 h mean above the QCVN limit for 3 hours "
@@ -181,7 +200,7 @@ def page_overview() -> None:
     days = pm25_days()
     days = days[days.country.isin(countries)]
     if days.empty:
-        st.info("No PM2.5 data for the selected countries.")
+        st.info("No PM2.5 data for the selected places.")
         return
     st.caption("PM2.5, daily means from the batch layer (days with at least 18 hours).")
     k = st.columns(4)
@@ -207,12 +226,13 @@ def page_overview() -> None:
 
     with limit:
         st.markdown("**Distribution of daily means** (share of station-days, µg/m³)")
-        shares = A.distribution(days).rename(columns=ui.COUNTRIES)
-        st.bar_chart(shares, color=ui.colours(shares.columns), stack=False, sort=False)
+        shares = A.distribution(days)
+        ui.bars(shares[[c for c in ui.COUNTRIES if c in shares]].rename(columns=ui.COUNTRIES),
+                "PM2.5, µg/m³", "Share of station-days", ".0%")
         st.markdown(f"**Days above {A.LIMIT:g} µg/m³ (%)**")
         years = A.country_years(days)
         table_of((by_country(years, "year", "share_above_limit") * 100).round(1).reset_index())
-        st.caption("WHO 2021 interim target 3 for the 24-hour mean, the same for every country and year. All "
+        st.caption("WHO 2021 interim target 3 for the 24-hour mean, the same for every place and year. All "
                    "reporting stations, so years are not like for like.")
 
     with highest:
@@ -223,18 +243,22 @@ def page_overview() -> None:
         st.caption("At least 180 valid days in the window.")
 
     with fires:
-        options = [c for c in ALL_COUNTRIES if c in set(days.country)]
-        country = st.segmented_control("Country", options, format_func=ui.COUNTRIES.get,
-                                       default="TH" if "TH" in options else options[0], required=True)
-        f = fire_months()
-        f = f[f.country == country].set_index("month_start")
-        colour = ui.colours([country])[0]
-        left, right = st.columns(2)
-        left.markdown("**Mean PM2.5** (µg/m³)")
-        left.line_chart(f["pm25"], color=colour)
-        right.markdown("**Fire detections within 100 km**, previous 48 h")
-        right.line_chart(f["fires_r100"], color=colour)
-        st.caption("Same station-days in both charts. An association, not proof of cause.")
+        st.caption(f"The fire data covers {names_of(A.COUNTRIES)} only.")
+        options = [c for c in A.COUNTRIES if c in set(days.country)]
+        if options:
+            country = st.segmented_control("Place", options, format_func=ui.COUNTRIES.get,
+                                           default="TH" if "TH" in options else options[0], required=True)
+            f = fire_months()
+            f = f[f.country == country].set_index("month_start")
+            colour = ui.colours([country])[0]
+            left, right = st.columns(2)
+            left.markdown("**Mean PM2.5** (µg/m³)")
+            left.line_chart(f["pm25"], color=colour)
+            right.markdown("**Fire detections within 100 km**, previous 48 h")
+            right.line_chart(f["fires_r100"], color=colour)
+            st.caption("Same station-days in both charts. An association, not proof of cause.")
+        else:
+            st.info("Select one of these places to see its fires.")
 
 
 def page_trends() -> None:
@@ -252,7 +276,7 @@ def page_trends() -> None:
         enough = y[y.enough_stations]
         if len(enough):
             change = by_country(enough, "year", "median_change")
-            st.bar_chart(change, color=ui.colours(change.columns), stack=False)
+            ui.bars(change, "Year", "Median change, µg/m³", "+.1f")
         st.caption(f"Bars only where at least {A.MIN_STATIONS} stations exist in both years. Each year uses its own "
                    "set of stations and months, so the bars do not add up to a long-term change.")
         table_of(y.round(2))
@@ -276,10 +300,10 @@ def page_forecast() -> None:
     p = predictions()
     p = p[p.country.isin(st.session_state.countries)]
     if p.empty:
-        st.info("No forecast rows for the selected countries.")
+        st.info(f"The forecast model covers {names_of(A.COUNTRIES)} only. Select one of these places.")
         return
     st.caption(f"Question: will tomorrow's daily PM2.5 at this station exceed {p.limit.iloc[0]:g} µg/m³ "
-               f"(WHO 2021 interim target 3, one limit for every country)? Model: "
+               f"(WHO 2021 interim target 3, one limit everywhere)? Places: {names_of(A.COUNTRIES)}. Model: "
                f"{p.model.iloc[0]} (Spark MLlib). Persistence = tomorrow is like today. Test period "
                f"{p.date.min()} to {p.date.max()}, not used for training.")
     s = A.scores(p)
@@ -318,11 +342,11 @@ st.html(ui.CSS)
 st.session_state.setdefault("parameter", "pm25")
 st.session_state.parameter = st.session_state.parameter  # keeps the choice while another page is open
 with st.container(border=True, horizontal=True, gap="large"):
-    st.pills("Countries", ALL_COUNTRIES, selection_mode="multi", default=ALL_COUNTRIES,
+    st.pills("Places", ALL_COUNTRIES, selection_mode="multi", default=ALL_COUNTRIES,
              format_func=ui.COUNTRIES.get, key="countries")
     if page.title == "Now":
         st.segmented_control("Pollutant", PARAMS, format_func=ui.POLLUTANTS.get, key="parameter", required=True)
 if st.session_state.countries:
     page.run()
 else:
-    st.info("Select at least one country.")
+    st.info("Select at least one place.")

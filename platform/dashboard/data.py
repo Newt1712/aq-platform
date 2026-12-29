@@ -4,6 +4,9 @@ D1 merge     one row per station and parameter: the newer of the speed view's ne
              hourly view's newest hour (a replay of old data must not hide newer batch values); batch only
              when Redis does not answer (degraded mode, S9)
 D2 freshness each row says where its value comes from (`speed` | `batch`) and how old it is
+D4 units     stations report NO2, O3, CO and SO2 in different units, so every value is shown with its own: the unit
+             of the station's newest batch hour. A station has changed its unit over the years, but none in the
+             views reports one pollutant in two units at the same time, so the live value has that unit too
 D3 no Redis  any Redis error -> degraded, never an exception on the page; the traceback goes to the log
 """
 import logging
@@ -50,7 +53,7 @@ def speed_latest(client, parameter: str) -> pd.DataFrame:
 def merge(stations: pd.DataFrame, speed: pd.DataFrame | None, batch_last: pd.DataFrame,
           now: datetime | None = None) -> pd.DataFrame:
     """D1, D2. stations: station_id, name, lat, lon, country. speed: speed_latest() or None (degraded).
-    batch_last: station_id, hour_start (UTC), value = newest batch hour per station."""
+    batch_last: station_id, hour_start (UTC), value, units = newest batch hour per station."""
     now = now or datetime.now(timezone.utc)
     b = batch_last.rename(columns={"value": "value_1h"}).assign(source="batch")
     b["hour"] = pd.to_datetime(b["hour_start"], utc=True)
@@ -65,6 +68,7 @@ def merge(stations: pd.DataFrame, speed: pd.DataFrame | None, batch_last: pd.Dat
     else:
         rows = b.assign(mean_24h=float("nan"))
     out = stations.merge(rows, on="station_id", how="inner")
+    out["units"] = out.station_id.map(batch_last.set_index("station_id")["units"]).astype(object).fillna("")  # D4
     out["age_h"] = ((now - out["hour"]).dt.total_seconds() / 3600).round(1)
     return out.sort_values(["source", "value_1h"], ascending=[False, False]).reset_index(drop=True)
 

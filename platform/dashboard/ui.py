@@ -5,21 +5,28 @@ U1 a country keeps its colour: a filtered chart does not repaint the countries t
 U2 a PM2.5 band is not told by colour alone: the legend names it and a higher band is a larger dot
 U3 station names come from a public archive: shown as plain text in the map tooltip, never as HTML
 U4 a value older than STALE_HOURS is faded: an old reading must not look like the air now
+U5 neighbouring colours are the ones checked for colour-blind readers, so charts list places in slot order
 """
+import altair as alt
 import pandas as pd
 import pydeck as pdk
 import streamlit as st
 
-COUNTRIES = {"VN": "Vietnam", "LA": "Laos", "KH": "Cambodia", "TH": "Thailand"}  # order = colour slot
+# the places of the dashboard, order = colour slot; the fire and forecast views hold the first four (analytics.COUNTRIES)
+COUNTRIES = {"VN": "Vietnam", "LA": "Laos", "KH": "Cambodia", "TH": "Thailand",
+             "IN": "India", "KR": "South Korea", "TW": "Taiwan", "HK": "Hong Kong"}
+# India's archive still has impossible values and wrong units for the other pollutants (NO2 up to 953 µg/m³, CO in "ppb")
+PM25_ONLY = ["IN"]
 POLLUTANTS = {"pm25": "PM2.5", "pm10": "PM10", "no2": "NO₂", "o3": "O₃", "co": "CO", "so2": "SO₂"}
-# four categorical colours validated for colour-blind separation, stepped for each background
-SERIES = {"light": ["#257de0", "#f47230", "#00b894", "#f2a600"], "dark": ["#338ced", "#e76624", "#00a888", "#d28e05"]}
+# eight categorical colours validated in this order for colour-blind separation, stepped for each background
+SERIES = {"light": ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
+          "dark": ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]}
 # newest hourly PM2.5: upper bound, legend text, RGB, dot radius in pixels
 BANDS = [(25, "up to 25", (10, 172, 35), 4), (50, "25 to 50", (251, 179, 21), 5.5),
          (float("inf"), "above 50", (220, 60, 61), 7)]
 # table headers; a table takes the ones it has
 COLUMNS = {
-    "country": "Country", "station_id": st.column_config.NumberColumn("Station id", format="%d"),
+    "country": "Place", "station_id": st.column_config.NumberColumn("Station id", format="%d"),
     "name": st.column_config.TextColumn("Station", width="large"), "year": st.column_config.NumberColumn("Year", format="%d"),
     "stations": "Stations", "median_change": "Median change", "mean_previous": "Mean, year before",
     "mean_current": "Mean, this year", "pairs": "Station-months compared", "months": "Calendar months",
@@ -46,6 +53,25 @@ def colours(countries) -> list[str]:
     return [SERIES[mode()][slots.index(c) % len(COUNTRIES)] for c in countries]
 
 
+def bars(frame: pd.DataFrame, x_label: str, y_label: str, y_format: str) -> None:
+    """Grouped bars: index = groups in the order given, one column per place in slot order (U5)."""
+    names, groups = list(frame.columns), [str(i) for i in frame.index]
+    d = frame.set_axis(groups).rename_axis("group").reset_index().melt("group", var_name="place", value_name="value")
+    st.altair_chart(alt.Chart(d.dropna(subset=["value"])).mark_bar(cornerRadiusEnd=3).encode(
+        x=alt.X("group:N", sort=groups, title=x_label, axis=alt.Axis(labelAngle=0)),
+        xOffset=alt.XOffset("place:N", sort=names),
+        y=alt.Y("value:Q", title=y_label, axis=alt.Axis(format=y_format)),
+        color=alt.Color("place:N", scale=alt.Scale(domain=names, range=colours(names)),
+                        legend=alt.Legend(title=None, orient="bottom")),
+        tooltip=[alt.Tooltip("place:N", title="Place"), alt.Tooltip("group:N", title=x_label),
+                 alt.Tooltip("value:Q", title=y_label, format=y_format)]), width="stretch")
+
+
+def decimals(units: str) -> int:
+    """0.012 ppm must not be shown as 0.0."""
+    return 3 if units == "ppm" else 1
+
+
 def legend() -> None:
     dots = "".join(f'<span><span class="aq-dot" style="width:{2 * r}px;height:{2 * r}px;'
                    f'background:rgb{rgb}"></span>{text}</span>' for _, text, rgb, r in BANDS)
@@ -55,11 +81,11 @@ def legend() -> None:
 
 
 def station_map(points: pd.DataFrame, parameter: str) -> None:
-    """points: lat, lon, name, value_1h, hour (UTC), source, age_h; one row per station."""
+    """points: lat, lon, name, value_1h, units, hour (UTC), source, age_h; one row per station."""
     d = pd.DataFrame({
         "lat": points["lat"].astype(float), "lon": points["lon"].astype(float),
         "name": points["name"].astype(str),
-        "value": [f"{POLLUTANTS[parameter]} {v:.1f}" for v in points["value_1h"]],
+        "value": [f"{POLLUTANTS[parameter]} {v:.{decimals(u)}f} {u}" for v, u in zip(points["value_1h"], points["units"])],
         "hour": points["hour"].dt.strftime("%d %b %H:%M UTC"),
         "source": points["source"].map({"speed": "live stream", "batch": "batch view"}),
         "age": points["age_h"].map("{:.0f}".format),

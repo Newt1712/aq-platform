@@ -164,7 +164,7 @@ Gửi riêng file này cho nhóm. Ai có file đều đọc được bản chép
 2. Đặt file nhận được vào thư mục đó, tên là `.env`.
 3. Chạy `docker compose up` và mở http://localhost:8501.
 
-Các lần sau chỉ cần bước 3. Lưu file trong `platform/dashboard/` là trang tự chạy lại; đổi `requirements.txt` thì chạy `docker compose up --build`. Lần đầu máy tải khoảng 170 MB view, các lần sau chỉ tải phần đổi (kiểm tra mỗi 10 phút). Số live lấy thẳng từ máy chủ, tải lại trang để thấy số mới. Tắt: `Ctrl+C`, rồi `docker compose down` (thêm `-v` sẽ xóa cả bản chép view).
+Các lần sau chỉ cần bước 3. Lưu file trong `platform/dashboard/` là trang tự chạy lại; đổi `requirements.txt` thì chạy `docker compose up --build`. Lần đầu máy tải khoảng 60 MB view, các lần sau chỉ tải phần đổi (kiểm tra mỗi 10 phút). Số live lấy thẳng từ máy chủ, tải lại trang để thấy số mới. Tắt: `Ctrl+C`, rồi `docker compose down` (thêm `-v` sẽ xóa cả bản chép view).
 
 ## 8. Tắt
 

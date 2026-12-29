@@ -2,6 +2,7 @@
 import ast
 import importlib.util
 import re
+import tomllib
 from pathlib import Path
 
 import numpy as np
@@ -75,6 +76,17 @@ def test_limit_and_scope_match_the_spark_jobs():
     assert f"LIMIT, LIMIT_SOURCE = {A.LIMIT}," in (spark / "forecast.py").read_text(encoding="utf-8")
     core = re.search(r"^CORE = (\(.*?\))", (spark / "views.py").read_text(encoding="utf-8"), re.M)
     assert list(ast.literal_eval(core.group(1))) == A.COUNTRIES
+
+
+def test_dashboard_places_have_one_checked_colour_each():
+    folder = SCRIPT.parent
+    ui = {n.targets[0].id: n.value for n in ast.parse((folder / "ui.py").read_text(encoding="utf-8")).body
+          if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)}
+    places, series = ast.literal_eval(ui["COUNTRIES"]), ast.literal_eval(ui["SERIES"])
+    assert list(places)[:len(A.COUNTRIES)] == A.COUNTRIES and set(ast.literal_eval(ui["PM25_ONLY"])) <= set(places)
+    theme = tomllib.loads((folder / ".streamlit" / "config.toml").read_text(encoding="utf-8"))["theme"]
+    for mode, colours in series.items():
+        assert len(set(colours)) == len(places) and theme[mode]["chartCategoricalColors"] == colours
 
 
 def test_distribution_shares_sum_to_one():
