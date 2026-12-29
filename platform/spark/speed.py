@@ -201,7 +201,7 @@ def hanoi_stations(spark, views: str) -> set[int]:
     try:
         rows = spark.read.parquet(f"{views.rstrip('/')}/stations").select("station_id", "lat", "lon").collect()
     except Exception as e:  # a fresh store without views: no alerts, said in the log
-        print(f"no stations view ({type(e).__name__}): Hanoi alerts off", flush=True)
+        print(f"no stations view ({e!r}): Hanoi alerts off", flush=True)
         return set()
     return {r.station_id for r in rows if A.in_hanoi(r.lat, r.lon)}
 
@@ -250,7 +250,7 @@ def main() -> None:
                 break
             except (redis.ConnectionError, redis.TimeoutError) as e:
                 if down % 12 == 0:
-                    print(f"SPEED_REDIS_DOWN batch {batch_id}: {type(e).__name__}, retrying every 5 s", flush=True)
+                    print(f"SPEED_REDIS_DOWN batch {batch_id}: {e!r}, retrying every 5 s", flush=True)
                 down += 1
                 time.sleep(5)
         if down:

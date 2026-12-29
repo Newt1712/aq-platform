@@ -50,6 +50,29 @@ docker compose --env-file .env.r2 --profile dashboard up -d --no-deps dashboard 
 
 Kiểm tra: `docker ps` có 3 broker `healthy`, `redis` `healthy`; `docker logs aq-platform-poller-1` có dòng `POLL_STATS` sau khoảng 2 phút (84 request, 0 HTTP 429); `docker logs aq-platform-speed-1` có dòng `SPEED_BATCH`.
 
+### Tra lỗi
+
+Mỗi service chạy lâu dài giữ tối đa 5 file log × 10 MB (`compose.yaml`, `x-logging`). Log còn sau khi container khởi động lại, nhưng **mất khi container được tạo lại** (`up` sau khi đổi image hoặc cấu hình, `down`). Vì vậy lưu ra file trước khi triển khai:
+
+```bash
+docker compose --profile stream --profile dashboard logs -t --no-color > logs-$(date +%F-%H%M).log 2>&1
+```
+
+Tìm lỗi:
+
+```bash
+docker compose --profile stream --profile dashboard ps -a          # service nào đã dừng hoặc vừa khởi động lại
+docker compose --profile stream --profile dashboard logs -t --since 6h 2>&1 | grep -iE -A10 'traceback|exception|error[^s_]| error |_DOWN|unavailable'   # "error" đứng riêng: không khớp "http_errors": 0
+```
+
+| Trong log | Ý nghĩa |
+|---|---|
+| `POLL_STATS` có `error` | vòng poll dừng vì lỗi mạng; traceback ở ngay phía trên |
+| `POLL_STATS` có `first_error` | OpenAQ API trả lỗi (mã và đoạn đầu nội dung) |
+| `POLL_STATS` có `first_delivery_error` | Kafka không xác nhận tin |
+| `SPEED_REDIS_DOWN` | speed không ghi được Redis, đang thử lại |
+| `speed view unavailable`, `alerts unavailable` | dashboard không đọc được Redis (chế độ degraded) |
+
 ## 4. Kịch bản
 
 Mỗi script tự bật phần còn thiếu, ghi một dòng vào `reports/platform/<kịch bản>.csv` và in một dòng bắt đầu bằng tên kịch bản. Cột `pass` là kết quả tự kiểm.

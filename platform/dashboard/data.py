@@ -4,13 +4,15 @@ D1 merge     one row per station and parameter: the newer of the speed view's ne
              hourly view's newest hour (a replay of old data must not hide newer batch values); batch only
              when Redis does not answer (degraded mode, S9)
 D2 freshness each row says where its value comes from (`speed` | `batch`) and how old it is
-D3 no Redis  any Redis error -> degraded, never an exception on the page
+D3 no Redis  any Redis error -> degraded, never an exception on the page; the traceback goes to the log
 """
+import logging
 import os
 from datetime import datetime, timezone
 
 import pandas as pd
 
+log = logging.getLogger(__name__)
 CURATED_BUCKET = os.environ.get("CURATED_BUCKET") or "curated"
 REDIS_URL = os.environ.get("REDIS_URL") or "redis://redis:6379/0"
 
@@ -77,6 +79,7 @@ def try_speed(parameter: str) -> tuple[pd.DataFrame | None, str | None]:
     try:
         return speed_latest(redis_client(), parameter), None
     except Exception as e:  # any Redis or network error means degraded mode
+        log.warning("speed view unavailable", exc_info=True)
         return None, type(e).__name__
 
 
@@ -97,4 +100,5 @@ def try_alerts() -> tuple[pd.DataFrame | None, str | None]:
     try:
         return hanoi_alerts(redis_client()), None
     except Exception as e:
+        log.warning("alerts unavailable", exc_info=True)
         return None, type(e).__name__

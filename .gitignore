@@ -16,3 +16,6 @@ references/
 
 # trained models are binary and rebuilt by `aqp analysis deweathering`; params.json and scores.csv stay
 models/**/*.joblib
+
+# logs saved before a deploy (docs/platform_runbook.md)
+logs-*.log

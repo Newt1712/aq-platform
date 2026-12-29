@@ -15,6 +15,11 @@ x-store: &store
   LANDING_BUCKET: ${LANDING_BUCKET:-landing}
   CURATED_BUCKET: ${CURATED_BUCKET:-curated}
 
+# Long-running services keep at most 5 x 10 MB of log each (Docker's default has no limit).
+x-logging: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "5"}
+
 services:
   pipeline:
     build: {context: ., target: runtime}
@@ -75,6 +80,7 @@ services:
   # Topic openaq.measurements: 6 partitions, RF 3, min.insync.replicas 2, key = station_id. With acks=all a
   # write succeeds while 2 of 3 brokers are up (S3: one broker lost). Heap 256 MB per broker (laptop).
   kafka1: &kafka
+    logging: *logs
     image: apache/kafka:4.3.1
     profiles: [stream]
     restart: unless-stopped  # a reboot of the machine brings the long-running services back
@@ -157,6 +163,7 @@ services:
   # live poller (long-running): OpenAQ latest per parameter -> Kafka every 15 min; state in a named volume
   #   docker compose --env-file .env --env-file .env.r2 --profile stream up -d poller
   poller:
+    logging: *logs
     image: aqp-stream:latest
     profiles: [stream]
     entrypoint: ["python", "poller.py"]
@@ -172,6 +179,7 @@ services:
     depends_on: {kafka-init: {condition: service_completed_successfully}}
 
   redis:
+    logging: *logs
     image: redis:8.2
     profiles: [stream]
     restart: unless-stopped
@@ -186,6 +194,7 @@ services:
   # speed layer (long-running): Kafka -> Redis speed view + raw sink. Checkpoints in a named volume.
   #   docker compose --env-file .env.r2 --profile stream up -d speed
   speed:
+    logging: *logs
     image: aqp-spark:latest
     profiles: [stream]
     restart: unless-stopped
@@ -238,6 +247,7 @@ services:
   # serving layer: http://localhost:8501. Without Redis it shows batch values only (degraded mode, S9).
   #   docker compose --env-file .env.r2 --profile dashboard up -d --no-deps dashboard
   dashboard:
+    logging: *logs
     build: {context: ., dockerfile: platform/dashboard/Dockerfile}
     image: aqp-dashboard:latest
     profiles: [dashboard]
@@ -256,6 +266,7 @@ services:
 
   # hourly copy of the views the dashboard reads (its countries only). A failed run keeps the last good copy.
   views-sync:
+    logging: *logs
     image: rclone/rclone:1.76.1
     profiles: [dev-gateway]
     restart: unless-stopped
@@ -285,6 +296,7 @@ services:
     mem_limit: 256m
   # that copy as a read-only S3 bucket "curated"; it hides files that are still being copied
   views-gateway:
+    logging: *logs
     image: rclone/rclone:1.76.1
     profiles: [dev-gateway]
     restart: unless-stopped
@@ -295,6 +307,7 @@ services:
     mem_limit: 256m
   # a replica of the speed view: whatever a client does here does not reach the real Redis
   redis-dev:
+    logging: *logs
     image: redis:8.2
     profiles: [dev-gateway]
     restart: unless-stopped
