@@ -52,7 +52,17 @@ class FakeProducer:
         pass
 
     def flush(self, t):
-        pass
+        return 0  # as confluent_kafka: the number of messages still waiting
+
+
+class SilentProducer(FakeProducer):
+    """Kafka does not answer: the messages stay in the buffer and no delivery callback fires."""
+
+    def produce(self, topic, key, value, on_delivery):
+        self.sent.append(json.loads(value))
+
+    def flush(self, t):
+        return len(self.sent)
 
 
 def clock():
@@ -82,6 +92,18 @@ def test_cycle_sends_new_in_scope_rows_once_and_restart_sends_nothing(tmp_path):
     again = P.cycle(api(), P.Limiter(clock=c, sleep=s), FakeProducer(), CATALOG,
                     P.load_state(tmp_path / "s.json"), now=NOW)
     assert again["new"] == 0
+
+
+def test_unconfirmed_messages_are_not_saved_and_are_sent_again():
+    """L3: a flush that times out fails nothing, yet Kafka confirmed nothing either."""
+    c, s = clock()
+    last = {}
+    st = P.cycle(api(), P.Limiter(clock=c, sleep=s), SilentProducer(), CATALOG, last, now=NOW)
+    assert (st["new"], st["delivered"], st["failed"], st["unconfirmed"]) == (2, 0, 0, 2)
+    assert last == {}
+    again = P.cycle(api(), P.Limiter(clock=c, sleep=s), FakeProducer(), CATALOG, last, now=NOW)
+    assert (again["new"], again["delivered"], again["unconfirmed"]) == (2, 2, 0)
+    assert set(last) == {"70", "71"}
 
 
 def test_limiter_keeps_the_per_minute_budget():

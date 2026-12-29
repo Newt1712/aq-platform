@@ -70,6 +70,7 @@ docker compose --profile stream --profile dashboard logs -t --since 6h 2>&1 | gr
 | `POLL_STATS` có `error` | vòng poll dừng vì lỗi mạng; traceback ở ngay phía trên |
 | `POLL_STATS` có `first_error` | OpenAQ API trả lỗi (mã và đoạn đầu nội dung) |
 | `POLL_STATS` có `first_delivery_error` | Kafka không xác nhận tin |
+| `POLL_STATS` có `unconfirmed` lớn hơn 0 | hết 120 s mà Kafka chưa trả lời; vòng này không được ghi là đã gửi, vòng sau gửi lại những gì API còn trả |
 | `SPEED_REDIS_DOWN` | speed không ghi được Redis, đang thử lại |
 | `speed view unavailable`, `alerts unavailable` | dashboard không đọc được Redis (chế độ degraded) |
 

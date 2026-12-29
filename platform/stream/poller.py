@@ -11,9 +11,11 @@ Rules
   L1 scope      only locations of the catalog in COUNTRIES (default VN, LA, KH, TH)
   L2 new only   a measurement is sent once: (sensor, datetime) newer than the last one sent for that sensor.
                 The API repeats rows across pages (PM2.5: 5,734 sensors twice): repeats are dropped here
-  L3 restart    the last datetime sent per sensor is saved after every cycle, once Kafka confirmed it
-                (flush), so a restarted poller sends nothing twice (S5); a crash between send and save can
-                resend one cycle, which the speed layer's dedupe (K3) and the batch dedupe (N4) remove
+  L3 restart    the last datetime sent per sensor is saved after every cycle, once Kafka confirmed it, so a
+                restarted poller sends nothing twice (S5). Confirmed = no delivery failed and flush left nothing
+                waiting (`unconfirmed`); otherwise nothing of the cycle is saved and the next one sends again
+                what the API still returns. A crash between send and save, or a late delivery, can put one
+                cycle in Kafka twice, which the speed layer's dedupe (K3) and the batch dedupe (N4) remove
   L4 rate limit at most PER_MINUTE requests per rolling minute; X-Ratelimit-Remaining 0 -> wait
                 X-Ratelimit-Reset; HTTP 429 -> wait (Retry-After or reset), counted, retried (S14)
   L5 end of data a page past the end answers 404: that ends the parameter, it is not an error
@@ -195,9 +197,10 @@ def cycle(get, limiter, prod, catalog, last: dict[str, str], topic=TOPIC,
                          value=json.dumps(m, ensure_ascii=False, separators=(",", ":")).encode(), on_delivery=report)
             sent.append(m)
             prod.poll(0)
-    prod.flush(120)
+    waiting = prod.flush(120)  # running out of time is not an error: it returns how many are still unanswered
     stats["new"] = len(sent)
-    if stats["failed"] == 0:  # L3: remember only what Kafka confirmed
+    stats["unconfirmed"] = waiting
+    if stats["failed"] == 0 and waiting == 0:  # L3: remember only what Kafka confirmed
         for m in sent:
             k = str(m["sensors_id"])
             last[k] = max(last.get(k, ""), m["datetime"])
@@ -258,7 +261,7 @@ def main() -> None:
         stats["at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         print("POLL_STATS " + json.dumps(stats), flush=True)
         if a.once or stopping:
-            sys.exit(0 if "error" not in stats and stats.get("failed", 0) == 0 else 1)
+            sys.exit(0 if "error" not in stats and not stats.get("failed") and not stats.get("unconfirmed") else 1)
         while not stopping and time.monotonic() - start < a.cycle:
             time.sleep(1)
         if stopping:
