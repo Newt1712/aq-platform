@@ -1,5 +1,5 @@
 """Streamlit dashboard: speed view (Redis) merged with the batch views; degraded mode when Redis is down.
-Pages: Now (speed + batch), Overview, Trends (analytics.py on the batch daily view), Forecast (ml_predictions).
+Pages: Now (speed + batch), Overview (with trends; analytics.py on the batch daily view), Forecast (ml_predictions).
 Only the selected page reads its data. Theme and drawing helpers: ui.py, .streamlit/config.toml.
 
   streamlit run app.py      (compose service `dashboard`, http://localhost:8501)
@@ -20,15 +20,17 @@ PERIODS = {"30 days": 30, "90 days": 90, "1 year": 365, "All": None}
 
 @st.cache_data(ttl=3600)
 def stations() -> pd.DataFrame:
-    return D.read_view("stations", ["country", "station_id", "name", "lat", "lon", "last_utc"])
+    return D.read_view("stations", ["country", "station_id", "name", "lat", "lon", "first_utc", "last_utc",
+                                    "parameters"])
 
 
 @st.cache_data(ttl=3600)
-def batch_last(parameter: str) -> pd.DataFrame:
-    """Newest batch hour per station (the batch layer has it ready: view `latest`, rule V12 in views.py)."""
-    d = D.read_view("latest", ["station_id", "parameter", "units", "hour_start", "value"],
-                    (pc.field("parameter") == parameter) & pc.field("country").isin(ALL_COUNTRIES))
-    return d.loc[d.groupby("station_id").hour_start.idxmax()]  # a station can have the parameter in two units
+def batch_recent(parameter: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Newest batch hour per station (view `latest`, rule V12 in views.py) and the 24 h ending with it."""
+    scope = (pc.field("parameter") == parameter) & pc.field("country").isin(ALL_COUNTRIES)  # other places: not read
+    d = D.read_view("latest", ["station_id", "parameter", "units", "hour_start", "value"], scope)
+    last = d.loc[d.groupby("station_id").hour_start.idxmax()]  # a station can have the parameter in two units
+    return last, D.last_24h(D.batch_hours(last, scope))
 
 
 @st.cache_data(ttl=3600)
@@ -104,7 +106,8 @@ def live(countries: list[str], parameter: str) -> None:
         st.badge(f"Live: refreshed {pd.Timestamp.now('UTC'):%H:%M} UTC, every minute", icon=":material/sensors:",
                  color="green")
 
-    table = D.merge(stations(), speed, batch_last(parameter))
+    batch_last, batch_24h = batch_recent(parameter)
+    table = D.merge(stations(), speed, batch_last)
     if parameter != "pm25":
         hidden = [c for c in countries if c in ui.PM25_ONLY]
         countries = [c for c in countries if c not in hidden]
@@ -135,16 +138,9 @@ def live(countries: list[str], parameter: str) -> None:
             st.info("No station to show.")
 
     with list_tab:
-        number = "%.1f" if parameter == "pm25" or "ppm" not in set(table.units) else "%.3f"
-        table_of(table[["country", "station_id", "name", "hour", "value_1h", "mean_24h", "units", "source",
-                        "age_h"]],
-                 height=560, column_config={
-                     "hour": st.column_config.DatetimeColumn("Last hour (UTC)", format="YYYY-MM-DD HH:mm",
-                                                             timezone="UTC"),
-                     "value_1h": st.column_config.NumberColumn(f"{label} 1 h", format=number),
-                     "mean_24h": st.column_config.NumberColumn("24 h mean", format=number),
-                     "units": "Unit", "source": "Source",
-                     "age_h": st.column_config.NumberColumn("Age (h)", format="%.1f")})
+        live = table.station_id[table.source == "speed"].tolist()
+        hours = D.try_speed_hours(live, parameter)
+        ui.station_table(D.add_24h(table, D.last_24h(hours), batch_24h), parameter)
 
     with history_tab:
         by_name = table.sort_values("name", key=lambda s: s.str.replace(r"^\W+", "", regex=True).str.casefold())
@@ -175,7 +171,7 @@ def live(countries: list[str], parameter: str) -> None:
                     continue
                 st.line_chart(wide, color=ui.colours(wide.columns), y_label=f"monthly mean {label}, {units}")
             st.caption("Mean over whichever stations reported that month: the station set changes, so do not read "
-                       "a trend from this line (see the Trends page).")
+                       "a trend from this line (see Overview, tab Trends).")
         else:
             st.info("No monthly values for the selected places.")
 
@@ -209,9 +205,10 @@ def page_overview() -> None:
     k[2].metric("First day", f"{days.date.min():%Y-%m-%d}", border=True)
     k[3].metric("Last day", f"{days.date.max():%Y-%m-%d}", border=True)
 
-    season, limit, highest, fires = st.tabs(
+    season, limit, highest, fires, trends = st.tabs(
         [":material/calendar_month: Coverage and season", ":material/bar_chart: Distribution and limit",
-         ":material/leaderboard: Highest stations", ":material/local_fire_department: Fires"])
+         ":material/leaderboard: Highest stations", ":material/local_fire_department: Fires",
+         ":material/trending_up: Trends"])
     months = pm25_station_months()
     months = months[months.country.isin(countries)]
 
@@ -260,40 +257,37 @@ def page_overview() -> None:
         else:
             st.info("Select one of these places to see its fires.")
 
+    with trends:
+        trends_section(countries)
 
-def page_trends() -> None:
-    countries = st.session_state.countries
+
+def trends_section(countries: list[str]) -> None:
     st.caption("The station set changes a lot, so each station is only compared with itself: the same calendar "
                "month, different years.")
     months = pm25_station_months()
     months = months[months.country.isin(countries)]
-    yearly, tested, plain = st.tabs([":material/compare_arrows: Year on year",
-                                     ":material/query_stats: Station test", ":material/functions: Plain mean"])
 
-    with yearly:
-        st.markdown("**Change against the same station-months a year earlier** (median, µg/m³)")
-        y = A.year_on_year(months)
-        enough = y[y.enough_stations]
-        if len(enough):
-            change = by_country(enough, "year", "median_change")
-            ui.bars(change, "Year", "Median change, µg/m³", "+.1f")
-        st.caption(f"Bars only where at least {A.MIN_STATIONS} stations exist in both years. Each year uses its own "
-                   "set of stations and months, so the bars do not add up to a long-term change.")
-        table_of(y.round(2))
+    st.markdown("**Change against the same station-months a year earlier** (median, µg/m³)")
+    y = A.year_on_year(months)
+    enough = y[y.enough_stations]
+    if len(enough):
+        change = by_country(enough, "year", "median_change")
+        ui.bars(change, "Year", "Median change, µg/m³", "+.1f")
+    st.caption(f"Bars only where at least {A.MIN_STATIONS} stations exist in both years. Each year uses its own "
+               "set of stations and months, so the bars do not add up to a long-term change.")
+    table_of(y.round(2))
 
-    with tested:
-        st.markdown("**Station-by-station test** (seasonal Mann-Kendall, p < 0.05)")
-        tests = station_tests()
-        table_of(A.trend_summary(tests[tests.country.isin(countries)]).round(2))
-        st.caption(f"Stations with at least {A.MIN_YEARS} years. Expected by chance = how many would pass the "
-                   "test with no trend at all; neighbouring stations share the same weather, so they are not "
-                   "independent.")
+    st.markdown("**Station-by-station test** (seasonal Mann-Kendall, p < 0.05)")
+    tests = station_tests()
+    table_of(A.trend_summary(tests[tests.country.isin(countries)]).round(2))
+    st.caption(f"Stations with at least {A.MIN_YEARS} years. Expected by chance = how many would pass the "
+               "test with no trend at all; neighbouring stations share the same weather, so they are not "
+               "independent.")
 
-    with plain:
-        st.markdown("**Plain mean over all reporting stations**, for comparison")
-        days = pm25_days()
-        years = A.country_years(days[days.country.isin(countries)])
-        table_of(years[["country", "year", "mean_all_stations", "stations"]].round(1))
+    st.markdown("**Plain mean over all reporting stations**, for comparison")
+    days = pm25_days()
+    years = A.country_years(days[days.country.isin(countries)])
+    table_of(years[["country", "year", "mean_all_stations", "stations"]].round(1))
 
 
 def page_forecast() -> None:
@@ -333,7 +327,6 @@ def page_forecast() -> None:
 page = st.navigation([
     st.Page(page_now, title="Now", icon=":material/sensors:", default=True),
     st.Page(page_overview, title="Overview", icon=":material/insights:", url_path="overview"),
-    st.Page(page_trends, title="Trends", icon=":material/trending_up:", url_path="trends"),
     st.Page(page_forecast, title="Forecast", icon=":material/online_prediction:", url_path="forecast"),
 ], position="top")
 st.html(ui.CSS)
@@ -342,8 +335,8 @@ st.html(ui.CSS)
 st.session_state.setdefault("parameter", "pm25")
 st.session_state.parameter = st.session_state.parameter  # keeps the choice while another page is open
 with st.container(border=True, horizontal=True, gap="large"):
-    st.pills("Places", ALL_COUNTRIES, selection_mode="multi", default=ALL_COUNTRIES,
-             format_func=ui.COUNTRIES.get, key="countries")
+    st.multiselect("Places", ALL_COUNTRIES, default=ALL_COUNTRIES, format_func=ui.COUNTRIES.get, key="countries",
+                   placeholder="Choose places", width=840)  # all eight chips stay visible
     if page.title == "Now":
         st.segmented_control("Pollutant", PARAMS, format_func=ui.POLLUTANTS.get, key="parameter", required=True)
 if st.session_state.countries:
