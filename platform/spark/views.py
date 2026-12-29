@@ -9,6 +9,7 @@ Writes  <views>/<name>/... Parquet, one file per partition:
   coverage  station_id x parameter x units x local month   partition country
   monthly   country x parameter x units x local month      partition country
   stations  station_id                                     partition country
+  latest    station_id x parameter x units                 partition country
 
 Rules
   V1 valid      only qc_flag == "ok" rows are averaged (N5); deeper QC belongs to the consumers
@@ -39,12 +40,16 @@ Rules
                 out-of-range codes 99999.01 and 9999.9; none in the other seven places. The highest real
                 readings kept are CO near 78,000 µg/m³ and particle counts up to 65,535
 
+  V12 latest    per station, parameter and unit: the newest hour of the hourly view and its value. The dashboard's
+                Now page needs only this row; without the view it had to read months of the hourly view
+
 Idempotent: every view is rebuilt from curated; rerunning on the same curated gives the same rows
 (--verify prints rows and an order-independent checksum per view).
 
 --countries rebuilds only the partitions of those countries (every view is partitioned by country).
+--latest-only builds only `latest`, from the hourly view already in <views> (curated is not read).
 
-Usage: spark-submit views.py [--countries IN,KR] [--curated URI] [--conventions URI] [--views URI] [--verify]
+Usage: spark-submit views.py [--countries IN,KR] [--curated URI] [--conventions URI] [--views URI] [--latest-only] [--verify]
 """
 import argparse
 import json
@@ -65,11 +70,12 @@ TZ = {"VN": "Asia/Ho_Chi_Minh", "LA": "Asia/Vientiane", "KH": "Asia/Phnom_Penh",
       "IN": "Asia/Kolkata", "KR": "Asia/Seoul", "TW": "Asia/Taipei", "HK": "Asia/Hong_Kong"}
 CORE = ("VN", "LA", "KH", "TH")  # countries inside the FIRMS box: the fire and forecast jobs use only these
 PARTITIONS = {"hourly": ["country", "year", "month"], "daily": ["country", "year"], "coverage": ["country"],
-              "monthly": ["country"], "stations": ["country"]}
+              "monthly": ["country"], "stations": ["country"], "latest": ["country"]}
 SORT = {"hourly": ["station_id", "parameter", "units", "hour_start"],
         "daily": ["station_id", "parameter", "units", "date"],
         "coverage": ["station_id", "parameter", "units", "month_start"],
-        "monthly": ["parameter", "units", "month_start"], "stations": ["station_id"]}
+        "monthly": ["parameter", "units", "month_start"], "stations": ["station_id"],
+        "latest": ["parameter", "station_id", "units"]}
 
 
 def read_conventions(spark: SparkSession, path: str) -> DataFrame:
@@ -136,6 +142,13 @@ def monthly(daily_view: DataFrame) -> DataFrame:
                   F.count_distinct("station_id").alias("stations"), F.count("*").alias("station_days")))
 
 
+def latest(hourly_view: DataFrame) -> DataFrame:
+    """V12."""
+    return (hourly_view.groupBy("country", "station_id", "parameter", "units")
+            .agg(F.max(F.struct("hour_start", "value")).alias("_last"))
+            .select("country", "station_id", "parameter", "units", "_last.hour_start", "_last.value"))
+
+
 def stations(curated: DataFrame) -> DataFrame:
     """V8 (all rows, whatever their qc_flag: a station exists even when its values are not valid)."""
     last = F.struct("ts_utc", "location", "lat", "lon")
@@ -150,7 +163,8 @@ def stations(curated: DataFrame) -> DataFrame:
 def build(curated: DataFrame, conventions: DataFrame) -> dict[str, DataFrame]:
     h = hourly(hour_label(curated, conventions)).persist()
     d = daily(h).persist()
-    return {"hourly": h, "daily": d, "coverage": coverage(d), "monthly": monthly(d), "stations": stations(curated)}
+    return {"hourly": h, "daily": d, "coverage": coverage(d), "monthly": monthly(d), "latest": latest(h),
+            "stations": stations(curated)}
 
 
 def write(name: str, df: DataFrame, views: str) -> None:
@@ -191,18 +205,25 @@ def run(spark: SparkSession, curated: str, conventions: str, views: str, verify:
     return stats
 
 
+def run_latest(spark: SparkSession, views: str, countries: list[str] | None = None) -> dict:
+    write("latest", latest(scope(spark.read.parquet(f"{views.rstrip('/')}/hourly"), countries)), views)
+    return {"latest": checksum(scope(spark.read.parquet(f"{views.rstrip('/')}/latest"), countries))}
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--curated", default=N.CURATED)
     p.add_argument("--conventions", default=CONVENTIONS)
     p.add_argument("--views", default=VIEWS)
     p.add_argument("--countries", help="only these countries, e.g. IN,KR (default: all)")
+    p.add_argument("--latest-only", action="store_true", help="only `latest`, from the hourly view already written")
     p.add_argument("--verify", action="store_true", help="read back: rows and checksum per view")
     a = p.parse_args()
     spark = N.session("aq-views")
     spark.sparkContext.setLogLevel("WARN")
-    stats = run(spark, a.curated, a.conventions, a.views, a.verify,
-                a.countries.split(",") if a.countries else None)
+    countries = a.countries.split(",") if a.countries else None
+    stats = (run_latest(spark, a.views, countries) if a.latest_only else
+             run(spark, a.curated, a.conventions, a.views, a.verify, countries))
     print("VIEWS_STATS " + json.dumps({"min_hours": MIN_HOURS, **stats}))
     spark.stop()
 

@@ -159,6 +159,19 @@ def test_countries_rebuild_only_their_partitions(spark, tmp_path):
     assert V.checksum(V.scope(spark.read.parquet(f"{out}/hourly"), ["VN"])) == vn
 
 
+def test_v12_latest_hour_per_station_parameter_and_unit(spark, conventions, tmp_path):
+    rows = [rec("2024-01-05 10:00:00", 20.0), rec("2024-03-01 08:00:00", 30.0), rec("2024-03-01 09:00:00", -999.0, qc="sentinel"),
+            rec("2023-06-01 01:00:00", 5.0, station=2, sensor=20), rec("2024-01-05 10:00:00", 7.0, sensor=11, par="no2")]
+    h = V.hourly(V.hour_label(curated(spark, rows), conventions))
+    got = {(r.station_id, r.parameter): (str(r.hour_start), r.value) for r in V.latest(h).collect()}
+    assert got == {(1, "pm25"): ("2024-03-01 07:00:00", 30.0), (2, "pm25"): ("2023-06-01 00:00:00", 5.0),
+                   (1, "no2"): ("2024-01-05 09:00:00", 7.0)}  # a station that stopped long ago keeps its own last hour
+    out = tmp_path.as_uri() + "/views"
+    V.write("hourly", h, out)
+    assert V.run_latest(spark, out)["latest"]["rows"] == 3  # --latest-only gives the same rows as the full run
+    assert V.checksum(spark.read.parquet(f"{out}/latest")) == V.checksum(V.latest(h))
+
+
 def test_a_country_without_time_zone_stops_the_job(spark, tmp_path):
     cur = tmp_path.as_uri() + "/curated"
     conv = tmp_path / "conv.csv"

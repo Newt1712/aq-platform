@@ -25,17 +25,10 @@ def stations() -> pd.DataFrame:
 
 @st.cache_data(ttl=3600)
 def batch_last(parameter: str) -> pd.DataFrame:
-    """Newest batch hour per station (the coverage view says which month to read)."""
-    scope = (pc.field("parameter") == parameter) & pc.field("country").isin(ALL_COUNTRIES)  # other places: not read
-    cov = D.read_view("coverage", ["station_id", "parameter", "month_start"], scope)
-    newest = cov.groupby("station_id").month_start.max()
-    months = sorted({(m.year, m.month) for m in pd.to_datetime(newest)})
-    flt = None
-    for y, m in months:
-        c = (pc.field("year") == y) & (pc.field("month") == m)
-        flt = c if flt is None else flt | c
-    h = D.read_view("hourly", ["station_id", "parameter", "hour_start", "value"], flt & scope)
-    return h.loc[h.groupby("station_id").hour_start.idxmax()]  # no sort: millions of rows
+    """Newest batch hour per station (the batch layer has it ready: view `latest`, rule V12 in views.py)."""
+    d = D.read_view("latest", ["station_id", "parameter", "hour_start", "value"],
+                    (pc.field("parameter") == parameter) & pc.field("country").isin(ALL_COUNTRIES))
+    return d.loc[d.groupby("station_id").hour_start.idxmax()]  # a station can have the parameter in two units
 
 
 @st.cache_data(ttl=3600)

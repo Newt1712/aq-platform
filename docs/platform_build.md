@@ -103,7 +103,7 @@ docker compose --env-file .env.r2 --profile batch run --rm --no-deps spark --mas
 
 Số thread lớn hơn số core là chủ ý: đọc R2 chủ yếu chờ mạng.
 
-`normalize.py` và `views.py` mặc định xử lý **mọi nước** có trong landing. Thêm `--countries VN,LA,KH,TH` để chỉ tính lại các nước đó: với tập này `normalize.py --verify` mất khoảng 70 phút trên laptop, đủ mọi nước thì lâu hơn nhiều. `fire_exposure.py` và `forecast.py` chỉ dùng VN, LA, KH, TH (các nước nằm trong vùng có dữ liệu cháy).
+`normalize.py` và `views.py` mặc định xử lý **mọi nước** có trong landing. Thêm `--countries VN,LA,KH,TH` để chỉ tính lại các nước đó: với tập này `normalize.py --verify` mất khoảng 70 phút trên laptop, đủ mọi nước thì lâu hơn nhiều. `views.py --latest-only` chỉ dựng view `latest` (trang Now) từ view `hourly` đã có. `fire_exposure.py` và `forecast.py` chỉ dùng VN, LA, KH, TH (các nước nằm trong vùng có dữ liệu cháy).
 
 Nạp thêm dữ liệu từ kho OpenAQ cần thêm hai file trong `data/` không có trong git (inventory S3 và catalog trạm), xem [`platform_runbook.md`](platform_runbook.md) mục 2.
 
