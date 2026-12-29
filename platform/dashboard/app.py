@@ -90,7 +90,11 @@ def table_of(frame: pd.DataFrame, column_config: dict | None = None, **kwargs) -
 
 
 def page_now() -> None:
-    countries, parameter = st.session_state.countries, st.session_state.parameter
+    live(st.session_state.countries, st.session_state.parameter)
+
+
+@st.fragment(run_every="60s")  # the open page follows the stream; the batch views stay in the 1 h cache
+def live(countries: list[str], parameter: str) -> None:
     label = ui.POLLUTANTS[parameter]
     speed, reason = D.try_speed(parameter)
     if speed is None:
@@ -99,7 +103,8 @@ def page_now() -> None:
     elif not len(speed):
         st.info("Speed view is empty (no stream data yet); batch values shown.", icon=":material/hourglass_empty:")
     else:
-        st.badge("Live: speed layer connected", icon=":material/sensors:", color="green")
+        st.badge(f"Live: refreshed {pd.Timestamp.now('UTC'):%H:%M} UTC, every minute", icon=":material/sensors:",
+                 color="green")
 
     table = D.merge(stations(), speed, batch_last(parameter))
     table = table[table.country.isin(countries)]
