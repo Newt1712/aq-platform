@@ -4,13 +4,13 @@
 > Test `tests/unit/test_architecture.py` sẽ **fail** nếu có module trong `src/aqp/`, `platform/` hoặc `tests/` mà file này không nhắc tới, hoặc nếu đường dẫn cũ (`analysis/...`) quay lại.
 > Sơ đồ viết bằng Mermaid (xem trên GitHub hoặc VS Code với extension *Markdown Preview Mermaid Support*).
 
-**Cập nhật lần cuối:** 2026-12-28 (lần 41) · Chú thích: 🟩 đã chạy được · ⬜ kế hoạch (chưa có code)
+**Cập nhật lần cuối:** 2026-12-29 (lần 42) · Chú thích: 🟩 đã chạy được · ⬜ kế hoạch (chưa có code)
 
 ---
 
 ## 1. Toàn cảnh: nền tảng và phân tích trong một repository
 
-`platform/` dựng nền tảng Lambda trên toàn kho OpenAQ; `src/aqp/` phân tích tập con Hà Nội.
+`platform/` dựng nền tảng Lambda cho 8 nơi ở châu Á trên kho OpenAQ; `src/aqp/` phân tích tập con Hà Nội.
 Hiện tại phần phân tích **chưa** đọc từ nền tảng mà tự thu thập trực tiếp từ S3 (đường 🟩 bên dưới); khi lớp `curated` của nền tảng sẵn sàng thì đổi nguồn vào.
 
 ```mermaid
@@ -24,19 +24,29 @@ flowchart LR
         CAMS["CAMS<br/>(PM2.5 model, chỉ đối chiếu)"]
     end
 
-    subgraph BD["platform/ — Lambda"]
+    subgraph BD["platform/ — Lambda: 8 nơi (VN, LA, KH, TH, IN, KR, TW, HK)"]
         ING["ingest/s3_bulk.py<br/>kho OpenAQ → landing, chạy tiếp được"]
-        LAND[("Bronze s3://landing<br/>csv.gz bất biến<br/>Cloudflare R2 (S3 API, s3a://)")]
+        FING["ingest/firms_landing.py<br/>area API → landing"]
+        LAND[("Bronze s3://landing<br/>dữ liệu gốc, bất biến<br/>Cloudflare R2 (S3 API, s3a://)")]
         NORM["spark/normalize.py<br/>chuẩn hóa + gộp file nhỏ"]
+        FNORM["spark/firms.py<br/>chuẩn hóa điểm cháy"]
         CUR[("Silver s3://curated<br/>Parquet, UTC")]
-        BV["spark/views.py<br/>batch views: hourly, daily,<br/>coverage, monthly, stations"]
-        POLL["stream/poller.py<br/>OpenAQ latest theo chất, 15 phút"] --> KAFKA[["Kafka ×3 (KRaft)<br/>openaq.measurements, firms.fires"]]
-        REPLAY["stream/replayer.py<br/>curated → Kafka, ×N, muộn/trùng"] --> KAFKA
-        CUR --> REPLAY
-        KAFKA --> SPEED["spark/speed.py<br/>Structured Streaming (speed layer)"]
-        SPEED --> REDIS[("Redis<br/>speed view (giờ, 1h/24h)")]
-        SPEED --> RAWS[("s3://landing/stream/<br/>raw sink Parquet")]
-        LAND --> NORM --> CUR --> BV
+        VIEWS["spark/views.py<br/>giờ, ngày, tháng, mới nhất"]
+        FEXP["spark/fire_exposure.py<br/>trạm × điểm cháy (4 nước)"]
+        FCST["spark/forecast.py<br/>Spark MLlib (4 nước)"]
+        BV[("Gold s3://curated/views<br/>hourly, latest, daily, monthly, coverage,<br/>stations, fire_exposure, ml_predictions")]
+        POLL["stream/poller.py<br/>OpenAQ latest, 15 phút, 8 nơi"]
+        REPLAY["stream/replayer.py<br/>curated → Kafka, ×N, muộn/trùng"]
+        KAFKA[["Kafka ×3 (KRaft)<br/>openaq.measurements, openaq.replay,<br/>firms.fires (chưa có nguồn gửi)"]]
+        SPEED["spark/speed.py + alerting.py<br/>Structured Streaming (speed layer),<br/>cảnh báo Hà Nội"]
+        REDIS[("Redis<br/>speed view (giờ, 1h/24h), cảnh báo")]
+        RAWS[("s3://landing/stream/<br/>raw sink Parquet")]
+        DASH["platform/dashboard/<br/>Streamlit: Now, Overview, Forecast"]
+    end
+
+    subgraph OPS["Vận hành (compose.yaml)"]
+        GW["profile dev-gateway<br/>views-sync → views-gateway, redis-dev<br/>cho platform/dev/ (máy thành viên)"]
+        LOGS["profile logs<br/>Dozzle: log các container"]
     end
 
     subgraph DS["src/aqp/ — phân tích Hà Nội"]
@@ -51,26 +61,43 @@ flowchart LR
     end
 
     INV["ingest/openaq_inventory.py<br/>kiểm kê châu Á (không tải nội dung)<br/>chuyển sang platform/ khi dựng"]
-    S3 --> INV
-    DASH["platform/dashboard/<br/>Streamlit: speed + batch, tổng quan,<br/>xu hướng, dự báo"]
+    DSDASH["Dashboard phía phân tích<br/>(chưa có)"]
 
+    S3 --> ING --> LAND --> NORM --> CUR
+    FIRMS --> FING --> LAND
+    LAND --> FNORM --> CUR
+    CUR --> VIEWS --> BV
+    VIEWS --> FEXP --> BV
+    CUR --> FEXP
+    FEXP --> FCST --> BV
+    VIEWS --> FCST
+
+    API --> POLL --> KAFKA
+    CUR --> REPLAY --> KAFKA
+    KAFKA --> SPEED --> REDIS
+    SPEED --> RAWS
+
+    BV --> DASH
+    REDIS --> DASH
+    BV --> GW
+    REDIS --> GW
+
+    S3 --> INV
     S3 --> COLLECT
     API --> COLLECT
     METEO -.-> COLLECT
     CDS -.-> COLLECT
     FIRMS -.-> COLLECT
     CAMS -.-> COLLECT
-    S3 --> ING --> LAND
-    API -.-> POLL
     CUR -. "thay nguồn khi sẵn sàng" .-> CLEAN
     CLEAN -. "quy tắc QC đưa ngược lại" .-> NORM
-    QC -. "export (DuckDB)" .-> DASH
-    BV -.-> DASH
-    REDIS -.-> DASH
+    QC -. "export (DuckDB)" .-> DSDASH
 
     classDef done fill:#d8f3dc,stroke:#2d6a4f,color:#1b4332
     classDef plan fill:#f1f3f5,stroke:#adb5bd,stroke-dasharray:4 3,color:#495057
     class S3,API,COLLECT,RAW,CLEAN,QC,INV,METEO,CDS,FIRMS,CAMS,INTEG,LAND,NORM,CUR,ING,BV,POLL,REPLAY,KAFKA,SPEED,REDIS,RAWS,ANA,REPORT,DASH done
+    class FING,FNORM,VIEWS,FEXP,FCST,GW done
+    class LOGS,DSDASH plan
 ```
 
 ---
@@ -461,3 +488,4 @@ Dữ liệu raw khác đang có nhưng **chưa** đi vào pipeline: `data/raw/od
 | 2026-12-29 | Dashboard còn 3 trang (Now, Overview, Forecast): nội dung trang Trends chuyển thành tab trong Overview, số liệu không đổi. Bảng Stations của trang Now thêm cờ nước, mức PM2.5, so với trung bình 24 giờ, biểu đồ nhỏ 24 giờ, min, max, số giờ, chất đo, ngày bắt đầu; cửa sổ 24 giờ lấy cùng nguồn với giá trị đang hiện (D5: speed view hoặc batch view). Với giá trị batch, `hourly` chỉ được đọc cho trạm có giờ cuối trong 2 tháng mới nhất. |
 | 2026-12-29 | Giám sát chỉ còn xem log bằng Dozzle (profile `logs`, chạy trên VPS). Gỡ profile `monitoring` (`cadvisor`, `kafka-exporter`, `prometheus`, `grafana`), hai volume và `platform/monitoring/`. Không đổi đường dữ liệu. |
 | 2026-12-29 | Sửa `poller.py` (L3): trước đó `flush(120)` hết giờ mà tin còn chờ thì state vẫn ghi là đã gửi, vì không tin nào bị báo hỏng. Nay chỉ lưu state khi không có tin hỏng và không còn tin chờ; `POLL_STATS` thêm `unconfirmed`; `--once` thoát mã 1 khi còn tin chờ; thêm 1 test. Không đổi đường dữ liệu |
+| 2026-12-29 | Vẽ lại sơ đồ mục 1 theo hiện trạng: thêm đường FIRMS (`firms_landing.py`, `firms.py`, `fire_exposure.py`), `forecast.py`, view `latest`, cảnh báo, `dev-gateway`, Dozzle; dashboard đọc batch view và Redis (trước vẽ là kế hoạch). Không đổi kiến trúc. |
