@@ -132,6 +132,7 @@ Số thread lớn hơn số core là chủ ý: đọc R2 chủ yếu chờ mạn
 | `normalize.py --countries VN,LA,KH,TH` | chỉ các nước đó (mặc định: mọi nước có trong landing). Bốn nước này mất khoảng 70 đến 85 phút trên laptop; đủ 8 nơi lâu hơn nhiều |
 | `normalize.py --months 2025-03` | chỉ các tháng đó |
 | `views.py --countries IN,KR` | chỉ dựng lại phần của các nước đó |
+| `views.py --stream` | ghép thêm bản đo live mà `speed` đã ghi vào raw sink nhưng curated chưa có (quy tắc V13), để batch view không dừng ở tháng nạp cuối. Đã dùng thì lần chạy nào cũng dùng. Sau khi `git pull` phải build lại image `aqp-spark` |
 | `views.py --latest-only` | chỉ dựng view `latest` (trang Now) từ view `hourly` đã có |
 | `forecast.py --report /out` | ghi thêm CSV số đo; thêm `-v "${PWD}/reports/platform:/out"` ngay trước chữ `spark`. **Ghi đè** các file `ml_*` mà git đang theo dõi |
 

@@ -172,6 +172,54 @@ def test_v12_latest_hour_per_station_parameter_and_unit(spark, conventions, tmp_
     assert V.checksum(spark.read.parquet(f"{out}/latest")) == V.checksum(V.latest(h))
 
 
+STREAM_SCHEMA = ("station_id long, location_id long, sensors_id long, parameter string, units string, value double, "
+                 "lat double, lon double, country string, datetime string, ingest_ts string, source string")
+
+
+def msg(ts, value, sensor=10, station=1, ingest=None, source="poller"):
+    """A raw sink row as speed.py writes it: the fields of a poller message."""
+    t = datetime.fromisoformat(ts)
+    fetched = datetime.fromisoformat(ingest) if ingest else t + timedelta(hours=1)
+    return (station, station, sensor, "pm25", "µg/m³", value, 21.0, 105.8, "VN", f"{t.isoformat()}Z",
+            f"{fetched.isoformat()}.000Z", source)
+
+
+def test_v13_stream_adds_only_what_curated_lacks(spark):
+    stream = spark.createDataFrame([
+        msg("2024-01-05 10:00:00", 99.0),                                   # curated has it: curated wins
+        msg("2024-01-05 11:00:00", 30.0), msg("2024-01-05 11:00:00", 30.0),  # sent twice: once
+        msg("2024-01-05 12:00:00", 40.0, source="replay"),                  # a replay is not live data
+        msg("2019-03-01 00:00:00", 50.0, ingest="2024-01-05 12:00:00"),     # the last value of a stopped sensor
+        msg("2024-01-05 11:00:00", 60.0, sensor=70, station=7),             # a station curated does not know
+        msg("2024-01-05 13:00:00", -999.0)],                                # kept with its flag, not averaged
+        STREAM_SCHEMA)
+    rows = V.stream_rows(stream, curated(spark, [rec("2024-01-05 10:00:00", 20.0)]))
+    assert rows.columns == N.COLUMNS
+    assert sorted((str(r.ts_utc), r.value, r.qc_flag, r.country, r.location) for r in rows.collect()) == [
+        ("2024-01-05 11:00:00", 30.0, "ok", "VN", "Site"), ("2024-01-05 13:00:00", -999.0, "sentinel", "VN", "Site")]
+
+
+def test_v13_run_with_stream_extends_the_views_and_leaves_curated(spark, tmp_path):
+    cur, raw = tmp_path.as_uri() + "/curated", tmp_path.as_uri() + "/stream"
+    conv = tmp_path / "conv.csv"
+    conv.write_text("location_id,sensors_id,label,until_archive_utc\n", encoding="utf-8", newline="\n")
+    N.write(curated(spark, day_rows("2024-01-04 17:00:00", 20, 12.5)).select(N.COLUMNS), cur)  # a valid day
+    spark.createDataFrame([msg("2024-03-01 09:00:00", 35.0)], STREAM_SCHEMA).write.parquet(raw)
+    batch = V.run(spark, cur, conv.as_uri(), tmp_path.as_uri() + "/batch", True)
+    both = V.run(spark, cur, conv.as_uri(), tmp_path.as_uri() + "/both", True, stream=raw)
+    assert (batch["hourly"]["rows"], both["hourly"]["rows"], both["stream_rows"]) == (20, 21, 1)
+    latest = spark.read.parquet(tmp_path.as_uri() + "/both/latest").collect()
+    assert [(str(r.hour_start), r.value) for r in latest] == [("2024-03-01 08:00:00", 35.0)]
+    stations = spark.read.parquet(tmp_path.as_uri() + "/both/stations").collect()
+    assert [(r.name, str(r.last_utc)) for r in stations] == [("Site", "2024-03-01 09:00:00")]
+    assert spark.read.parquet(cur).count() == 20
+
+
+def test_v13_default_stream_is_the_raw_sink_of_the_speed_layer():
+    import speed as S
+    assert V.STREAM == S.RAW
+
+
 def test_a_country_without_time_zone_stops_the_job(spark, tmp_path):
     cur = tmp_path.as_uri() + "/curated"
     conv = tmp_path / "conv.csv"

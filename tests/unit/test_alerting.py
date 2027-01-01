@@ -28,18 +28,21 @@ def test_city_hour_is_mean_of_stations_and_24h_needs_18_hours():
     assert A.mean_24h(city, H0 + 17 * 3600) == (17 * 10 + 46) / 18
 
 
-def test_threshold_switches_in_2026():
-    assert A.threshold(H0) == 50.0 and A.threshold(A.SWITCH) == 45.0
+def test_limit_is_who_interim_target_3_and_equal_is_not_above():
+    assert A.LIMIT == 37.5
+    city = series([A.LIMIT] * 48)
+    assert A.episodes(city, H0, H0 + 47 * 3600) == []
 
 
 def test_one_alert_per_episode_after_n_hours_and_end_after_n_low_hours():
-    # 24 h means: 30 x 24 h -> then city hours 200 push the mean above 50
+    # 24 h means: 30 x 24 h -> then city hours 200 push the mean above the limit
     city = series([30.0] * 24 + [200.0] * 12 + [0.0] * 40 + [300.0] * 30)
     eps = A.episodes(city, H0, H0 + (len(city) - 1) * 3600)
     assert len(eps) == 2
     first = eps[0]
     assert first["hour"] - first["start"] == 2 * 3600            # raised on the 3rd hour above
-    assert A.mean_24h(city, first["start"]) > 50 >= A.mean_24h(city, first["start"] - 3600)
+    assert A.mean_24h(city, first["start"]) > A.LIMIT >= A.mean_24h(city, first["start"] - 3600)
+    assert first["threshold"] == A.LIMIT
 
 
 def test_state_survives_a_restart():

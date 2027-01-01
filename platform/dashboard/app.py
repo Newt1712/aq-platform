@@ -176,8 +176,9 @@ def live(countries: list[str], parameter: str) -> None:
             st.info("No monthly values for the selected places.")
 
     with alert_tab:
-        st.caption("Hanoi PM2.5 only, whatever the filters say: rolling 24 h mean above the QCVN limit for 3 hours "
-                   "in a row (speed layer).")
+        st.caption(f"Hanoi PM2.5 only, whatever the filters say: rolling 24 h mean above {A.LIMIT:g} µg/m³ (WHO "
+                   "2021 interim target 3) for 3 hours in a row (speed layer). The Limit column is the one each alert "
+                   "was raised with.")
         alerts, why = D.try_alerts()
         if alerts is None:
             st.caption(f"Alerts unavailable while the speed view is down ({why}).")

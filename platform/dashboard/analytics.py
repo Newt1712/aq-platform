@@ -23,13 +23,13 @@ MIN_PAIRS = 24
 MIN_STATIONS = 10
 ALPHA = 0.05
 # WHO 2021 guidelines, PM2.5 24-hour interim target 3: one limit for every country and year, so they can be
-# compared (= platform/spark/forecast.py LIMIT). The Hanoi alerts (alerting.py A3) keep the Vietnamese limit
+# compared (= platform/spark/forecast.py LIMIT and platform/spark/alerting.py LIMIT, the Hanoi alerts)
 LIMIT = 37.5
 # The scope of the reports, the fire view and the forecast (= platform/spark/views.py CORE). The PM2.5 pages of the
 # dashboard show more places (ui.py COUNTRIES)
 COUNTRIES = ["VN", "LA", "KH", "TH"]
-BINS = [0, 15, 25, 35, 50, 75, 150, np.inf]
-BIN_LABELS = ["0-15", "15-25", "25-35", "35-50", "50-75", "75-150", "150+"]
+BINS = [0, 15, 25, 37.5, 50, 75, 150, np.inf]  # the WHO 2021 24 h levels 15, 25, 37.5, 50, 75, then 150
+BIN_LABELS = ["0-15", "15-25", "25-37.5", "37.5-50", "50-75", "75-150", "150+"]
 
 
 def valid_days(daily: pd.DataFrame) -> pd.DataFrame:

@@ -5,9 +5,10 @@ A1 city hour   Hanoi PM2.5 for an hour = mean of the station-hour values of the 
                (stations = batch `stations` view inside HANOI box)
 A2 24 h mean   mean of the city hours h-23..h, defined when at least MIN_HOURS of them exist (75 %, as the
                daily rule V5 / DS D3)
-A3 threshold   QCVN 05:2023 24-hour PM2.5 limit: 50 µg/m³ until 2025-12-31, 45 from 2026-01-01
-               (data/external/thresholds.csv). Applied to a rolling 24 h mean, not the calendar-day mean of
-               the regulation: an early-warning reading of it, said so in the report
+A3 threshold   WHO 2021 guidelines, PM2.5 24-hour interim target 3: 37.5 µg/m³ for every year, the limit of the
+               dashboard and the forecast (data/external/thresholds.csv). Applied to a rolling 24 h mean, not a
+               calendar-day mean: an early-warning reading of it, said so in the report. Before 2027-01-01 the
+               limit was QCVN 05:2023 (50, and 45 from 2026); S8 was measured with that one
 A4 episode     starts at the first of N consecutive hours whose 24 h mean is above the threshold, ends after N
                consecutive hours at or below it (or without a 24 h mean). An alert is raised once per episode,
                when its N-th hour is processed
@@ -15,17 +16,10 @@ A5 online      the speed layer processes hours in order, once, up to the hour be
                may still be filling); a value that arrives after its hour was processed does not change a
                decision already taken: that is the speed layer's error, which S8 measures against the batch truth
 """
-from datetime import datetime, timezone
-
 HANOI = {"lat": (20.5, 21.4), "lon": (105.2, 106.1)}  # = src/aqp/config.py HANOI_BBOX
 MIN_HOURS = 18
 N_HOURS = 3
-SWITCH = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
-
-
-def threshold(hour: int) -> float:
-    """A3 (hour = epoch s of the hour start, UTC; the switch is at 00:00 UTC, 07:00 local: close enough)."""
-    return 50.0 if hour < SWITCH else 45.0
+LIMIT = 37.5  # A3
 
 
 def in_hanoi(lat, lon) -> bool:
@@ -60,14 +54,14 @@ class Episodes:
         """Process one hour (in order). Returns an alert {start, hour, mean_24h, threshold} or None."""
         s = self.state
         s["cursor"] = hour
-        high = mean is not None and mean > threshold(hour)
+        high = mean is not None and mean > LIMIT
         if high:
             s["above"], s["below"] = s["above"] + 1, 0
         else:
             s["above"], s["below"] = 0, s["below"] + 1
         if not s["on"] and s["above"] >= self.n:
             s["on"], s["start"] = 1, hour - (self.n - 1) * 3600
-            return {"start": s["start"], "hour": hour, "mean_24h": round(mean, 3), "threshold": threshold(hour)}
+            return {"start": s["start"], "hour": hour, "mean_24h": round(mean, 3), "threshold": LIMIT}
         if s["on"] and s["below"] >= self.n:
             s["on"] = 0
         return None

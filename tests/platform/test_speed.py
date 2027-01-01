@@ -154,14 +154,14 @@ def test_hanoi_alert_raised_once_and_not_again_after_a_restart():
     r = FakeRedis()
     t0 = datetime(2025, 1, 1, tzinfo=timezone.utc)
     rows = []
-    for i in range(40):  # 24 h at 30, then 16 h at 200: the 24 h mean crosses 50
+    for i in range(40):  # 24 h at 30, then 16 h at 200: the 24 h mean crosses 37.5
         h = datetime.fromtimestamp(t0.timestamp() + i * 3600, timezone.utc)
         for st in (1, 2):
             rows.append({"hour_start": h, "station_id": st, "parameter": "pm25", "sensors_id": 10 + st,
                          "total": 30.0 if i < 24 else 200.0, "n": 1, "newest_ingest": h})
     S.to_redis(r, rows, 0, now_ms=lambda: 1)
     first = S.evaluate_alerts(r, "aq", {1, 2}, 1)
-    assert len(first) == 1 and first[0]["threshold"] == 50.0
+    assert len(first) == 1 and first[0]["threshold"] == 37.5
     assert S.evaluate_alerts(r, "aq", {1, 2}, 2) == []           # cursor kept: nothing processed twice
     r.h.pop("aq:alert:state")                                    # even with the state lost ...
     assert S.evaluate_alerts(r, "aq", {1, 2}, 3) == []           # ... the episode is not raised again

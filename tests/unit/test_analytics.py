@@ -74,6 +74,8 @@ def test_country_years_use_one_limit_for_every_year():
 def test_limit_and_scope_match_the_spark_jobs():
     spark = Path(__file__).resolve().parents[2] / "platform" / "spark"
     assert f"LIMIT, LIMIT_SOURCE = {A.LIMIT}," in (spark / "forecast.py").read_text(encoding="utf-8")
+    assert f"LIMIT = {A.LIMIT}  # A3" in (spark / "alerting.py").read_text(encoding="utf-8")
+    assert f"({A.LIMIT}, " in (SCRIPT.parent / "ui.py").read_text(encoding="utf-8")  # the top colour step
     core = re.search(r"^CORE = (\(.*?\))", (spark / "views.py").read_text(encoding="utf-8"), re.M)
     assert list(ast.literal_eval(core.group(1))) == A.COUNTRIES
 

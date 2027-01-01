@@ -24,9 +24,11 @@ POLLUTANTS = {"pm25": "PM2.5", "pm10": "PM10", "no2": "NO₂", "o3": "O₃", "co
 # eight categorical colours validated in this order for colour-blind separation, stepped for each background
 SERIES = {"light": ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
           "dark": ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]}
-# newest hourly PM2.5: upper bound, legend text, RGB, dot radius in pixels
-BANDS = [(25, "up to 25", (10, 172, 35), 4), (50, "25 to 50", (251, 179, 21), 5.5),
-         (float("inf"), "above 50", (220, 60, 61), 7)]
+# newest hourly PM2.5: upper bound, legend text, RGB, dot radius in pixels. The bounds are levels of the WHO 2021
+# guidelines for the 24-hour mean (15 the guideline, 37.5 interim target 3 = analytics.LIMIT): colour steps for one
+# hour's value, not a verdict that a standard is exceeded
+BANDS = [(15, "up to 15", (10, 172, 35), 4), (37.5, "15 to 37.5", (251, 179, 21), 5.5),
+         (float("inf"), "above 37.5", (220, 60, 61), 7)]
 LEVEL_ICONS = ["🟢", "🟡", "🔴"]  # one per band
 CHANGE = 0.15  # newest hour this far from the 24 h mean: marked higher or lower
 CHANGE_HOURS = 6  # fewer hours in the window: no comparison
@@ -118,7 +120,8 @@ def legend() -> None:
                    f'background:rgb{rgb}"></span>{text}</span>' for _, text, rgb, r in BANDS)
     dots += (f'<span><span class="aq-dot" style="width:11px;height:11px;background:rgba(128,128,128,.4)"></span>'
              f'faded: older than {STALE_HOURS} h</span>')
-    st.html(f'<div class="aq-legend"><span>Newest hourly PM2.5, µg/m³:</span>{dots}</div>')
+    st.html(f'<div class="aq-legend"><span>Newest hourly PM2.5, µg/m³ (steps at the WHO 2021 24 h levels):</span>'
+            f'{dots}</div>')
 
 
 def station_map(points: pd.DataFrame, parameter: str) -> None:
@@ -184,7 +187,8 @@ def station_table(table: pd.DataFrame, parameter: str) -> None:
         "flag": st.column_config.ImageColumn("", width=50, pinned=True),
         "name": st.column_config.TextColumn("Station", width=280, pinned=True),
         "country": "Place",
-        "level": st.column_config.TextColumn("Level (µg/m³)", help="Band of the newest hourly value"),
+        "level": st.column_config.TextColumn("Level (µg/m³)",
+                                             help="Band of the newest hourly value; steps at the WHO 2021 24 h levels"),
         "value_1h": number(f"{label} 1 h", format=exact),
         "units": "Unit",
         "change": st.column_config.TextColumn("vs 24 h", help="Newest hour against the 24 h mean"),

@@ -3,6 +3,7 @@
 Reads   <curated>/country=*/year=*/month=*/      one row = sensor x timestamp (normalize.py)
         <conventions>  CSV location_id,sensors_id,label,until_archive_utc,...: sensors whose stamps are
                        NOT period ends (same file as the DS side, data/external/openaq_time_convention.csv)
+        <stream>       only with --stream: the speed layer's raw sink, Parquet, one row per Kafka message (speed.py)
 Writes  <views>/<name>/... Parquet, one file per partition:
   hourly    station_id x parameter x units x UTC hour      partitions country/year/month (UTC)
   daily     station_id x parameter x units x local date    partitions country/year (local)
@@ -42,14 +43,23 @@ Rules
 
   V12 latest    per station, parameter and unit: the newest hour of the hourly view and its value. The dashboard's
                 Now page needs only this row; without the view it had to read months of the hourly view
+  V13 stream    with --stream, the live measurements of the raw sink that curated does not hold are added before
+                the views are built. Only messages of the poller (a replayed one is not a measurement of today),
+                measured at most MAX_AGE_HOURS before they were fetched (as poller L7), of a station curated
+                knows (its name and country come from curated), one per (sensors_id, ts_utc), with the same
+                unit spelling and qc_flag as the archive (N2, N5). Where curated has the same key, curated wins,
+                so a later archive load replaces the live copy. curated itself is not written
 
-Idempotent: every view is rebuilt from curated; rerunning on the same curated gives the same rows
-(--verify prints rows and an order-independent checksum per view).
+Idempotent: every view is rebuilt from curated; rerunning on the same curated (and, with --stream, the same raw
+sink) gives the same rows (--verify prints rows and an order-independent checksum per view).
+Use --stream on every run or on none: a run without it replaces the partitions curated has with archive rows
+only, and a partition that only the stream had (a month after the last archive load) stays as it was.
 
 --countries rebuilds only the partitions of those countries (every view is partitioned by country).
 --latest-only builds only `latest`, from the hourly view already in <views> (curated is not read).
 
-Usage: spark-submit views.py [--countries IN,KR] [--curated URI] [--conventions URI] [--views URI] [--latest-only] [--verify]
+Usage: spark-submit views.py [--countries IN,KR] [--curated URI] [--conventions URI] [--views URI] [--stream [URI]]
+       [--latest-only] [--verify]
 """
 import argparse
 import json
@@ -61,6 +71,8 @@ import normalize as N
 
 VIEWS = f"s3a://{N.CURATED_BUCKET}/views/"
 CONVENTIONS = f"s3a://{N.LANDING_BUCKET}/openaq_meta/openaq_time_convention.csv"
+STREAM = f"s3a://{N.LANDING_BUCKET}/stream/openaq/"  # the raw sink of speed.py (speed.RAW)
+MAX_AGE_HOURS = 48  # V13, as the poller's --max-age-hours
 MIN_HOURS = 18
 CEILING = 985.0
 CHECKED = "pm25"  # parameter that V9 and V10 apply to
@@ -186,9 +198,32 @@ def scope(df: DataFrame, countries: list[str] | None) -> DataFrame:
     return df.where(F.col("country").isin(list(countries))) if countries else df
 
 
+def stream_rows(stream: DataFrame, curated: DataFrame) -> DataFrame:
+    """V13: the raw sink's live measurements that curated does not hold, in curated's columns."""
+    age = F.unix_timestamp(F.try_to_timestamp("ingest_ts")) - F.unix_timestamp(F.try_to_timestamp("datetime"))
+    fresh = (stream.where((F.col("source") == "poller") & (age <= MAX_AGE_HOURS * 3600))
+                   .select("station_id", "location_id", "sensors_id", "parameter", "units", "value", "lat", "lon",
+                           "datetime"))
+    known = (curated.where(F.col("country") != "unknown").groupBy("station_id")
+             .agg(F.max(F.struct("ts_utc", "country", "location")).alias("_last"))
+             .select("station_id", "_last.country", "_last.location"))
+    rows = N.label(fresh, known).where(F.col("_keyed") & (F.col("country") != "unknown"))  # N1, N2, N5
+    rows = N.dedupe(rows.withColumn("year", F.year("ts_utc")).withColumn("month", F.month("ts_utc")))  # N4
+    since = rows.agg(F.min("ts_utc")).first()[0]  # only curated rows this recent can hold the same keys
+    if since is not None:
+        have = curated.where(F.col("ts_utc") >= F.lit(since)).select(N.KEY)
+        rows = rows.join(have, N.KEY, "left_anti")
+    return rows.select(N.COLUMNS)
+
+
 def run(spark: SparkSession, curated: str, conventions: str, views: str, verify: bool,
-        countries: list[str] | None = None) -> dict:
+        countries: list[str] | None = None, stream: str | None = None) -> dict:
     source = scope(spark.read.parquet(curated), countries)
+    live = None
+    if stream:  # V13
+        live = stream_rows(spark.read.parquet(stream), source).persist()
+        added = live.count()
+        source = source.unionByName(live)
     no_tz = {r.country for r in source.select("country").distinct().collect()} - set(TZ) - {"unknown"}
     if no_tz:  # V4: a wrong day boundary would not show in any row count
         raise SystemExit(f"no time zone for {sorted(no_tz)}: add them to views.TZ")
@@ -202,6 +237,9 @@ def run(spark: SparkSession, curated: str, conventions: str, views: str, verify:
     if verify:
         for name in built:
             stats[name] = checksum(scope(spark.read.parquet(f"{views.rstrip('/')}/{name}"), countries))
+    if live is not None:
+        live.unpersist()
+        stats["stream_rows"] = added
     return stats
 
 
@@ -216,14 +254,18 @@ def main() -> None:
     p.add_argument("--conventions", default=CONVENTIONS)
     p.add_argument("--views", default=VIEWS)
     p.add_argument("--countries", help="only these countries, e.g. IN,KR (default: all)")
+    p.add_argument("--stream", nargs="?", const=STREAM,
+                   help="add the live measurements of the raw sink that curated lacks (V13); no value: the live sink")
     p.add_argument("--latest-only", action="store_true", help="only `latest`, from the hourly view already written")
     p.add_argument("--verify", action="store_true", help="read back: rows and checksum per view")
     a = p.parse_args()
+    if a.latest_only and a.stream:
+        p.error("--latest-only reads the hourly view already written: --stream has no effect there")
     spark = N.session("aq-views")
     spark.sparkContext.setLogLevel("WARN")
     countries = a.countries.split(",") if a.countries else None
     stats = (run_latest(spark, a.views, countries) if a.latest_only else
-             run(spark, a.curated, a.conventions, a.views, a.verify, countries))
+             run(spark, a.curated, a.conventions, a.views, a.verify, countries, a.stream))
     print("VIEWS_STATS " + json.dumps({"min_hours": MIN_HOURS, **stats}))
     spark.stop()
 
