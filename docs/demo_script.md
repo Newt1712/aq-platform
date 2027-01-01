@@ -9,7 +9,7 @@
 | Người trình bày | nói, thao tác dashboard ở máy mình | `http://localhost:8501` (nối tới VPS) |
 | Người vận hành | chạy lệnh trên VPS, chiếu terminal và log trên Dozzle | SSH **quản trị** (key nhóm chỉ mở cổng dữ liệu), hai cửa sổ **A** (chạy) và **B** (quan sát), đứng ở thư mục `aq-platform` |
 
-Dashboard trên VPS (chỉ dùng ở bước 5) và log (Dozzle): `ssh -L 8502:localhost:8501 -L 8888:127.0.0.1:8888 <user>@<máy-chủ>`, rồi mở `http://localhost:8502` và `http://localhost:8888`.
+Dashboard trên VPS (chỉ dùng ở bước 5) và log (Dozzle): `ssh -L 8502:localhost:8501 -L 8889:127.0.0.1:8888 <user>@<máy-chủ>` (hoặc `platform\vps_view.ps1`), rồi mở `http://localhost:8502` và `http://localhost:8889`.
 
 ## 2. Hai điều không được làm
 
@@ -42,7 +42,7 @@ docker compose --profile logs up -d --no-deps dozzle   # một lần
 docker ps --format 'table {{.Names}}\t{{.Status}}'
 ```
 
-Phải có: `kafka1`–`kafka3` và `redis` (healthy), `speed`, `poller`, `dashboard`, `views-sync`, `views-gateway`, `redis-dev`, `dozzle`. Mở sẵn trang Now ở cổng 8502 và Dozzle ở cổng 8888.
+Phải có: `kafka1`–`kafka3` và `redis` (healthy), `speed`, `poller`, `dashboard`, `views-sync`, `views-gateway`, `redis-dev`, `dozzle`. Mở sẵn trang Now ở cổng 8502 và Dozzle ở cổng 8889.
 
 ## 4. Lịch trình
 

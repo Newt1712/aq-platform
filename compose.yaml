@@ -317,7 +317,8 @@ services:
 
   # ---- profile logs: one web page with the logs of every container (Dozzle), for tracing errors ----
   #   docker compose --profile logs up -d --no-deps dozzle
-  # Open: ssh -L 8888:127.0.0.1:8888 <server>, then http://localhost:8888
+  # This machine's page: http://localhost:8888. The server's page, from your machine: platform/vps_view.ps1, then
+  # http://localhost:8889. DOZZLE_HOSTNAME in each machine's .env (local, vps) is the name the page shows.
   # It reads the Docker socket, which gives control of the whole machine: the port stays on localhost and Dozzle's
   # container actions and shell stay off (its default). It stores no logs: those of a recreated container are gone.
   dozzle:
@@ -326,6 +327,7 @@ services:
     profiles: [logs]
     restart: unless-stopped
     environment:
+      DOZZLE_HOSTNAME: ${DOZZLE_HOSTNAME:-}  # empty: the Docker host's own name, never a wrong local/vps
       DOZZLE_NO_ANALYTICS: "true"
       DOZZLE_RELEASE_CHECK_MODE: manual  # no calls out to look for new releases or images
       DOZZLE_DISABLE_SETUP_WIZARD: "true"
