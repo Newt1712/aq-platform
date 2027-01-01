@@ -3,3 +3,5 @@
 pytest==9.2.0
 scipy==1.18.1
 matplotlib==3.11.2
+scikit-learn==1.10.0  # analysis deweathering, deweathering-eval (and their tests)
+joblib==1.6.0

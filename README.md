@@ -2,9 +2,11 @@
 
 Nền tảng dữ liệu chất lượng không khí xây trên kho lưu trữ công khai của OpenAQ.
 
-> 📍 **Phạm vi hiện có:** Hà Nội, 01/11/2022 → 31/10/2026 (phân tích) và kiểm kê OpenAQ châu Á (nền tảng).
+> 📍 **Phạm vi hiện có:** phân tích Hà Nội, 01/11/2022 → 31/10/2026; nền tảng 8 nơi ở châu Á (VN, LA, KH, TH, IN, KR, TW, HK), kho 2019-01 → 2026-10 và dữ liệu live.
 >
 > 👋 **Mới vào dự án?** Bắt đầu ở [`docs/onboarding.md`](docs/onboarding.md).
+>
+> ▶️ **Muốn chạy nền tảng** (dashboard, batch, stream; chỉ cần Docker): [`docs/platform_build.md`](docs/platform_build.md). Mục "Chạy lại từ đầu" bên dưới là của phần phân tích.
 
 | ❓ Bạn muốn biết | 📄 Đọc |
 |---|---|
@@ -35,7 +37,7 @@ data/           raw / interim / processed / external (không commit, trừ exter
 > 📋 Các lệnh dưới đây xếp theo thứ tự phụ thuộc, chạy lần lượt từ trên xuống. Chi tiết về key và lưu ý: [`docs/onboarding.md`](docs/onboarding.md), mục 7.2.
 
 ```bash
-python -m pip install -r requirements-dev.txt   # runtime (requirements.txt) + pytest, scipy, matplotlib
+python -m pip install -r requirements-dev.txt   # runtime (requirements.txt) + pytest, scipy, matplotlib, scikit-learn, joblib
 python -m pip install -e .            # cài lệnh aqp; thêm ".[cds]" nếu cần ERA5 từ CDS
 cp .env.example .env                  # điền OPENAQ_API_KEY, FIRMS_MAP_KEY, CDSAPI_URL/KEY
 
@@ -83,7 +85,8 @@ aqp analysis multivariate        # thời tiết nhiều biến: Spearman, độ
 aqp analysis exceedance-weather  # tỷ lệ ngày > 50 µg/m³ theo mùa × gió × lớp biên, làm cơ sở cảnh báo -> reports/exceedance_weather.md
 aqp analysis descriptive         # phân bố, Bland–Altman giữa hai nguồn, xu hướng ở Đại sứ quán -> reports/descriptive.md, figures/descriptive_*.png
 aqp analysis missing-bounds      # tỷ lệ vượt ngưỡng của Q6 khi tính đến ngày thiếu: trọng số lịch, theo thời tiết, cận -> reports/missing_bounds.md
-aqp analysis clean-days-check    # sáu ngày sạch đơn lẻ so với CAMS EAC4 (cần aqp ingest cams-eac4), số trước/sau Q11 -> reports/clean_days_check.md
+aqp ingest cams-eac4             # cho bước sau (key CDS, chấp nhận licence EAC4 trên ADS)
+aqp analysis clean-days-check    # sáu ngày sạch đơn lẻ so với CAMS EAC4, số trước/sau Q11 -> reports/clean_days_check.md
 aqp analysis night-blh           # lớp biên ban đêm: Spearman, hồi quy, Q2 phụ, tỷ lệ vượt 50 theo gió × lớp biên đêm, bảng khuyến nghị -> reports/night_blh.md
 aqp analysis q6                  # -> reports/q6_exceedance.md, q6/*.csv, figures/q6_exceedance.png
 aqp analysis synthesis           # trả lời câu hỏi chính -> reports/synthesis.md (chạy sau cùng: đọc kết quả của mọi phân tích trên)
@@ -102,8 +105,8 @@ python -m pytest -q                   # test cần dữ liệu tự skip khi kh�
 docker compose build                                   # image aqp:latest (runtime) và aqp:test
 docker compose run --rm pipeline transform qc          # mọi lệnh aqp; ./data -> /data, ./reports -> /app/reports
 docker compose run --rm pipeline ingest openaq-archive --hanoi
-docker compose run --rm test                           # pytest trong container; data test chạy vì ./data được mount
-docker run --rm aqp:test                          # như CI: không có dữ liệu, data test tự skip
+# pytest trong container. Image test chưa chứa data/external và platform/ nên phải mount; test cần dữ liệu tự skip
+docker compose run --rm -v "${PWD}/data/external:/app/data/external:ro" -v "${PWD}/platform:/app/platform:ro" test
 ```
 
 > 🔒 Image **không chứa** `data/` hay `.env` (xem `.dockerignore`). Key được Compose đọc từ `.env` trên máy lúc chạy (CI: biến môi trường).

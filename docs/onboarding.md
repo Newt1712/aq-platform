@@ -4,7 +4,7 @@
 >
 > 🎯 **File này làm gì:** giải thích để bạn hiểu, và chỉ chỗ cần đọc tiếp. Nó **không** thay thế tài liệu gốc.
 >
-> 🕒 **Trạng thái:** viết ngày 2026-11-27, cập nhật 2026-12-04. Nếu số liệu hoặc quy tắc ở đây khác với tài liệu gốc hay code thì tin tài liệu gốc và code, rồi sửa file này.
+> 🕒 **Trạng thái:** viết ngày 2026-11-27, cập nhật 2026-12-04; phần nền tảng cập nhật 2026-12-30. Nếu số liệu hoặc quy tắc ở đây khác với tài liệu gốc hay code thì tin tài liệu gốc và code, rồi sửa file này.
 
 | ❓ Bạn muốn biết | 📄 Nguồn chính thức |
 |---|---|
@@ -58,7 +58,7 @@
 | Q6 | Bao nhiêu ngày vượt ngưỡng WHO và quy chuẩn Việt Nam? | 🔴 Bắt buộc | ✅ |
 | Q7 | Nội thành khác ngoại thành thế nào khi cùng thời tiết? | 🟡 Nên có | 🚫 không làm |
 
-🚫 **Dự án không làm:** dự báo PM2.5, đánh giá tác động chính sách, xu hướng nhiều năm, thành phố khác, kết luận nhân quả chặt, và Q5, Q7 (quyết định 2026-12-02, theo thứ tự ưu tiên; dữ liệu đủ nên lý do không phải thiếu dữ liệu). Lý do nằm ở `problem.md` mục 1.4 và 4. Dữ liệu là quan sát, nên chỉ viết "gắn với" hoặc "sau khi điều chỉnh thời tiết", không viết "gây ra".
+🚫 **Phần phân tích không làm** (nền tảng có một mô hình dự báo vượt ngưỡng riêng, mục 9): dự báo PM2.5, đánh giá tác động chính sách, xu hướng nhiều năm, thành phố khác, kết luận nhân quả chặt, và Q5, Q7 (quyết định 2026-12-02, theo thứ tự ưu tiên; dữ liệu đủ nên lý do không phải thiếu dữ liệu). Lý do nằm ở `problem.md` mục 1.4 và 4. Dữ liệu là quan sát, nên chỉ viết "gắn với" hoặc "sau khi điều chỉnh thời tiết", không viết "gây ra".
 
 > 💡 Phần ML (deweathering) **có** dự đoán PM2.5, nhưng là dự đoán một ngày từ thời tiết **đã đo** của ngày đó và các ngày trước, để tách phần do thời tiết. Nó không dùng PM2.5 quá khứ và không phải mô hình dự báo.
 
@@ -67,7 +67,7 @@
 | Phần | Thư mục | Việc của nó | Phạm vi dữ liệu |
 |---|---|---|---|
 | **Phân tích** | `src/aqp/` | Trả lời Q1–Q4, Q6 và câu hỏi chính | Hà Nội, 11/2022 → 10/2026; thêm trạm Đại sứ quán 1/2016 → 10/2022 (`data/extension/`, mục 4) |
-| **Nền tảng** | `platform/`, `compose.yaml` (profile `batch`) | Lưu trữ và xử lý dữ liệu lớn theo kiến trúc Lambda | Kho OpenAQ châu Á |
+| **Nền tảng** | `platform/`, `compose.yaml` (profile `batch`, `stream`, `dashboard`) | Lưu trữ và xử lý dữ liệu lớn theo kiến trúc Lambda | 8 nơi (VN, LA, KH, TH, IN, KR, TW, HK) trên kho OpenAQ, 2019-01 → 2026-10, và dữ liệu live |
 
 Hiện hai phần **chưa nối với nhau**: phần phân tích tự tải dữ liệu Hà Nội. Khi tầng dữ liệu sạch của nền tảng sẵn sàng thì mới đổi nguồn.
 
@@ -85,11 +85,10 @@ Hiện hai phần **chưa nối với nhau**: phần phân tích tự tải dữ
 | ✅ Kiểm bổ sung: NO₂/CO trong các đợt nghỉ, ngày Covid, nhóm trạm cố định, thời tiết nhiều biến, vượt ngưỡng theo thời tiết, mô tả bổ sung, ngày thiếu của Q6 | Báo cáo: `reports/activity_check.md`, `covid_check.md`, `panel_check.md`, `multivariate.md`, `exceedance_weather.md`, `descriptive.md`, `missing_bounds.md` |
 | ✅ Kiểm ngày đo đáng ngờ bằng CAMS EAC4, kèm số trước/sau Q11 | `reports/clean_days_check.md` |
 | ✅ Lớp biên ban đêm (NB): tách gió khỏi lớp biên, phép so trên ngày khô, ô thời tiết cho cảnh báo | `reports/night_blh.md` |
-| ⬜ Dashboard | Chưa có |
-| ✅ Nền tảng: lưu trữ Cloudflare R2 (S3 API), nạp hàng loạt vào landing, Spark landing → curated, đo file nhỏ trước/sau | Đã chạy cho VN, LA, KH, TH 2019–2026; xem mục 9 |
-| 🚧 Nền tảng: nạp điểm cháy FIRMS vào landing | Có code và test (6/6), chưa commit; **chưa nạp được** vì tại 2026-12-05 mạng hiện tại không vào được máy chủ FIRMS; xem mục 9 |
-| ⬜ Nền tảng: batch view, chạy trên kho 20 nước châu Á | Chưa có |
-| ⬜ Nền tảng: luồng live (Kafka, streaming, Redis) | Chưa có |
+| ✅ Nền tảng: lưu trữ Cloudflare R2, nạp hàng loạt, Spark landing → curated → batch view | Đã chạy cho 8 nơi; xem mục 9 |
+| ✅ Nền tảng: điểm cháy FIRMS, phơi nhiễm khói, dự báo vượt ngưỡng ngày mai (Spark MLlib) | Chỉ VN, LA, KH, TH |
+| ✅ Nền tảng: luồng live (poller, Kafka, Spark Structured Streaming, Redis) và dashboard 3 trang | Xem mục 9 |
+| ⬜ Nền tảng: chạy trên đủ kho 20 nước và vùng ở châu Á | Chưa làm |
 | ⬜ CI/CD | Chưa có workflow; image Docker và test không cần dữ liệu đã sẵn (mục 7) |
 
 ---
@@ -358,7 +357,7 @@ python -m pytest -q
 | `OPENAQ_API_KEY` | Tài khoản OpenAQ | Cho metadata trạm |
 | `FIRMS_MAP_KEY` | NASA FIRMS (map key) | Cho điểm cháy; nền tảng cũng dùng key này (mục 9). `FIRMS_API` không bắt buộc, chỉ để chọn máy chủ FIRMS dự phòng |
 | `CDSAPI_URL`, `CDSAPI_KEY` | Tài khoản Copernicus CDS | Phải chấp nhận licence ERA5 trên web một lần. Cùng key dùng được cho ADS (CAMS EAC4), nhưng licence EAC4 cũng phải chấp nhận trên web ADS |
-| `S3_ACCESS_KEY`, `S3_SECRET_KEY` | **Tự đặt** | Chỉ dùng cho nền tảng (mục 9) |
+| `S3_ACCESS_KEY`, `S3_SECRET_KEY` | Token Cloudflare R2, để trong `.env.r2` | Chỉ dùng cho nền tảng; xem [`platform_build.md`](platform_build.md) mục 3 |
 
 > 🔒 Mỗi người dùng key của mình. Không gửi `.env` cho nhau và không commit nó.
 
@@ -493,44 +492,28 @@ references/        PDF văn bản gốc, không commit; nguồn tải ghi trong 
 
 ## 9. Phần nền tảng (`platform/`)
 
-> ❓ **Mục này trả lời:** Vì sao cần nền tảng big data? · Phần nào đã chạy được?
+> ❓ **Mục này trả lời:** Vì sao cần nền tảng big data? · Gồm những gì? · Chạy thế nào?
 
 **Kiến trúc Lambda** gồm hai luồng: **batch layer** xử lý toàn bộ lịch sử (chính xác, chậm), và **speed layer** xử lý dữ liệu mới đến (nhanh, tạm thời). Tầng phục vụ ghép kết quả của hai luồng.
 
 | Tầng | Ý nghĩa | Công nghệ |
 |---|---|---|
 | Bronze (`landing`) | File thô `csv.gz`, bất biến | Cloudflare R2 (S3 API) |
-| Silver (`curated`) | Parquet đã chuẩn hóa, giờ UTC, bỏ trùng | Spark ghi |
-| Batch view, speed layer | Bảng gộp; luồng live | Kế hoạch (Spark, Kafka, Redis) |
+| Silver (`curated`) | Parquet đã chuẩn hóa, giờ UTC, bỏ trùng | Spark (`normalize.py`) |
+| Gold (`views`) | Bảng gộp cho dashboard và mô hình | Spark (`views.py`, `firms.py`, `fire_exposure.py`, `forecast.py`) |
+| Speed | Số của 48 giờ gần nhất, cảnh báo Hà Nội | `poller.py` → Kafka (3 broker) → Spark Structured Streaming (`speed.py`) → Redis |
+| Serving | 3 trang: Now, Overview, Forecast | Streamlit (`platform/dashboard/`) |
 
-Vì sao cần Spark: kho OpenAQ của 20 nước châu Á được đo là khoảng 5,33 triệu file rất nhỏ (5,19 GB nén). Đây là bài toán **small files** điển hình. Lý do chọn Cloudflare R2 và các phương án đã loại: `ARCHITECTURE.md` mục 5.
+Vì sao cần Spark: kho OpenAQ của 20 nước và vùng ở châu Á được đo là khoảng 5,33 triệu file rất nhỏ (5,19 GB nén). Đây là bài toán **small files** điển hình. Nền tảng đã nạp 8 nơi (1.776.960 file). Lý do chọn Cloudflare R2 và các phương án đã loại: `ARCHITECTURE.md` mục 5.
 
-✅ **Hiện có:**
+📏 **Số đo đầu tiên** (VN, LA, KH, TH, trên R2; đầy đủ ở `ARCHITECTURE.md` mục 3): `landing` có 505.614 object (463 MB), liệt kê mất 363 s và truy vấn mẫu mất 2.278 s; `curated` có 304 object (193 MB), liệt kê 0,7 s và cùng truy vấn 14,3 s, cùng số dòng và cùng checksum.
 
-| Thành phần | Việc |
+**Chạy thế nào** (chỉ cần Docker):
+
+| Việc | Đọc |
 |---|---|
-| `compose.yaml` profile `batch` | Job nạp và Spark batch, đọc ghi Cloudflare R2 |
-| `platform/ingest/s3_bulk.py` (service `bulk-ingest`) | Tải thẳng từ kho OpenAQ công khai vào `landing` (không qua `data/raw/`), tạo bucket nếu chưa có, chạy lại thì chỉ tải phần còn thiếu (quy tắc I1–I4) |
-| `platform/spark/normalize.py` | `landing` → `curated`, quy tắc N1–N5, chạy lại cho cùng kết quả; `--verify` đọc lại và in checksum |
-| `platform/spark/small_files.py` | Đo cùng một truy vấn trên `landing` và trên `curated` (kịch bản S10) |
-
-🚧 **Đang làm:** `platform/ingest/firms_landing.py` nạp điểm cháy FIRMS (VIIRS S-NPP và MODIS, hộp 97–110 E, 5–24 N, phủ VN, LA, KH, TH, 2019-01 → 2026-10) thẳng vào `s3://landing/firms/area/<sensor>/`, không lưu bản sao trên máy. Mỗi lần gọi API lấy 5 ngày; phần đã có bản chuẩn (SP) và phần gần thời gian thực (NRT) không trộn trong một lần gọi. Quy tắc F1–F4: bucket là checkpoint (chạy lại không tải lại), chỉ ghi khi câu trả lời đúng là CSV FIRMS, dừng sau 5 lần gọi hỏng liên tiếp, và không bao giờ in URL vì URL chứa key. Dùng chung image và service `bulk-ingest`. Test chạy không cần mạng (`tests/unit/test_firms_landing.py`, 6/6). **Chưa nạp được:** ngày 2026-12-05, mạng đang dùng không vào được máy chủ FIRMS qua cổng 443 (`--dry-run` báo `URLError`); chạy từ mạng khác. Dữ liệu FIRMS đã có trong `data/raw/firms_area` của phần phân tích **không dùng thay được**: hộp của nó (100–111 E, 16–26 N) không chứa trạm nào ở KH và chỉ 82/656 trạm ở TH.
-
-```bash
-# cần Docker, và .env.r2 (S3_ENDPOINT, S3_REGION, S3_ACCESS_KEY, S3_SECRET_KEY, tên bucket)
-docker compose --env-file .env.r2 --profile batch run --rm bulk-ingest --countries VN,LA,KH,TH --from 2019-01 --to 2026-10 --workers 64
-docker compose --env-file .env.r2 --profile batch run --rm --entrypoint python bulk-ingest firms_landing.py --dry-run   # FIRMS; bỏ --dry-run để nạp
-docker compose --env-file .env.r2 --profile batch run --rm spark normalize.py --verify
-docker compose --profile batch run --rm --entrypoint python3 spark -m pytest -q tests/platform
-```
-
-`bulk-ingest` cần `data/interim/s3_inventory_asia.parquet` (danh sách file) và `data/raw/openaq_meta/locations_asia.json` (danh mục trạm). Cả hai do `aqp ingest openaq-inventory` tạo; lệnh này liệt kê toàn bộ kho châu Á nên chạy lâu hơn nhiều so với các bước Hà Nội. Nếu bạn chạy theo mục 7.2 thì chưa có hai file này. Thêm `--dry-run` để xem còn bao nhiêu file, hoặc `--limit N` để chạy thử.
-
-💡 **Cấu hình kho:** khai báo `S3_ENDPOINT`, `S3_REGION`, `LANDING_BUCKET`, `CURATED_BUCKET` và key trong `.env.r2` (không commit; mẫu ở cuối `.env.example`), rồi chạy mọi lệnh với `--env-file .env.r2`. Riêng nạp FIRMS thêm cả `--env-file .env` để có `FIRMS_MAP_KEY`. Chi tiết: `ARCHITECTURE.md`.
-
-📏 **Số đo đầu tiên** (VN, LA, KH, TH 2019-01 → 2026-10, trên R2; đầy đủ ở `ARCHITECTURE.md` mục 3): `landing` có 505.614 object (463 MB), liệt kê mất 363 s và truy vấn mẫu mất 2.278 s; `curated` có 304 object (193 MB), liệt kê 0,7 s và cùng truy vấn 14,3 s, cùng số dòng và cùng checksum. Đọc file nhỏ qua mạng tốn kém nên Spark chạy `local[32]` để có nhiều kết nối song song.
-
-> ⚠️ Volume Docker nằm trên ổ hệ thống, không nằm trên ổ chứa repo. Kiểm tra chỗ trống trước khi nạp phạm vi lớn (`ARCHITECTURE.md`, nhật ký 2026-11-28).
+| Xem dashboard không cần key, chạy cả stack, dựng dữ liệu từ đầu | [`platform_build.md`](platform_build.md) |
+| Chạy kịch bản chịu lỗi và hiệu năng, tra log | [`platform_runbook.md`](platform_runbook.md) |
 
 ---
 
